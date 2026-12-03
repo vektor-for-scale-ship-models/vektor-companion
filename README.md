@@ -12,7 +12,7 @@ Vektor Companion helps you set up scale model ships running Vektor firmware at t
 
 ## Documentation
 
-The documentation covers the first controller connection, model boat setup, and the app’s screens. [Vektor Companion documentation](https://vektor-for-scale-ship-models.github.io/vektor-control/)
+The documentation covers the first controller connection, model boat setup, and the app’s screens. [Vektor Companion documentation](https://vektor-for-scale-ship-models.github.io/vektor-companion/)
 
 ## Run from source
 
