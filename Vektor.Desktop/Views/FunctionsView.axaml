@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.FunctionsView">
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <TextBlock Classes="page-title" Text="{DynamicResource FunctionsTitle}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Classes="muted" Text="{Binding CapabilityStatus}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid x:Name="FunctionsMainGrid" ColumnDefinitions="0.28*,7,0.72*" RowDefinitions="Auto"
+            Margin="10" ColumnSpacing="6" RowSpacing="10">
+        <!-- Same compact navigation treatment used by the Hardware and Settings pages. -->
+        <Border x:Name="FunctionListCard" Classes="panel" CornerRadius="5" Padding="10">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="section-title" Text="{DynamicResource FunctionsTitle}" />
+              <TextBlock Grid.Column="1" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="F1–F10" />
+            </Grid>
+            <ListBox ItemsSource="{Binding Slots}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                     HorizontalAlignment="Stretch" MinHeight="400">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="34,*,Auto" Margin="3,5" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="{Binding SlotLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{Binding SourceDisplay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5">
+                      <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                               Fill="{DynamicResource VektorConnectedBrush}" IsVisible="{Binding Enabled}" />
+                      <TextBlock Classes="edit-feedback" Classes.pending="{Binding FeedbackPending}"
+                                 Classes.failed="{Binding FeedbackFailed}" Classes.verified="{Binding FeedbackVerified}"
+                                 FontSize="{DynamicResource VektorSmallFontSize}" VerticalAlignment="Center" Text="{Binding SyncState}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <GridSplitter x:Name="FunctionsDivider" Grid.Column="1" Width="7"
+                      Background="{DynamicResource VektorBorderBrush}"
+                      Cursor="SizeWestEast" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                      ToolTip.Tip="{DynamicResource FunctionsResizePanels}" />
+
+        <Border x:Name="FunctionEditorCard" Grid.Column="2" Classes="panel" CornerRadius="5" Padding="14">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock VerticalAlignment="Center" Classes="muted" Text="{Binding PendingCountDisplay}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="muted" Text="{DynamicResource VfnClickToCommit}" />
+              </Grid>
+              <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" Text="{Binding EffectiveStatus}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel DataContext="{Binding Selected}" IsEnabled="{Binding $parent[Border].DataContext.CanEdit}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section-title" FontSize="18" Text="{Binding SlotLabel}" />
+                <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="edit-feedback" Classes.pending="{Binding FeedbackPending}"
+                             Classes.failed="{Binding FeedbackFailed}" Classes.verified="{Binding FeedbackVerified}"
+                             FontSize="{DynamicResource VektorFeatureFontSize}" FontWeight="SemiBold" Text="{Binding SyncState}" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding SyncDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+              <CheckBox Grid.Column="1" VerticalAlignment="Center"
+                        Content="{DynamicResource FunctionsEnable}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+            </Grid>
+            <Border Height="1" Background="{DynamicResource VektorBorderBrush}" />
+
+            <Grid x:Name="FunctionFieldsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                  ColumnSpacing="12" RowSpacing="10">
+              <StackPanel x:Name="FunctionActionField" Spacing="5">
+                <TextBlock Text="{DynamicResource FunctionsAction}" />
+                <ComboBox ItemsSource="{Binding ActionChoices}" SelectedItem="{Binding SelectedActionChoice, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel x:Name="FunctionNameField" Grid.Column="1" Spacing="5">
+                <TextBlock Text="{DynamicResource FunctionsName}" />
+                <TextBox Text="{Binding CustomName, Mode=TwoWay}" MaxLength="32" />
+              </StackPanel>
+              <StackPanel x:Name="FunctionModeField" Grid.Row="1" Spacing="5">
+                <TextBlock Text="{DynamicResource FunctionsMode}" />
+                <ComboBox ItemsSource="{Binding TriggerChoices}" SelectedItem="{Binding SelectedTriggerChoice, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel x:Name="FunctionInputField" Grid.Column="1" Grid.Row="1" Spacing="5">
+                <TextBlock Text="{DynamicResource FunctionsInput}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{Binding SourceDisplay}" FontWeight="SemiBold" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" />
+                  <Button Grid.Column="1" Classes="compact" Content="{DynamicResource FunctionsAssign}"
+                          Click="Assign_Click" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+
+            <!-- Live RC pulse is drawn on this same range editor, not separated into a readout. -->
+            <Border Classes="panel subtle" CornerRadius="4" Padding="12,10">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="section-title" Text="{Binding RangeTitle}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding PulseText}"
+                             IsVisible="{Binding HasPulse}" VerticalAlignment="Center" />
+                </Grid>
+                <views:FunctionRangeControl Height="110" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding LowLabel}" />
+                    <NumericUpDown Minimum="800" Maximum="2200" Increment="10" FormatString="F0"
+                                   Value="{Binding Low, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding HighLabel}" />
+                    <NumericUpDown Minimum="800" Maximum="2200" Increment="10" FormatString="F0"
+                                   Value="{Binding High, Mode=TwoWay}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock IsVisible="{Binding IsNavMode}" Text="{Binding NavRegions}" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding IsNavMode}" Text="{Binding InputPreview}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding IsNavMode}" Classes="muted" Text="{DynamicResource VfnNavHelp}" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding IsRetiredNavMode}" Classes="muted" Text="{DynamicResource VfnNavMigration}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
+                  <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{DynamicResource FunctionsStatus}" />
+                  <TextBlock Grid.Column="1" FontSize="{DynamicResource VektorFeatureFontSize}" FontWeight="SemiBold"
+                             Text="{Binding RangePreview}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+              <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{DynamicResource FunctionsDraftOnly}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding FirmwareFlags}" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding ErrorDetails}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

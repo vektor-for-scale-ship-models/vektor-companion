@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "azi-aft",
+  "propulsionFamily": 1,
+  "configuration": 1,
+  "strings": {
+    "name": {
+      "en": "AFT · twin aft azipods",
+      "de": "AFT · zwei Azipods achtern"
+    },
+    "description": {
+      "en": "AZI1 is port and AZI2 is starboard. The bow and stern tunnel thrusters are configured separately.",
+      "de": "AZI1 liegt an Backbord und AZI2 an Steuerbord. Bug- und Heckstrahlruder werden separat konfiguriert."
+    }
+  },
+  "connections": [
+    {
+      "title": { "en": "Logical inputs", "de": "Logische Eingänge" },
+      "detail": {
+        "en": "Assign both axes for each pod. X is positive ahead and Y is positive to starboard.",
+        "de": "Beide Achsen für jeden Pod zuweisen. X ist nach vorn positiv und Y nach Steuerbord."
+      }
+    },
+    {
+      "title": { "en": "AZ2.1 local PWM outputs", "de": "Lokale PWM-Ausgänge in AZ2.1" },
+      "detail": {
+        "en": "Route each AZ_OUT and MOT_OUT directly to its own local PWM channel. Select the actual channels in Router and calibrate them in Hardware. Set each pod's steering limits and ESC type in Main Drives.",
+        "de": "Jeden AZ_OUT und MOT_OUT direkt mit einem eigenen lokalen PWM-Kanal verbinden. Die tatsächlichen Kanäle im Router wählen und unter Hardware kalibrieren. Stellgrenzen und Reglertyp für jeden Pod unter Hauptantriebe einstellen."
+      }
+    }
+  ],
+  "routes": [],
+  "optionalSections": []
+}

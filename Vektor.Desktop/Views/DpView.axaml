@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.DpView">
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+        <TextBlock Classes="page-title" Text="{DynamicResource Ui061}" />
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+  <Grid x:Name="Workspace" Grid.Row="1" ColumnDefinitions="2*,7,1*" RowDefinitions="*,7,*" MinHeight="0">
+    <Border x:Name="MapPanel" Grid.Column="0" Classes="panel" Margin="0,0,0,0">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" Classes="node-header" Padding="10,7">
+          <TextBlock Classes="section-title" Text="{DynamicResource Ui115}" />
+        </Border>
+        <Grid Grid.Row="1" Background="{DynamicResource VektorGraphBrush}">
+          <ContentControl x:Name="MapHost" />
+          <Canvas IsHitTestVisible="False" ClipToBounds="True">
+            <Grid x:Name="VesselMiniature" IsVisible="False" RenderTransformOrigin="50%,50%">
+              <Viewbox x:Name="VesselHullMiniature" Stretch="Uniform" ClipToBounds="True">
+                <views:VesselHullPreview Configuration="{Binding VesselPreview.VesselConfiguration}" />
+              </Viewbox>
+              <ContentControl x:Name="LiveVspMiniature" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              <views:AzipodLayoutPreview IsVisible="{Binding VesselPreview.HasAzipodAftLayout}">
+                <views:AzipodLayoutPreview.Styles>
+                  <Style Selector="TextBlock"><Setter Property="IsVisible" Value="False" /></Style>
+                </views:AzipodLayoutPreview.Styles>
+              </views:AzipodLayoutPreview>
+            </Grid>
+          </Canvas>
+          <views:DpNavigationOverlay x:Name="NavigationOverlay" IsHitTestVisible="False" ClipToBounds="True" />
+          <Canvas x:Name="SelectionOverlay" IsVisible="False" Background="Transparent"
+                  PointerPressed="Selection_PointerPressed" PointerMoved="Selection_PointerMoved"
+                  PointerReleased="Selection_PointerReleased">
+            <Border x:Name="SelectionPreview" IsVisible="False"
+                    Background="#556C8EBF" BorderBrush="{DynamicResource VektorSelectionBorderBrush}"
+                    BorderThickness="2" />
+          </Canvas>
+          <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Spacing="5">
+            <Button Classes="compact" Content="+" Click="ZoomIn_Click" ToolTip.Tip="{DynamicResource Ui247}" />
+            <Button Classes="compact" Content="−" Click="ZoomOut_Click" ToolTip.Tip="{DynamicResource Ui248}" />
+            <Button x:Name="CacheAreaButton" Classes="compact" Content="{DynamicResource Ui019}" Click="CacheArea_Click" />
+            <Button x:Name="ManageCacheButton" Classes="compact" Content="{DynamicResource Ui114}" Click="ManageCache_Click" />
+            <Button Classes="compact" Content="{DynamicResource NavCenterVessel}"
+                    IsEnabled="{Binding Navigation.HasVessel}" Click="CenterVessel_Click" />
+            <CheckBox Content="{DynamicResource NavFollowVessel}" IsCheckedChanged="FollowVessel_Changed" />
+          </StackPanel>
+          <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Padding="7,4"
+                  Classes="panel subtle">
+            <StackPanel Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="{Binding Navigation.DisplayTitle}" />
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Border x:Name="VesselLegendSwatch" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource DpMapVesselLegend}" />
+                <Border x:Name="TargetLegendSwatch" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center" Margin="5,0,0,0" />
+                <TextBlock Text="{DynamicResource DpMapTargetLegend}" />
+              </StackPanel>
+              <CheckBox x:Name="ShowCrossTrack" Content="{DynamicResource NavShowCrossTrack}"
+                        ToolTip.Tip="{DynamicResource NavCrossTrackHelp}" IsCheckedChanged="ShowCrossTrack_Changed" />
+              <TextBlock IsVisible="{Binding #ShowCrossTrack.IsChecked}"
+                         Text="{Binding Navigation.CrossTrackDistance, StringFormat='XTD {0}'}" />
+              <CheckBox Content="{DynamicResource NavShowRecentTrack}"
+                        ToolTip.Tip="{DynamicResource NavRecentTrackHelp}" IsCheckedChanged="ShowRecentTrack_Changed" />
+            </StackPanel>
+          </Border>
+          <Border x:Name="OverlayPanel" IsVisible="False" Background="#52000000" Focusable="True">
+            <Border Classes="panel" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                    MaxWidth="460" MaxHeight="620" Margin="16" CornerRadius="6" BoxShadow="0 6 22 0 #80000000">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ContentControl x:Name="OverlayHost" HorizontalContentAlignment="Stretch" />
+              </ScrollViewer>
+            </Border>
+          </Border>
+        </Grid>
+        <Border Grid.Row="2" Classes="node-header" Padding="9,5">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="MapAttribution" Classes="muted" Text="{DynamicResource Ui255}" />
+            <TextBlock x:Name="MapStatus" Grid.Column="1" Classes="muted" Text="{DynamicResource Ui104}" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+
+    <GridSplitter x:Name="Divider" Grid.Column="1" Width="7" Background="{DynamicResource VektorBorderBrush}"
+                  Cursor="SizeWestEast" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                  ToolTip.Tip="{DynamicResource Ui060}" />
+
+    <Border x:Name="SidebarPanel" Grid.Column="2" Classes="panel">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12" Spacing="10">
+          <views:DpTelemetryCard />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+  </Grid>
+</UserControl>

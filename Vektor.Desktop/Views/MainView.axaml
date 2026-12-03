@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Vektor.Desktop.Views"
+        x:Class="Vektor.Desktop.Views.MainView">
+  <UserControl.Styles>
+    <Style Selector="TabControl.mfd-dividers /template/ ContentPresenter#PART_SelectedContentHost">
+      <Setter Property="BorderBrush" Value="White" />
+      <Setter Property="BorderThickness" Value="{DynamicResource MfdNavigationDividerThickness}" />
+    </Style>
+    <Style Selector="TabControl.mfd-dividers.accent-dividers /template/ ContentPresenter#PART_SelectedContentHost">
+      <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.mfd-divider">
+      <Setter Property="BorderBrush" Value="White" />
+      <Setter Property="BorderThickness" Value="{DynamicResource MfdHorizontalDividerThickness}" />
+    </Style>
+    <Style Selector="Border.mfd-divider.accent-dividers">
+      <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.mfd-divider.top-toolbar">
+      <Setter Property="BorderThickness" Value="{DynamicResource MfdToolbarDividerThickness}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid x:Name="Shell" RowDefinitions="Auto,*,Auto,Auto" Background="{DynamicResource VektorWindowBrush}">
+    <Border x:Name="Toolbar" Grid.Row="0" Classes="toolbar" Padding="8,5">
+      <Grid x:Name="ToolbarGrid" ColumnDefinitions="Auto,155,Auto,90,Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
+        <TextBlock x:Name="PortLabel" Grid.Column="0" Margin="0,0,6,0" VerticalAlignment="Center" Text="{DynamicResource Ui141}" />
+        <ComboBox x:Name="PortSelector" Grid.Column="1"
+                  ItemsSource="{Binding Ports}"
+                  SelectedItem="{Binding SelectedPort}"
+                  IsEnabled="{Binding CanConfigureConnection}"
+                  DropDownOpened="Ports_DropDownOpened"
+                  ToolTip.Tip="{DynamicResource Ui182}" />
+        <TextBlock x:Name="BaudLabel" Grid.Column="2" Margin="12,0,6,0" VerticalAlignment="Center" Text="{DynamicResource Ui013}"
+                   IsVisible="{Binding IsSerialConnection}" />
+        <ComboBox x:Name="BaudSelector" Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding SelectedBaud}"
+                  IsEnabled="{Binding CanConfigureConnection}" IsVisible="{Binding IsSerialConnection}" ToolTip.Tip="{DynamicResource Ui215}" />
+        <StackPanel x:Name="ConnectionActions" Grid.Column="4" Margin="8,0,0,0" Orientation="Horizontal" Spacing="5">
+          <Button x:Name="ConnectionToggle" Classes="compact primary" MinWidth="90" Content="{Binding ConnectionActionLabel}"
+                  IsEnabled="{Binding CanToggleConnection}" Click="ConnectionToggle_Click" ToolTip.Tip="{Binding ConnectionActionTooltip}" />
+          <Button Classes="compact" Content="{DynamicResource Ui157}" IsEnabled="{Binding IsVehicleReady}"
+                  Click="RefreshParameters_Click" ToolTip.Tip="{DynamicResource Ui158}" />
+        </StackPanel>
+        <StackPanel x:Name="ConnectionStatusPanel" Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center" Spacing="7">
+          <Ellipse Width="10" Height="10" Fill="{Binding ConnectionIndicatorBrush}" />
+          <StackPanel>
+            <TextBlock FontWeight="SemiBold" Foreground="{Binding ConnectionIndicatorBrush}" Text="{Binding ConnectionStatus}" />
+            <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{Binding SystemStatus}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl x:Name="MainTabs" Grid.Row="1" Classes="main-tabs" Margin="7,6,7,5" Background="{DynamicResource VektorWindowBrush}">
+      <TabItem x:Name="StartTab" Header="{DynamicResource PageVessel}">
+        <views:StartView x:Name="StartPage" DataContext="{Binding}" />
+      </TabItem>
+      <TabItem x:Name="DashboardTab" Header="{DynamicResource PageDashboard}" IsVisible="{Binding Settings.DashboardEnabled}">
+        <views:DashboardView x:Name="DashboardPage" DataContext="{Binding Dashboard}" />
+      </TabItem>
+      <TabItem x:Name="RoutingTab" Header="{DynamicResource Ui172}" ToolTip.Tip="{DynamicResource Ui172}">
+        <Grid>
+          <views:RoutingView x:Name="RoutingPage" DataContext="{Binding Routing}" />
+
+        </Grid>
+      </TabItem>
+      <TabItem x:Name="FunctionsTab" Header="{DynamicResource FunctionsTitle}" ToolTip.Tip="{DynamicResource FunctionsTitle}">
+        <views:FunctionsView x:Name="FunctionsPage" DataContext="{Binding Functions}" />
+      </TabItem>
+      <TabItem x:Name="SequencerTab" Header="{DynamicResource SeqTitle}">
+        <views:SequencerView x:Name="SequencerPage" />
+      </TabItem>
+      <TabItem x:Name="PropulsionTab" Header="{DynamicResource PagePropulsion}">
+        <Grid RowDefinitions="Auto,*">
+          <Border Classes="toolbar" Padding="8,5">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="muted" Text="{Binding PropulsionBootStatus}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding PropulsionRebootRequired}" Spacing="3">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Routing.Commissioning.SelectedVessel.DisplayName}" TextWrapping="Wrap" />
+                  <TextBlock Classes="warning" Text="{DynamicResource PropulsionRebootRequired}" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="compact" Content="{DynamicResource VesselLayoutChange}"
+                      Click="OpenPropulsionLayout_Click" />
+            </Grid>
+          </Border>
+          <TabControl x:Name="PropulsionSections" Grid.Row="1">
+            <TabItem x:Name="MainDrivesSection" Classes="hardware-tab" Header="{DynamicResource PropulsionMainDrives}">
+              <Grid>
+                <views:VspView x:Name="VspPage" IsVisible="{Binding IsVspWorkspace}" />
+                <views:AzipodView x:Name="AzipodPage" IsVisible="{Binding IsAziWorkspace}" />
+              </Grid>
+            </TabItem>
+            <TabItem x:Name="TunnelThrustersSection" Classes="hardware-tab" Header="{DynamicResource ThrustersTitle}">
+              <views:ThrustersView x:Name="ThrustersPage" />
+            </TabItem>
+          </TabControl>
+        </Grid>
+      </TabItem>
+      <TabItem x:Name="DpTab" Header="{DynamicResource Ui037}">
+        <views:DpView x:Name="DpPage" DataContext="{Binding}" />
+      </TabItem>
+      <TabItem x:Name="ParametersTab" Header="{DynamicResource Ui140}" ToolTip.Tip="{DynamicResource Ui140}">
+        <views:ParametersView x:Name="ParametersPage" DataContext="{Binding Parameters}" />
+      </TabItem>
+      <TabItem x:Name="HardwareTab" Header="{DynamicResource Ui079}" ToolTip.Tip="{DynamicResource Ui079}">
+        <views:HardwareView x:Name="HardwarePage" DataContext="{Binding Hardware}" />
+      </TabItem>
+      <TabItem x:Name="SettingsTab" Header="{DynamicResource Ui183}" ToolTip.Tip="{DynamicResource Ui183}">
+        <views:SettingsView x:Name="SettingsPage" DataContext="{Binding Settings}" />
+      </TabItem>
+    </TabControl>
+
+    <Border x:Name="StatusBar" Grid.Row="3" Classes="statusbar" Padding="8,4">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Message}" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{DynamicResource Ui094}" />
+        <TextBlock x:Name="ConnectionStatusText" Grid.Column="1" Margin="8,0,0,0" MaxWidth="100" TextTrimming="CharacterEllipsis"
+                   Text="{Binding ConnectionStatus}" ToolTip.Tip="{DynamicResource Ui032}" />
+        <TextBlock x:Name="PacketRateText" Grid.Column="2" Margin="14,0,0,0" Text="{Binding PacketRateStatus}"
+                   ToolTip.Tip="{DynamicResource Ui035}" />
+        <TextBlock x:Name="HeartbeatStatusText" Grid.Column="3" Margin="14,0,0,0" Classes="muted" MaxWidth="120" TextTrimming="CharacterEllipsis" Text="{Binding HeartbeatStatus}" ToolTip.Tip="{Binding HeartbeatStatus}" />
+        <TextBlock x:Name="ProtocolStatusText" Grid.Column="4" Margin="14,0,0,0" Classes="muted" MaxWidth="110" TextTrimming="CharacterEllipsis" Text="{Binding ProtocolStatus}" ToolTip.Tip="{Binding ProtocolStatus}" />
+        <TextBlock x:Name="SystemStatusText" Grid.Column="5" Margin="14,0,0,0" Classes="muted" MaxWidth="145" TextTrimming="CharacterEllipsis" Text="{Binding SystemStatus}" ToolTip.Tip="{Binding SystemStatus}" />
+        <TextBlock x:Name="ParameterStatusText" Grid.Column="6" Margin="14,0,0,0" Classes="muted" MaxWidth="190" TextTrimming="CharacterEllipsis" Text="{Binding Parameters.Summary}" ToolTip.Tip="{Binding Parameters.Summary}" />
+        <Button x:Name="PendingChangesButton" Grid.Column="7" Margin="10,0,0,0" MinHeight="22" Padding="6,0" FontSize="{DynamicResource VektorSmallFontSize}"
+                VerticalAlignment="Center" Content="{Binding PendingChangesText}" IsVisible="{Binding HasPendingChanges}"
+                Click="PendingChanges_Click" ToolTip.Tip="{Binding PendingChangesSummary}" />
+        <TextBlock x:Name="ShortcutHint" Grid.Column="8" Margin="14,0,0,0" Classes="muted" Text="{DynamicResource Ui034}" />
+        <Button x:Name="ConfigurationLockButton" Grid.Column="9" Margin="8,0,0,0" Classes="compact"
+                MinHeight="22" Padding="6,0" FontSize="{DynamicResource VektorSmallFontSize}"
+                VerticalAlignment="Center" Content="{Binding ConfigurationLockLabel}" Click="ConfigurationLock_Click"
+                IsVisible="{Binding Settings.ShowConfigurationLock}" ToolTip.Tip="{Binding ConfigurationLockTooltip}" />
+        <Button x:Name="MfdToggle" Grid.Column="10" Margin="8,0,0,0" Classes="compact"
+                MinHeight="22" Padding="6,0" FontSize="{DynamicResource VektorSmallFontSize}"
+                VerticalAlignment="Center" Content="{DynamicResource Ui111}" Click="MfdToggle_Click"
+                ToolTip.Tip="{DynamicResource Ui196}" />
+      </Grid>
+    </Border>
+
+    <ItemsControl x:Name="NotificationStack" Grid.RowSpan="4" ItemsSource="{Binding Notifications.Items}"
+                  HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Margin="0,12,12,0" MinWidth="280" MaxWidth="380" ZIndex="100">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><StackPanel Spacing="7" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Classes="panel" Padding="9" BorderThickness="1">
+            <Grid ColumnDefinitions="8,*,Auto" ColumnSpacing="9">
+              <Ellipse Width="8" Height="8" Fill="{Binding IndicatorBrush}" VerticalAlignment="Top" Margin="0,4,0,0" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock FontSize="{DynamicResource VektorSmallFontSize}" FontWeight="SemiBold" Classes="muted" Text="{Binding SeverityLabel}" />
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                <ProgressBar MinHeight="4" Height="4" Margin="0,2,0,0"
+                             IsVisible="{Binding IsProgressVisible}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}"
+                             Maximum="{Binding ProgressMaximum}" Value="{Binding ProgressValue}" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="compact" MinWidth="24" Width="24" Padding="0" Content="×"
+                      VerticalAlignment="Top" Click="DismissNotification_Click" ToolTip.Tip="{DynamicResource Dismiss}" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Owned by the shell so the editor can open from VSP without switching to Settings. -->
+    <Border x:Name="PendingChangesOverlay" Grid.RowSpan="4" ZIndex="120"
+            Background="#99000000" IsVisible="False">
+      <Border Classes="panel" MaxWidth="900" MaxHeight="620" Margin="20" Padding="16"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              KeyboardNavigation.TabNavigation="Cycle">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <TextBlock x:Name="PendingReviewTitle" FontSize="18" FontWeight="SemiBold"
+                     Text="{DynamicResource PendingReviewTitle}" />
+          <TextBlock Grid.Row="1" Margin="0,6,0,12" Classes="muted" TextWrapping="Wrap"
+                     Text="{DynamicResource PendingReviewHelp}" />
+          <DataGrid x:Name="PendingReviewGrid" Grid.Row="2" MinHeight="180"
+                    AutoGenerateColumns="False" IsReadOnly="True" CanUserResizeColumns="True"
+                    CanUserReorderColumns="False" CanUserSortColumns="False"
+                    DoubleTapped="PendingReview_DoubleTapped" SelectionChanged="PendingReview_SelectionChanged">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="{DynamicResource PendingReviewArea}" Binding="{Binding Area}" Width="120" />
+              <DataGridTextColumn Header="{DynamicResource PendingReviewItem}" Binding="{Binding Item}" Width="150" />
+              <DataGridTextColumn Header="{DynamicResource RoutingCurrentVehicleColumn}" Binding="{Binding Previous}" Width="*" />
+              <DataGridTextColumn Header="{DynamicResource RoutingPendingColumn}" Binding="{Binding Next}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel Grid.Row="3" Margin="0,12,0,0" Orientation="Horizontal"
+                      HorizontalAlignment="Right" Spacing="8">
+            <Button x:Name="PendingReviewClose" Classes="compact" Content="{DynamicResource PendingReviewClose}"
+                    Click="ClosePendingChanges_Click" />
+            <Button x:Name="PendingReviewOpen" Classes="compact primary" Content="{DynamicResource PendingReviewOpen}"
+                    IsEnabled="False"
+                    Click="OpenPendingEditor_Click" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Border>
+    <views:VesselLayoutEditorView x:Name="VesselLayoutOverlay" Grid.RowSpan="4"
+                                  ZIndex="110" IsVisible="False" />
+  </Grid>
+</UserControl>

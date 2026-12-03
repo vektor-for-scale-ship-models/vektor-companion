@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.StartView">
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Classes="page-title" Text="{DynamicResource PageVessel}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center"
+                   Text="{Binding Routing.Commissioning.OverallSummary}" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="4,6,8,12" Spacing="9" MaxWidth="1180" HorizontalAlignment="Stretch">
+        <Border Classes="panel" Padding="12">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section-title" Text="{DynamicResource VesselLayoutHeading}" />
+            <TextBlock IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}"
+                       FontWeight="SemiBold" Text="{Binding Routing.Commissioning.SelectedVessel.DisplayName}" />
+            <TextBlock IsVisible="{Binding !Routing.Commissioning.HasSelectedVessel}"
+                       Classes="muted" Text="{DynamicResource VesselLayoutNone}" />
+            <TextBlock Classes="muted" Text="{Binding PropulsionBootStatus}" TextWrapping="Wrap" />
+            <TextBlock IsVisible="{Binding PropulsionRebootRequired}" Classes="warning"
+                       Text="{DynamicResource PropulsionRebootRequired}" TextWrapping="Wrap" />
+            <StackPanel x:Name="LayoutActions" Spacing="8">
+              <Grid IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}">
+                <views:VesselPreviewControl x:Name="SavedVspPreview" Height="180"
+                                            IsVisible="{Binding !Routing.Commissioning.SelectedVessel.IsAzipod}"
+                                            VesselModel="{Binding VesselPreview}" />
+                <views:AzipodLayoutPreview x:Name="SavedAziPreview" Height="180"
+                                           IsVisible="{Binding Routing.Commissioning.SelectedVessel.IsAzipod}" />
+              </Grid>
+              <Button x:Name="ChooseLayoutButton" Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding !Routing.Commissioning.HasSelectedVessel}"
+                      Content="{DynamicResource VesselLayoutChoose}" Click="ChangeLayout_Click" />
+              <Button x:Name="ChangeLayoutButton" Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}"
+                      Content="{DynamicResource VesselLayoutChange}" Click="ChangeLayout_Click" />
+            </StackPanel>
+            <StackPanel x:Name="LayoutChooser" IsVisible="False" Spacing="8">
+              <TextBlock FontWeight="SemiBold" Text="{DynamicResource VesselPropulsionType}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="VspTypeButton" Classes="compact" Content="VSP" IsVisible="{Binding Settings.ShowVspPage}"
+                        Click="VspType_Click" />
+                <Button x:Name="AziTypeButton" Classes="compact" Content="AZI" IsVisible="{Binding Settings.ShowAziPage}"
+                        IsEnabled="{Binding CanSelectAzi}" Click="AziType_Click" />
+              </StackPanel>
+              <TextBlock Classes="muted" IsVisible="{Binding !CanSelectAzi}" TextWrapping="Wrap"
+                         Text="{DynamicResource VesselAziUnavailable}" />
+              <StackPanel x:Name="FamilyLayouts" IsVisible="False" Spacing="8">
+                <TextBlock FontWeight="SemiBold" Text="{DynamicResource VesselLayoutHeading}" />
+                <ComboBox x:Name="LayoutChoice"
+                          SelectionChanged="LayoutChoice_SelectionChanged">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <views:VesselPreviewControl x:Name="LayoutPreview" Height="150" IsVisible="False" />
+                <views:AzipodLayoutPreview x:Name="AziLayoutPreview" Height="170" IsVisible="False" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding #LayoutChoice.SelectedItem.Description}" />
+                <CheckBox x:Name="AftBowThruster" IsVisible="False" Content="{DynamicResource VspBowThrusterInstalled}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VesselLayoutApplyHelp}" />
+              </StackPanel>
+              <TextBlock x:Name="LayoutError" Classes="error" TextWrapping="Wrap" IsVisible="False" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="ApplyLayoutButton" Classes="compact primary" IsEnabled="False"
+                        Content="{DynamicResource VesselLayoutConfirm}" Click="ApplyLayout_Click" />
+                <Button x:Name="CancelLayoutButton" Classes="compact" Content="{DynamicResource VesselLayoutCancel}" Click="CancelLayout_Click" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Button Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding !Settings.ShowCommissioningTool}"
+                Content="{DynamicResource VesselShowCommissioning}" Click="ShowCommissioning_Click" />
+        <StackPanel IsVisible="{Binding Settings.ShowCommissioningTool}" Spacing="9">
+          <Border Classes="panel" Padding="12" IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}">
+            <StackPanel Spacing="9">
+                <StackPanel Spacing="3">
+                  <TextBlock FontWeight="SemiBold" Text="{DynamicResource CommissioningPresetAndConnections}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource CommissioningPresetAndConnectionsHelp}" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                  <StackPanel Grid.Column="0" Spacing="5" IsVisible="{Binding Routing.Commissioning.HasPresetRoutes}">
+                    <TextBlock FontWeight="SemiBold" Text="{DynamicResource CommissioningRecommendedRoutes}" />
+                    <ItemsControl ItemsSource="{Binding Routing.Commissioning.PresetRoutes}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid ColumnDefinitions="170,*" Margin="0,2">
+                            <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Text="{Binding RouteText}" />
+                            <TextBlock Grid.Column="1" Classes="muted" TextWrapping="Wrap" Text="{Binding Note}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="1" Spacing="5">
+                    <TextBlock FontWeight="SemiBold" Text="{DynamicResource CommissioningConnectWhere}" />
+                    <ItemsControl ItemsSource="{Binding Routing.Commissioning.ConnectionGuidance}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="0,2,0,5" Spacing="1">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Detail}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Grid>
+
+                <Border Background="{DynamicResource VektorPanelAltBrush}" Padding="9" CornerRadius="4"
+                        IsVisible="{Binding Routing.Commissioning.HasPresetRoutes}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Routing.Commissioning.PresetStatus}" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource CommissioningPresetSafetyNote}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="compact" VerticalAlignment="Center"
+                            Content="{DynamicResource CommissioningReplaceRoutes}"
+                            IsEnabled="{Binding Routing.CanEdit}" Click="LoadCommissioningPreset_Click" />
+                  </Grid>
+                </Border>
+            </StackPanel>
+          </Border>
+
+          <StackPanel IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}" Spacing="9">
+            <Border Classes="panel" Padding="10">
+              <Grid ColumnDefinitions="36,*">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="2" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="120,*">
+                  <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontWeight="SemiBold" Text="{DynamicResource CommissioningConnection}" />
+                  <Grid Grid.Row="1" Grid.Column="0" Margin="0,4,8,0">
+                    <TextBlock Classes="muted" IsVisible="{Binding Routing.Commissioning.Connection.IsWaiting}" Text="{Binding Routing.Commissioning.Connection.Status}" />
+                    <TextBlock Foreground="{DynamicResource VektorConnectedBrush}" FontWeight="SemiBold" IsVisible="{Binding Routing.Commissioning.Connection.IsOk}" Text="{Binding Routing.Commissioning.Connection.Status}" />
+                    <TextBlock Classes="warning" IsVisible="{Binding Routing.Commissioning.Connection.IsWarning}" Text="{Binding Routing.Commissioning.Connection.Status}" />
+                    <TextBlock Classes="error" IsVisible="{Binding Routing.Commissioning.Connection.NeedsAttention}" Text="{Binding Routing.Commissioning.Connection.Status}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Classes="muted" TextWrapping="Wrap" Text="{Binding Routing.Commissioning.Connection.Detail}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel" Padding="10">
+              <Grid ColumnDefinitions="36,*">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="3" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="120,*">
+                  <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontWeight="SemiBold" Text="{DynamicResource CommissioningSerialReceiver}" />
+                  <Grid Grid.Row="1" Grid.Column="0" Margin="0,4,8,0">
+                    <TextBlock Classes="muted" IsVisible="{Binding Routing.Commissioning.SerialReceiver.IsWaiting}" Text="{Binding Routing.Commissioning.SerialReceiver.Status}" />
+                    <TextBlock Foreground="{DynamicResource VektorConnectedBrush}" FontWeight="SemiBold" IsVisible="{Binding Routing.Commissioning.SerialReceiver.IsOk}" Text="{Binding Routing.Commissioning.SerialReceiver.Status}" />
+                    <TextBlock Classes="warning" IsVisible="{Binding Routing.Commissioning.SerialReceiver.IsWarning}" Text="{Binding Routing.Commissioning.SerialReceiver.Status}" />
+                    <TextBlock Classes="error" IsVisible="{Binding Routing.Commissioning.SerialReceiver.NeedsAttention}" Text="{Binding Routing.Commissioning.SerialReceiver.Status}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Classes="muted" TextWrapping="Wrap" Text="{Binding Routing.Commissioning.SerialReceiver.Detail}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel" Padding="10">
+              <Grid ColumnDefinitions="36,*">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="4" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="120,*">
+                  <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontWeight="SemiBold" Text="{DynamicResource CommissioningRcInput}" />
+                  <Grid Grid.Row="1" Grid.Column="0" Margin="0,4,8,0">
+                    <TextBlock Classes="muted" IsVisible="{Binding Routing.Commissioning.RcInput.IsWaiting}" Text="{Binding Routing.Commissioning.RcInput.Status}" />
+                    <TextBlock Foreground="{DynamicResource VektorConnectedBrush}" FontWeight="SemiBold" IsVisible="{Binding Routing.Commissioning.RcInput.IsOk}" Text="{Binding Routing.Commissioning.RcInput.Status}" />
+                    <TextBlock Classes="warning" IsVisible="{Binding Routing.Commissioning.RcInput.IsWarning}" Text="{Binding Routing.Commissioning.RcInput.Status}" />
+                    <TextBlock Classes="error" IsVisible="{Binding Routing.Commissioning.RcInput.NeedsAttention}" Text="{Binding Routing.Commissioning.RcInput.Status}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Classes="muted" TextWrapping="Wrap" Text="{Binding Routing.Commissioning.RcInput.Detail}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel" Padding="10">
+              <Grid ColumnDefinitions="36,*">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="5" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="120,*">
+                  <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontWeight="SemiBold" Text="{DynamicResource CommissioningPwmOutputs}" />
+                  <Grid Grid.Row="1" Grid.Column="0" Margin="0,4,8,0">
+                    <TextBlock Classes="muted" IsVisible="{Binding Routing.Commissioning.PwmOutputs.IsWaiting}" Text="{Binding Routing.Commissioning.PwmOutputs.Status}" />
+                    <TextBlock Foreground="{DynamicResource VektorConnectedBrush}" FontWeight="SemiBold" IsVisible="{Binding Routing.Commissioning.PwmOutputs.IsOk}" Text="{Binding Routing.Commissioning.PwmOutputs.Status}" />
+                    <TextBlock Classes="warning" IsVisible="{Binding Routing.Commissioning.PwmOutputs.IsWarning}" Text="{Binding Routing.Commissioning.PwmOutputs.Status}" />
+                    <TextBlock Classes="error" IsVisible="{Binding Routing.Commissioning.PwmOutputs.NeedsAttention}" Text="{Binding Routing.Commissioning.PwmOutputs.Status}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Classes="muted" TextWrapping="Wrap" Text="{Binding Routing.Commissioning.PwmOutputs.Detail}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel" Padding="10">
+              <Grid ColumnDefinitions="36,*">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="6" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="120,*">
+                  <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontWeight="SemiBold" Text="{DynamicResource CommissioningRouting}" />
+                  <Grid Grid.Row="1" Grid.Column="0" Margin="0,4,8,0">
+                    <TextBlock Classes="muted" IsVisible="{Binding Routing.Commissioning.Routing.IsWaiting}" Text="{Binding Routing.Commissioning.Routing.Status}" />
+                    <TextBlock Foreground="{DynamicResource VektorConnectedBrush}" FontWeight="SemiBold" IsVisible="{Binding Routing.Commissioning.Routing.IsOk}" Text="{Binding Routing.Commissioning.Routing.Status}" />
+                    <TextBlock Classes="warning" IsVisible="{Binding Routing.Commissioning.Routing.IsWarning}" Text="{Binding Routing.Commissioning.Routing.Status}" />
+                    <TextBlock Classes="error" IsVisible="{Binding Routing.Commissioning.Routing.NeedsAttention}" Text="{Binding Routing.Commissioning.Routing.Status}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Classes="muted" TextWrapping="Wrap" Text="{Binding Routing.Commissioning.Routing.Detail}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel" Padding="10">
+              <Grid ColumnDefinitions="36,*">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="7" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="120,*">
+                  <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontWeight="SemiBold" Text="{DynamicResource CommissioningVerification}" />
+                  <Grid Grid.Row="1" Grid.Column="0" Margin="0,4,8,0">
+                    <TextBlock Classes="muted" IsVisible="{Binding Routing.Commissioning.Verification.IsWaiting}" Text="{Binding Routing.Commissioning.Verification.Status}" />
+                    <TextBlock Foreground="{DynamicResource VektorConnectedBrush}" FontWeight="SemiBold" IsVisible="{Binding Routing.Commissioning.Verification.IsOk}" Text="{Binding Routing.Commissioning.Verification.Status}" />
+                    <TextBlock Classes="warning" IsVisible="{Binding Routing.Commissioning.Verification.IsWarning}" Text="{Binding Routing.Commissioning.Verification.Status}" />
+                    <TextBlock Classes="error" IsVisible="{Binding Routing.Commissioning.Verification.NeedsAttention}" Text="{Binding Routing.Commissioning.Verification.Status}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Classes="muted" TextWrapping="Wrap" Text="{Binding Routing.Commissioning.Verification.Detail}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel" Padding="12" IsVisible="{Binding Routing.Commissioning.Verification.IsOk}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <StackPanel Spacing="3">
+                  <TextBlock FontWeight="SemiBold" Text="{DynamicResource StartCommissioningComplete}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource StartCommissioningCompleteHelp}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center"
+                        Content="{DynamicResource StartFinishCommissioning}" Click="FinishCommissioning_Click" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <TextBlock Margin="2,2,0,0" Classes="muted" TextWrapping="Wrap"
+                     IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}" Text="{DynamicResource CommissioningBaseNote}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

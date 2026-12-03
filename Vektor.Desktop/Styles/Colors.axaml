@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:services="using:Vektor.Desktop.Services">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="VektorWindowBrush">#ECECEC</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelBrush">#F7F7F7</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelAltBrush">#EEF1F4</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorToolbarBrush">#E4E4E4</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorHeaderBrush">#DADADA</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorBorderBrush">#A3A3A3</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorDarkBorderBrush">#777777</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBrush">#C7D9F1</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBorderBrush">#6C8EBF</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorModifiedBrush">#FFF3BF</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorConnectedBrush">#348A3E</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorWarningBrush">#B06B00</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorErrorBrush">#B43A3A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorTextBrush">#202020</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorMutedTextBrush">#666666</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorInputBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBrush">#E9EBED</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphPanelBrush">#ECEFF2</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBorderBrush">#B5BCC3</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphAccentBrush">#4377A8</SolidColorBrush>
+      <SolidColorBrush x:Key="PinBackgroundBrush">#D9DEE4</SolidColorBrush>
+      <SolidColorBrush x:Key="PinForegroundBrush">#52677D</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverBackgroundBrush">#C5D5E6</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverForegroundBrush">#315B88</SolidColorBrush>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Default">
+      <SolidColorBrush x:Key="VektorWindowBrush">#ECECEC</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelBrush">#F7F7F7</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelAltBrush">#EEF1F4</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorToolbarBrush">#E4E4E4</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorHeaderBrush">#DADADA</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorBorderBrush">#A3A3A3</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorDarkBorderBrush">#777777</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBrush">#C7D9F1</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBorderBrush">#6C8EBF</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorModifiedBrush">#FFF3BF</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorConnectedBrush">#348A3E</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorWarningBrush">#B06B00</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorErrorBrush">#B43A3A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorTextBrush">#202020</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorMutedTextBrush">#666666</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorInputBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBrush">#E9EBED</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphPanelBrush">#ECEFF2</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBorderBrush">#B5BCC3</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphAccentBrush">#4377A8</SolidColorBrush>
+      <SolidColorBrush x:Key="PinBackgroundBrush">#D9DEE4</SolidColorBrush>
+      <SolidColorBrush x:Key="PinForegroundBrush">#52677D</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverBackgroundBrush">#C5D5E6</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverForegroundBrush">#315B88</SolidColorBrush>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <!-- SimpleTheme uses these brushes for tab labels, hover states and control outlines. -->
+      <SolidColorBrush x:Key="ThemeForegroundLowBrush">#C9D1DA</SolidColorBrush>
+      <SolidColorBrush x:Key="ThemeControlHighlightMidBrush">#3C444E</SolidColorBrush>
+      <SolidColorBrush x:Key="ThemeBorderMidBrush">#798592</SolidColorBrush>
+      <x:Double x:Key="ThemeDisabledOpacity">0.8</x:Double>
+      <SolidColorBrush x:Key="VektorWindowBrush">#202326</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelBrush">#292D31</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelAltBrush">#24282C</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorToolbarBrush">#25292D</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorHeaderBrush">#33383D</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorBorderBrush">#66717D</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorDarkBorderBrush">#818C98</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBrush">#2878A6D4</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBorderBrush">#7197C1</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorModifiedBrush">#5A4D1F</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorConnectedBrush">#64B86A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorWarningBrush">#E0A34A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorErrorBrush">#EA7777</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorTextBrush">#F1F4F8</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorMutedTextBrush">#C1CAD4</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorInputBrush">#1F2327</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBrush">#20262B</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphPanelBrush">#2A3036</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBorderBrush">#56616A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphAccentBrush">#78A6D4</SolidColorBrush>
+      <SolidColorBrush x:Key="PinBackgroundBrush">#34404A</SolidColorBrush>
+      <SolidColorBrush x:Key="PinForegroundBrush">#A7BDD2</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverBackgroundBrush">#465B6E</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverForegroundBrush">#C6DBEF</SolidColorBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="{x:Static services:MfdAppearance.Variant}"><ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://Vektor.Desktop/Styles/MfdColors.axaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

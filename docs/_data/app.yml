@@ -1,0 +1,98 @@
+- title: App screens
+  chapters:
+    - title: Vessel
+      url: /app/vessel/
+    - title: Dashboard
+      url: /app/dashboard/
+    - title: Routing
+      url: /app/routing/
+    - title: Functions
+      url: /app/functions/
+    - title: Sequencer
+      url: /app/sequencer/
+    - title: Sequencer — Storage and diagnostics
+      url: /app/sequencer-device/
+    - title: Propulsion
+      url: /app/propulsion/
+    - title: Propulsion — Azipods
+      url: /app/propulsion-azipods/
+    - title: Propulsion — Voith Schneider drives
+      url: /app/propulsion-vsp/
+    - title: Propulsion — RPM governor
+      url: /app/propulsion-rpm/
+    - title: Propulsion — Tunnel Thrusters
+      url: /app/propulsion-thrusters/
+    - title: DP
+      url: /app/dp/
+    - title: Navigation parameters and diagnostics
+      url: /app/navigation-reference/
+    - title: Parameters
+      url: /app/parameters/
+    - title: Settings
+      url: /app/settings/
+- title: Hardware reference
+  description: Inspect live signals, sensors, power and communication.
+  chapters:
+    - title: Hardware
+      url: /app/hardware/
+    - title: Hardware — GPS
+      url: /app/hardware-gps/
+    - title: Hardware — IMU / Attitude and EKF Status
+      url: /app/hardware-imu/
+    - title: Hardware — Calibration
+      url: /app/hardware-calibration/
+    - title: Hardware — Energy
+      url: /app/hardware-energy/
+    - title: Hardware — RPM
+      url: /app/hardware-rpm/
+    - title: Hardware — RC Input
+      url: /app/hardware-rc/
+    - title: Hardware — PWM Output
+      url: /app/hardware-pwm/
+    - title: Hardware — Serial Ports
+      url: /app/hardware-serial/
+    - title: Hardware — MAVLink
+      url: /app/hardware-mavlink/
+    - title: Hardware — CAN Bus and DroneCAN
+      url: /app/hardware-can/
+    - title: Hardware — Telemetry
+      url: /app/hardware-telemetry/
+    - title: Hardware — Storage
+      url: /app/hardware-storage/
+    - title: Hardware — Firmware
+      url: /app/hardware-firmware/
+- title: Advanced reference
+  description: Optional desktop integrations and configuration review.
+  chapters:
+    - title: MCP — AI client interface
+      url: /app/mcp/
+- title: Parameter reference
+  description: Vektor-specific settings, grouped repeated slots and inherited ArduPilot library parameters.
+  chapters:
+    - title: Parameter reference index
+      url: /app/parameter-reference/
+    - title: Vektor parameters — Routing and functions
+      url: /app/parameters/vektor-routing/
+    - title: Vektor parameters — Propulsion
+      url: /app/parameters/vektor-propulsion/
+    - title: Vektor parameters — Navigation
+      url: /app/parameters/vektor-navigation/
+    - title: Vektor parameters — Sequencer
+      url: /app/parameters/vektor-sequencer/
+    - title: Vektor parameters — Telemetry and system
+      url: /app/parameters/vektor-system/
+- title: Inherited ArduPilot parameters
+  description: Library reference only; controller availability and applicable behaviour vary.
+  chapters:
+    - title: Inherited parameters — Attitude and compass
+      url: /app/parameters/ardupilot-attitude/
+    - title: Inherited parameters — GPS and EKF
+      url: /app/parameters/ardupilot-position/
+    - title: Inherited parameters — Receiver
+      url: /app/parameters/ardupilot-radio/
+    - title: Inherited parameters — Communication
+      url: /app/parameters/ardupilot-communication/
+    - title: Inherited parameters — Board and logging
+      url: /app/parameters/ardupilot-system/
+    - title: Inherited parameters — Simulation
+      url: /app/parameters/ardupilot-simulation/

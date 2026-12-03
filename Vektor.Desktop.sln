@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Vektor.Desktop", "Vektor.Desktop\Vektor.Desktop.csproj", "{D1A52A86-AF6D-4EFA-9D5D-B6175A61EFB8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Vektor.Propeller.Avalonia", "Vektor.Propeller.Avalonia\Vektor.Propeller.Avalonia.csproj", "{9EF437E2-3D29-47C8-B571-6AEFF3A571DB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Vektor.DroneCan", "Vektor.DroneCan\Vektor.DroneCan.csproj", "{E7E3F27B-819C-46B1-92F1-72C848A29A65}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D1A52A86-AF6D-4EFA-9D5D-B6175A61EFB8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1A52A86-AF6D-4EFA-9D5D-B6175A61EFB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1A52A86-AF6D-4EFA-9D5D-B6175A61EFB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1A52A86-AF6D-4EFA-9D5D-B6175A61EFB8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EF437E2-3D29-47C8-B571-6AEFF3A571DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EF437E2-3D29-47C8-B571-6AEFF3A571DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EF437E2-3D29-47C8-B571-6AEFF3A571DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EF437E2-3D29-47C8-B571-6AEFF3A571DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E7E3F27B-819C-46B1-92F1-72C848A29A65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E7E3F27B-819C-46B1-92F1-72C848A29A65}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E7E3F27B-819C-46B1-92F1-72C848A29A65}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E7E3F27B-819C-46B1-92F1-72C848A29A65}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

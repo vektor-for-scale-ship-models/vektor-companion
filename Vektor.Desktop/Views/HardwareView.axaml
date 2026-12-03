@@ -1,0 +1,1088 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             xmlns:ui="using:Vektor.Desktop.Services"
+             x:Class="Vektor.Desktop.Views.HardwareView">
+  <UserControl.Styles>
+    <Style Selector=":is(Control).hardware-content">
+      <Setter Property="Margin" Value="8" />
+    </Style>
+    <Style Selector="Grid.hardware-content">
+      <Setter Property="RowSpacing" Value="10" />
+    </Style>
+    <Style Selector="StackPanel.hardware-content">
+      <Setter Property="Spacing" Value="10" />
+    </Style>
+    <Style Selector="Border.hardware-card">
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.hardware-status">
+      <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="WrapPanel.hardware-actions">
+      <Setter Property="ItemSpacing" Value="8" />
+      <Setter Property="LineSpacing" Value="6" />
+    </Style>
+    <Style Selector="UniformGrid.hardware-readings">
+      <Setter Property="ColumnSpacing" Value="10" />
+      <Setter Property="RowSpacing" Value="10" />
+    </Style>
+    <Style Selector="TextBlock.hardware-reading">
+      <Setter Property="FontSize" Value="32" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+    </Style>
+    <Style Selector="Grid.hardware-measurements > TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+      <Grid x:Name="HardwareHeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Grid.Column="0" Classes="section-title" Text="{DynamicResource PageHardware}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="●" Foreground="{Binding OverviewHealthBrush}" />
+          <TextBlock Foreground="{Binding OverviewHealthBrush}" FontWeight="SemiBold" Text="{Binding OverviewHealth}" />
+        </StackPanel>
+        <ComboBox x:Name="HardwareMobileCategory" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,6,0,0"
+                  IsVisible="False" SelectedIndex="{Binding SelectedCategoryIndex, Mode=TwoWay}">
+          <ComboBoxItem Content="{DynamicResource Ui133}" />
+          <ComboBoxItem Content="{DynamicResource Ui017}" />
+          <ComboBoxItem Content="{DynamicResource Ui087}" />
+          <ComboBoxItem Content="{DynamicResource HardwareCalibration}" />
+          <ComboBoxItem Content="{DynamicResource Ui062}" />
+          <ComboBoxItem Content="{DynamicResource HardwareSerialPorts}" />
+          <ComboBoxItem Content="{DynamicResource Ui152}" />
+          <ComboBoxItem Content="{DynamicResource Ui134}" />
+          <ComboBoxItem Content="{DynamicResource Ui073}" />
+          <ComboBoxItem Content="{DynamicResource Ui195}" />
+          <ComboBoxItem Content="{DynamicResource HardwareStorage}" />
+          <ComboBoxItem Content="{DynamicResource HardwareMavlink}" />
+          <ComboBoxItem Content="{DynamicResource HardwareCan}" />
+          <ComboBoxItem Content="{DynamicResource HardwareEnergy}" />
+          <ComboBoxItem Content="{DynamicResource HardwareRpm}" />
+          <ComboBoxItem Content="{DynamicResource HardwareTelemetry}" />
+          <ComboBoxItem x:Name="FirmwareCategory" Content="{DynamicResource HardwareFirmware}" />
+        </ComboBox>
+      </Grid>
+    
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+
+    <TabControl x:Name="HardwareTabs" Grid.Row="1" Margin="0,5,0,0" SelectedIndex="{Binding SelectedCategoryIndex}">
+      <TabControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </TabControl.ItemsPanel>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui133}">
+        <ScrollViewer>
+          <StackPanel Classes="hardware-content">
+            <views:HardwareOverviewSummary x:Name="HardwareOverviewCards" />
+
+            <!-- Live operating state and link quality belong together. -->
+            <Border Classes="panel hardware-card">
+              <Grid ColumnDefinitions="1*,14,1.45*">
+                <StackPanel Grid.Column="0" Spacing="7">
+                  <TextBlock Classes="section-title" Text="{DynamicResource HardwareSystem}" />
+                  <Grid ColumnDefinitions="125,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="5">
+                    <TextBlock Grid.Row="0" Text="{DynamicResource HardwareState}" Classes="muted" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SystemState}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui178}" Classes="muted" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SystemLoad}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Ui012}" Classes="muted" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Battery}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="3" Text="{DynamicResource Ui026}" Classes="muted" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Communications}" FontWeight="SemiBold" />
+                  </Grid>
+                </StackPanel>
+
+                <Border Grid.Column="1" Width="1" Margin="6,0" Background="{DynamicResource VektorBorderBrush}" />
+
+                <StackPanel Grid.Column="2" Spacing="7">
+                  <TextBlock Classes="section-title" Text="{DynamicResource Ui110}" />
+                  <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="5">
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Ui135}" Classes="muted" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PacketRate}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui209}" Classes="muted" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LinkThroughput}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Ui211}" Classes="muted" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LinkTotals}" />
+                    <TextBlock Grid.Row="3" Text="{DynamicResource Ui089}" Classes="muted"
+                               ToolTip.Tip="Sequence-gap loss is an estimate for a simple point-to-point MAVLink link. Routers, multiple links, packet reordering or component restarts can skew it." />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LinkIntegrity}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  </Grid>
+
+                  <Border Height="1" Margin="0,2" Background="{DynamicResource VektorBorderBrush}" />
+                  <TextBlock Classes="muted" Text="{DynamicResource HardwareLiveRates}" />
+                  <Grid ColumnDefinitions="Auto,70,Auto,70,Auto,70" RowDefinitions="Auto,Auto" ColumnSpacing="7" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="ATT" Classes="muted" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AttitudeMessageRate}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="IMU" Classes="muted" />
+                    <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding ImuMessageRate}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="0" Grid.Column="4" Text="RC" Classes="muted" />
+                    <TextBlock Grid.Row="0" Grid.Column="5" Text="{Binding RcMessageRate}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="PWM" Classes="muted" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PwmMessageRate}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="GPS" Classes="muted" />
+                    <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding GpsMessageRate}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Grid.Column="4" Text="EKF" Classes="muted" />
+                    <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding EkfMessageRate}" FontWeight="SemiBold" />
+                  </Grid>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel Spacing="5">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="section-title" Text="{DynamicResource HardwareReportedSensors}" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{DynamicResource HardwareHealthReported}" />
+              </Grid>
+              <DataGrid x:Name="SensorsGrid" Classes="operator-table" SelectionMode="Single" ItemsSource="{Binding Sensors}" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="130">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{DynamicResource Ui162}" Tag="Sensor" Binding="{Binding Sensor}" Width="*" />
+                  <DataGridTemplateColumn Header="{DynamicResource Ui146}" Tag="Present" Width="105">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Present}" Foreground="{Binding PresentBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="{DynamicResource Ui065}" Tag="Enabled" Width="105">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Enabled}" Foreground="{Binding EnabledBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="{DynamicResource Ui083}" Tag="Healthy" Width="105">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Healthy}" Foreground="{Binding HealthyBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+
+            <!-- Raw identity values remain available without dominating the operational view. -->
+            <Expander Header="{DynamicResource HardwareDeviceDetails}" IsExpanded="False">
+              <Border Classes="panel hardware-card" Margin="0,5,0,0">
+                <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+                  <TextBlock Grid.Row="0" Text="{DynamicResource Ui213}" Classes="muted" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Device}" />
+                  <TextBlock Grid.Row="1" Text="{DynamicResource Ui109}" Classes="muted" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Identity}" />
+                  <TextBlock Grid.Row="2" Text="{DynamicResource Ui148}" Classes="muted" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Protocol}" />
+                  <TextBlock Grid.Row="3" Text="Firmware" Classes="muted" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Firmware}" />
+                  <TextBlock Grid.Row="4" Text="{DynamicResource Ui015}" Classes="muted" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Board}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="5" Text="{DynamicResource Ui021}" Classes="muted" />
+                  <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Capabilities}" TextWrapping="Wrap" />
+                </Grid>
+              </Border>
+            </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui017}">
+        <Grid Classes="hardware-content" RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="panel hardware-card">
+            <StackPanel Spacing="5">
+              <TextBlock Classes="section-title" Text="{DynamicResource Ui051}" />
+              <TextBlock Text="{Binding HardwareIdentitySummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap"
+                         Text="{DynamicResource Ui043}" />
+            </StackPanel>
+          </Border>
+
+          <DataGrid x:Name="BusDevicesGrid" Classes="operator-table" SelectionMode="Single" Grid.Row="1" ItemsSource="{Binding BusDevices}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="{DynamicResource Ui053}" Tag="Device" Binding="{Binding Device}" Width="180" />
+              <DataGridTextColumn Header="{DynamicResource Ui120}" Tag="Model" Binding="{Binding Model}" Width="170" />
+              <DataGridTextColumn Header="{DynamicResource Ui016}" Tag="Bus" Binding="{Binding Bus}" Width="105" />
+              <DataGridTextColumn Header="{DynamicResource Ui004}" Tag="Address" Binding="{Binding Address}" Width="135" />
+              <DataGridTextColumn Header="{DynamicResource Ui052}" Tag="DevType" Binding="{Binding DeviceType}" Width="90" />
+              <DataGridTextColumn Header="{DynamicResource Ui190}" Tag="Source" Binding="{Binding Source}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui087}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Classes="hardware-content">
+            <Grid x:Name="ImuLayout" ColumnDefinitions="2*,3*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+              <Border Classes="panel hardware-card">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="section-title" Text="{DynamicResource HardwareAttitude}" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding AttitudeRate}" />
+                  </Grid>
+                  <Viewbox Stretch="Uniform" MaxHeight="245">
+                    <Border Width="420" Height="260" Background="#101418" BorderBrush="#555D66" BorderThickness="1" ClipToBounds="True">
+                      <views:ArtificialHorizonControl Roll="{Binding RollDegrees}" Pitch="{Binding PitchDegrees}" Yaw="{Binding YawDegrees}" />
+                    </Border>
+                  </Viewbox>
+                  <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <TextBlock Text="{DynamicResource HardwareRoll}" Classes="muted" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource HardwarePitch}" Classes="muted" />
+                    <TextBlock Grid.Column="2" Text="{DynamicResource HardwareYaw}" Classes="muted" />
+                    <TextBlock Grid.Row="1" Text="{Binding RollValue}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PitchValue}" FontSize="22" FontWeight="SemiBold" />
+                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding YawValue}" FontSize="22" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding YawDirection}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource VektorSelectionBorderBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="muted" Text="{DynamicResource HardwareAngularRates}" Margin="0,10,0,5" />
+                    <TextBlock Grid.Row="3" Text="{Binding RollRateValue}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PitchRateValue}" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding YawRateValue}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="panel hardware-card">
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="section-title" Text="{DynamicResource HardwareRawImu}" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding ImuRate}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Text="{Binding ImuStatus}" Margin="0,10,0,12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <DataGrid x:Name="ImuAxesGrid" Classes="operator-table" SelectionMode="Single" Grid.Row="2" ItemsSource="{Binding ImuAxes}" AutoGenerateColumns="False" IsReadOnly="True"
+                            CanUserSortColumns="False" HeadersVisibility="Column" MinHeight="145">
+                    <DataGrid.Columns>
+                      <DataGridTextColumn Header="Sensor" Tag="Sensor" Binding="{Binding Sensor}" Width="145" />
+                      <DataGridTextColumn Header="X" Tag="X" Binding="{Binding X}" Width="*" />
+                      <DataGridTextColumn Header="Y" Tag="Y" Binding="{Binding Y}" Width="*" />
+                      <DataGridTextColumn Header="Z" Tag="Z" Binding="{Binding Z}" Width="*" />
+                      <DataGridTextColumn Header="Units" Tag="Units" Binding="{Binding Units}" Width="75" />
+                    </DataGrid.Columns>
+                  </DataGrid>
+                  <StackPanel Grid.Row="4" Spacing="7" Margin="0,14,0,0">
+                    <Grid ColumnDefinitions="120,*">
+                      <TextBlock Text="{DynamicResource Ui205}" Classes="muted" />
+                      <TextBlock Grid.Column="1" Text="{Binding Temperature}" FontWeight="SemiBold" />
+                    </Grid>
+                    <TextBlock Text="{Binding ImuLastUpdate}" Classes="muted" />
+                    <TextBlock Text="{DynamicResource HardwareSensorTrendsSettingHelp}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </Grid>
+            <Border Classes="panel hardware-card" IsVisible="{Binding ShowImuTrends}">
+              <StackPanel Spacing="8">
+                <WrapPanel Classes="hardware-actions">
+                  <TextBlock Classes="section-title" Text="{DynamicResource HardwareSensorTrends}" VerticalAlignment="Center" />
+                  <TextBlock Text="{DynamicResource HardwareTrendWindow}" VerticalAlignment="Center" />
+                  <ComboBox Width="80" ItemsSource="{Binding ImuTrendWindows}" SelectedItem="{Binding ImuTrendWindow, Mode=TwoWay}" />
+                  <Button Content="{Binding ImuTrendsPauseLabel}" Click="PauseImuTrends_Click" />
+                </WrapPanel>
+                <WrapPanel Classes="hardware-actions">
+                  <TextBlock Text="● X" Foreground="IndianRed" />
+                  <TextBlock Text="● Y" Foreground="SeaGreen" />
+                  <TextBlock Text="● Z" Foreground="DodgerBlue" />
+                  <TextBlock Classes="muted" Text="{DynamicResource HardwareTrendHelp}" TextWrapping="Wrap" />
+                </WrapPanel>
+                <TextBlock Text="{DynamicResource HardwareAccelerometer}" FontWeight="SemiBold" />
+                <views:ImuTrendControl History="{Binding ImuTrends}" SensorKind="0" WindowSeconds="{Binding ImuTrendWindow}" Height="130" />
+                <TextBlock Text="{DynamicResource HardwareGyroscope}" FontWeight="SemiBold" />
+                <views:ImuTrendControl History="{Binding ImuTrends}" SensorKind="1" WindowSeconds="{Binding ImuTrendWindow}" Height="130" />
+                <TextBlock Text="{DynamicResource HardwareMagnetometer}" FontWeight="SemiBold" />
+                <views:ImuTrendControl History="{Binding ImuTrends}" SensorKind="2" WindowSeconds="{Binding ImuTrendWindow}" Height="130" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource HardwareCalibration}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Classes="hardware-content">
+            <Border Classes="panel hardware-card">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Ellipse Width="10" Height="10" Fill="{DynamicResource VektorSelectionBorderBrush}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Classes="section-title" Text="{DynamicResource HardwareCalibration}" />
+                  <TextBlock Text="{Binding Calibration.SafetyStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" Text="{DynamicResource CalibrationDisarmedHelp}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Classes="panel hardware-card">
+              <StackPanel Spacing="10">
+                <StackPanel Spacing="7">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="section-title" Text="{DynamicResource CalibrationCompassTitle}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource CalibrationCompassHelp}" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource CalibrationFitnessThreshold}" Margin="0,6,0,0" />
+                    <NumericUpDown Value="{Binding Calibration.CompassFitnessThreshold, Mode=TwoWay}"
+                                   IsEnabled="{Binding Calibration.CanEditCompassFitness}"
+                                   ui:ParameterHint.Parameter="COMPASS_CAL_FIT"
+                                   Minimum="0.01" Increment="1" FormatString="F2" Width="160" HorizontalAlignment="Left" />
+                    <TextBlock Classes="muted" Text="{DynamicResource CalibrationFitnessThresholdHelp}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Content="{DynamicResource CalibrationStart}" IsEnabled="{Binding Calibration.CanStartCompass}" Click="StartCompassCalibration_Click" Margin="0,0,6,0" />
+                    <Button Classes="primary" Content="{DynamicResource CalibrationAcceptSave}" IsEnabled="{Binding Calibration.CanAcceptCompass}" Click="AcceptCompassCalibration_Click" Margin="0,0,6,0" />
+                    <Button Content="{DynamicResource CalibrationCancel}" IsEnabled="{Binding Calibration.CanCancelCompass}" Click="CancelCompassCalibration_Click" />
+                  </WrapPanel>
+                </StackPanel>
+
+                <Border Background="{DynamicResource VektorGraphPanelBrush}" Padding="10" CornerRadius="4">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Calibration.CompassStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Calibration.CompassInstruction}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Calibration.CompassSensors}" IsVisible="{Binding Calibration.CompassHasSensors}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource VektorBorderBrush}" BorderThickness="0,1,0,0" Padding="0,9">
+                        <StackPanel Spacing="5">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="muted" TextWrapping="Wrap" />
+                          </Grid>
+                          <Grid ColumnDefinitions="*,55" ColumnSpacing="8">
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" MinHeight="12" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding ProgressText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                          <Grid ColumnDefinitions="Auto,Auto,20,Auto,Auto" ColumnSpacing="5">
+                            <TextBlock Grid.Column="0" Classes="muted" Text="{DynamicResource CalibrationFitness}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Fitness}" />
+                            <TextBlock Grid.Column="3" Classes="muted" Text="{DynamicResource CalibrationAttempt}" />
+                            <TextBlock Grid.Column="4" Text="{Binding Attempt}" />
+                          </Grid>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel hardware-card">
+              <StackPanel Spacing="10">
+                <StackPanel Spacing="7">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="section-title" Text="{DynamicResource CalibrationAccelerometerTitle}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource CalibrationAccelerometerHelp}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Content="{DynamicResource CalibrationStartSixPosition}" IsEnabled="{Binding Calibration.CanStartAccelerometer}" Click="StartAccelerometerCalibration_Click" Margin="0,0,6,0" />
+                    <Button Classes="primary" Content="{DynamicResource CalibrationCapturePosition}" IsEnabled="{Binding Calibration.CanCaptureAccelerometer}" Click="CaptureAccelerometerPosition_Click" />
+                  </WrapPanel>
+                </StackPanel>
+
+                <Border Background="{DynamicResource VektorGraphPanelBrush}" Padding="12" CornerRadius="4">
+                  <Grid ColumnDefinitions="180,*" ColumnSpacing="16">
+                    <StackPanel>
+                      <TextBlock Classes="muted" Text="{DynamicResource CalibrationCurrentStep}" />
+                      <TextBlock Text="{Binding Calibration.AccelerometerStep}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                      <TextBlock Text="{Binding Calibration.AccelerometerStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Calibration.AccelerometerInstruction}" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Calibration.AccelerometerPositions}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" ItemWidth="290" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource VektorBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="9" Margin="0,0,8,8">
+                        <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="7">
+                          <TextBlock Text="{Binding Glyph}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Text="{Binding State}" Classes="muted" VerticalAlignment="Center" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui062}">
+        <ScrollViewer>
+          <Grid x:Name="EkfLayout" Classes="hardware-content" ColumnDefinitions="1.15*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+            <StackPanel Grid.Column="0" Spacing="10">
+              <Border Classes="panel hardware-card">
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="section-title" Text="{DynamicResource Ui066}" />
+                  <TextBlock Text="{Binding EkfOverall}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" Text="{Binding EkfSource}" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap"
+                             Text="{DynamicResource Ui010}" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel hardware-card">
+                <StackPanel Spacing="7">
+                  <TextBlock Classes="section-title" Text="{Binding EkfMetricTitle}" />
+
+                  <Grid Classes="hardware-measurements" ColumnDefinitions="1.4*,2*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Ui228}" Classes="muted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EkfVelocityBar}" Margin="8,2" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding EkfVelocity}" HorizontalAlignment="Right" />
+
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui085}" Classes="muted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EkfHorizontalPositionBar}" Margin="8,2" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding EkfHorizontalPosition}" HorizontalAlignment="Right" />
+
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Ui231}" Classes="muted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EkfVerticalPositionBar}" Margin="8,2" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding EkfVerticalPosition}" HorizontalAlignment="Right" />
+
+                    <TextBlock Grid.Row="3" Text="{DynamicResource Ui027}" Classes="muted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EkfCompassBar}" Margin="8,2" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding EkfCompass}" HorizontalAlignment="Right" />
+
+                    <TextBlock Grid.Row="4" Text="{DynamicResource Ui206}" Classes="muted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EkfTerrainBar}" Margin="8,2" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding EkfTerrain}" HorizontalAlignment="Right" />
+
+                    <TextBlock Grid.Row="5" Text="{DynamicResource Ui006}" Classes="muted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="5" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EkfAirspeedBar}" Margin="8,2" />
+                    <TextBlock Grid.Row="5" Grid.Column="2" Text="{Binding EkfAirspeed}" HorizontalAlignment="Right" />
+                  </Grid>
+
+                  <Grid Classes="hardware-measurements" ColumnDefinitions="1*,1*,1*,1*" ColumnSpacing="6" Margin="0,5,0,0">
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Ui084}" Classes="muted" />
+                    <TextBlock Grid.Column="1" Text="{Binding EkfHorizontalAccuracy}" />
+                    <TextBlock Grid.Column="2" Text="{DynamicResource Ui230}" Classes="muted" />
+                    <TextBlock Grid.Column="3" Text="{Binding EkfVerticalAccuracy}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <Border Grid.Column="1" Classes="panel hardware-card">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="section-title" Text="{DynamicResource Ui064}" />
+                <DataGrid x:Name="EkfFlagsGrid" Classes="operator-table" SelectionMode="Single" ItemsSource="{Binding EkfFlags}" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="360">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="{DynamicResource Ui023}" Tag="Check" Binding="{Binding Check}" Width="*" />
+                    <DataGridTextColumn Header="{DynamicResource Ui194}" Tag="Status" Binding="{Binding Status}" Width="110" />
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource HardwareSerialPorts}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <Grid Classes="hardware-content" RowDefinitions="Auto,Auto">
+            <Border Grid.Row="0" Classes="panel hardware-card">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="section-title" Text="{DynamicResource HardwareSerialPorts}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SerialManager.Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{DynamicResource HardwareSerialDiscoveryHelp}" Classes="muted" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="compact" VerticalAlignment="Top"
+                        Content="{Binding RebootButtonText}" IsEnabled="{Binding CanReboot}" Click="RebootVehicle_Click" />
+              </Grid>
+            </Border>
+
+            <Grid x:Name="SerialManagerGrid" Grid.Row="1" ColumnDefinitions="1*,14,1.45*" RowDefinitions="Auto,Auto"
+                  HorizontalAlignment="Stretch">
+              <Border Grid.Column="0" Classes="panel hardware-card" MinWidth="0">
+                <StackPanel Spacing="8">
+                  <TextBlock FontWeight="SemiBold" Text="{DynamicResource HardwareSerialInterfaces}" />
+                  <TextBlock Text="{DynamicResource HardwareSerialEmpty}" Classes="muted" TextWrapping="Wrap"
+                             IsVisible="{Binding SerialManager.HasNoVisiblePorts}" />
+                  <ListBox x:Name="SerialPortList" ItemsSource="{Binding SerialManager.VisiblePorts}" MaxHeight="520"
+                           IsVisible="{Binding SerialManager.HasVisiblePorts}"
+                           SelectedItem="{Binding SerialManager.SelectedPort, Mode=TwoWay}"
+                           ScrollViewer.VerticalScrollBarVisibility="Auto"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="Auto,*,82" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="2,5" HorizontalAlignment="Stretch">
+                          <TextBlock Grid.RowSpan="2" Grid.Column="0" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding FunctionDisplay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding StateDetail}" Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Grid.RowSpan="2" Text="{Binding StateBadge}" FontSize="{DynamicResource VektorSmallFontSize}" FontWeight="SemiBold"
+                                     HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="2" Classes="panel hardware-card" MinWidth="0" IsVisible="{Binding SerialManager.HasVisiblePorts}">
+                <StackPanel Spacing="12" DataContext="{Binding SerialManager.SelectedPort}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Label}" Classes="section-title" />
+                      <TextBlock Text="{Binding ParameterSummary}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding StateBadge}" FontWeight="SemiBold" VerticalAlignment="Top" />
+                  </Grid>
+
+                  <Grid x:Name="SerialEditorFieldsGrid" ColumnDefinitions="1*,18,1*" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0" Spacing="6">
+                      <TextBlock Text="{DynamicResource HardwareSerialFunction}" FontWeight="SemiBold" />
+                      <ComboBox ui:ParameterHint.Parameter="{Binding ProtocolParameter}" HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding FunctionChoices}" SelectedItem="{Binding SelectedFunctionChoice, Mode=TwoWay}"
+                                IsEnabled="{Binding CanEdit}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <StackPanel Spacing="4" IsVisible="{Binding IsAdvancedProtocolVisible}">
+                        <TextBlock Text="{DynamicResource HardwareSerialProtocolRaw}" Classes="muted" />
+                        <NumericUpDown ui:ParameterHint.Parameter="{Binding ProtocolParameter}" HorizontalAlignment="Stretch" Minimum="-1" Maximum="32767" Increment="1" FormatString="F0"
+                                       Value="{Binding AdvancedProtocol, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="6">
+                      <TextBlock Text="{DynamicResource HardwareSerialBaud}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding DraftBaudHelp}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" TextWrapping="Wrap" />
+                      <ComboBox ui:ParameterHint.Parameter="{Binding BaudParameter}" HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableBaudChoices}"
+                                SelectedItem="{Binding SelectedBaudChoice, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                IsVisible="{Binding IsBaudEditorVisible}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <NumericUpDown ui:ParameterHint.Parameter="{Binding BaudParameter}" HorizontalAlignment="Stretch" Minimum="1" Maximum="100000" Increment="1" FormatString="F0"
+                                     Value="{Binding CustomBaudCode, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                     IsVisible="{Binding IsCustomBaudVisible}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <TextBlock Text="{Binding ValidationMessage}" Classes="warning" FontWeight="SemiBold" TextWrapping="Wrap"
+                             IsVisible="{Binding HasValidationMessage}" />
+                  <TextBlock Text="{Binding WarningMessage}" Classes="warning" TextWrapping="Wrap"
+                             IsVisible="{Binding HasWarningMessage}" />
+                  <TextBlock Text="{Binding WriteStatus}" Classes="muted" TextWrapping="Wrap"
+                             IsVisible="{Binding HasWriteStatus}" />
+
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="7">
+                    <TextBlock Grid.Column="0" Text="{Binding StateDetail}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="compact" Content="{DynamicResource ActionRevert}"
+                            IsEnabled="{Binding CanRevert}" Click="RevertSerialPort_Click" />
+                    <Button Grid.Column="2" Classes="compact primary" Content="{DynamicResource ActionApply}"
+                            IsEnabled="{Binding CanApply}" Click="ApplySerialPort_Click" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui152}">
+        <Grid Classes="hardware-content" RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="panel hardware-card">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding RcSummary}" Classes="section-title" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" TextWrapping="Wrap"
+                         Text="{Binding RcProtocol}" IsVisible="{Binding HasRcProtocol}" />
+              <WrapPanel Classes="hardware-actions">
+                <Button x:Name="OpenVirtualRcButton" Classes="compact"
+                        IsVisible="False" Content="{DynamicResource VirtualRcOpen}" Click="OpenVirtualRc_Click" />
+                <Button x:Name="CloseVirtualRcButton" Classes="compact"
+                        IsVisible="False" Content="{DynamicResource VirtualRcClose}" Click="CloseVirtualRc_Click" />
+                <Button x:Name="OpenRcMonitorButton" Classes="compact"
+                        IsVisible="False" Content="{DynamicResource HardwareOpenRcMonitor}" Click="OpenRcMonitor_Click" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <DataGrid x:Name="RcGrid" Classes="operator-table" SelectionMode="Single" Grid.Row="1" ItemsSource="{Binding RcChannels}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="#" Tag="Number" Binding="{Binding Number}" Width="55" />
+              <DataGridTemplateColumn Header="{DynamicResource Ui022}" Tag="Channel" Width="160">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Border Background="Transparent" Padding="4,0"
+                            ToolTip.Tip="Double-click to rename channel alias"
+                            DoubleTapped="AliasCell_DoubleTapped"
+                            PointerPressed="AliasCell_PointerPressed"
+                            PointerMoved="AliasCell_PointerMoved"
+                            PointerReleased="AliasCell_PointerReleased">
+                      <Grid>
+                        <TextBlock Text="{Binding DisplayLabel}" IsVisible="{Binding IsAliasDisplayVisible}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="3" IsVisible="{Binding IsAliasEditing}" VerticalAlignment="Center">
+                          <TextBlock Grid.Column="0" Text="{Binding Label}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="(" VerticalAlignment="Center" Classes="muted" />
+                          <TextBox Grid.Column="2" Text="{Binding AliasDraft, Mode=TwoWay}" MaxLength="16" MinWidth="0"
+                                   Padding="5,1" MinHeight="0" Height="26"
+                                   KeyDown="AliasEditor_KeyDown" LostFocus="AliasEditor_LostFocus" />
+                          <TextBlock Grid.Column="3" Text=")" VerticalAlignment="Center" Classes="muted" />
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="{DynamicResource Ui226}" Tag="Value" Binding="{Binding Value}" Width="150" />
+              <DataGridTemplateColumn Header="1000–2000 µs" Tag="PulseBar" Width="220">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <ProgressBar Minimum="1000" Maximum="2000" Value="{Binding PulseBarValue}" Height="11" Margin="6,0" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="{DynamicResource Ui193}" Tag="State" Binding="{Binding State}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui134}">
+        <Grid Classes="hardware-content" RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="panel hardware-card">
+            <StackPanel Spacing="5">
+              <WrapPanel Classes="hardware-actions">
+                <TextBlock Text="{DynamicResource HardwarePwmOutputs}" Classes="section-title" VerticalAlignment="Center" />
+                <Button x:Name="OpenPwmMonitorButton" Classes="compact"
+                        IsVisible="False" Content="{DynamicResource HardwareOpenPwmMonitor}" Click="OpenPwmMonitor_Click" />
+              </WrapPanel>
+              <TextBlock Text="{Binding PwmSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding PhysicalPwmSummary}" TextWrapping="Wrap" />
+              <TextBlock Text="500–2500 µs · automatic parameter writes" Classes="muted"
+                         FontSize="{DynamicResource VektorFeatureFontSize}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <!-- PWM-only compact editors override MFD minimum height so rows remain readable without overlapping. -->
+          <DataGrid x:Name="PwmGrid" Classes="operator-table" SelectionMode="Single" Grid.Row="1" ItemsSource="{Binding PwmOutputs}"
+                    AutoGenerateColumns="False" IsReadOnly="True" RowHeight="{DynamicResource VektorPwmRowHeight}" ColumnHeaderHeight="{DynamicResource VektorDataGridHeaderHeight}"
+                    CanUserSortColumns="False" HorizontalAlignment="Stretch"
+                    VerticalGridLinesBrush="{DynamicResource VektorBorderBrush}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="#" Tag="Number" Binding="{Binding Number}" Width="38" MinWidth="35" />
+              <DataGridTemplateColumn Header="{DynamicResource HardwareOutput}" Tag="Output" Width="145" MinWidth="125">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Border Background="Transparent" Padding="4,0"
+                            ToolTip.Tip="Double-click to rename output alias"
+                            DoubleTapped="AliasCell_DoubleTapped"
+                            PointerPressed="AliasCell_PointerPressed"
+                            PointerMoved="AliasCell_PointerMoved"
+                            PointerReleased="AliasCell_PointerReleased">
+                      <Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" IsVisible="{Binding IsAliasDisplayVisible}">
+                          <Ellipse Grid.Column="0" Width="6" Height="6" VerticalAlignment="Center"
+                                   Fill="{DynamicResource VektorConnectedBrush}" IsVisible="{Binding IsPhysical}"
+                                   ToolTip.Tip="{Binding PhysicalHint}" />
+                          <TextBlock Grid.Column="1" Text="{Binding DisplayLabel}" VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PhysicalHint}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="3" IsVisible="{Binding IsAliasEditing}" VerticalAlignment="Center">
+                          <TextBlock Grid.Column="0" Text="{Binding Label}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="(" VerticalAlignment="Center" Classes="muted" />
+                          <TextBox Grid.Column="2" Text="{Binding AliasDraft, Mode=TwoWay}" MaxLength="16" MinWidth="0"
+                                   Padding="5,1" MinHeight="0" Height="26"
+                                   KeyDown="AliasEditor_KeyDown" LostFocus="AliasEditor_LostFocus" />
+                          <TextBlock Grid.Column="3" Text=")" VerticalAlignment="Center" Classes="muted" />
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="{DynamicResource HardwareLivePulse}" Tag="Pulse" Binding="{Binding Value}" Width="90" MinWidth="83" />
+              <DataGridTemplateColumn Header="{DynamicResource HardwareOutputRange}" Tag="PulseBar" Width="165" MinWidth="130">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Border Padding="6,0" VerticalAlignment="Center">
+                      <ProgressBar Minimum="{Binding PulseBarMinimum}" Maximum="{Binding PulseBarMaximum}"
+                                   Value="{Binding PulseBarValue}" Height="11" MinWidth="0"
+                                   HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                    </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource HardwareMinUs}" Tag="Min" Width="112" MinWidth="104">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <NumericUpDown ui:ParameterHint.Parameter="{Binding MinimumParameterName}" Minimum="500" Maximum="2500" Increment="1" FormatString="F0"
+                                   Value="{Binding Minimum, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                   Classes="pwm-editor" Height="{DynamicResource VektorPwmEditorHeight}" MinHeight="{DynamicResource VektorPwmEditorHeight}" HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Center" Margin="4,1" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource HardwareMaxUs}" Tag="Max" Width="112" MinWidth="104">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <NumericUpDown ui:ParameterHint.Parameter="{Binding MaximumParameterName}" Minimum="500" Maximum="2500" Increment="1" FormatString="F0"
+                                   Value="{Binding Maximum, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                   Classes="pwm-editor" Height="{DynamicResource VektorPwmEditorHeight}" MinHeight="{DynamicResource VektorPwmEditorHeight}" HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Center" Margin="4,1" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource HardwareInvert}" Tag="Invert" Width="58" MinWidth="54">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <CheckBox ui:ParameterHint.Parameter="{Binding InvertParameterName}" IsChecked="{Binding Inverted, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource HardwareSyncStatus}" Tag="SyncStatus" Width="*" MinWidth="125">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis"
+                               Classes="edit-feedback" Classes.pending="{Binding FeedbackPending}"
+                               Classes.failed="{Binding FeedbackFailed}" Classes.verified="{Binding FeedbackVerified}"
+                               ToolTip.Tip="{Binding Status}" VerticalAlignment="Center" Margin="6,0" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="{DynamicResource HardwareState}" Tag="State" Binding="{Binding State}" Width="80" MinWidth="70" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui073}">
+        <ScrollViewer>
+          <StackPanel Classes="hardware-content">
+            <Border Classes="panel hardware-card">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="section-title" Text="{DynamicResource HardwareGpsTelemetry}" />
+                  <TextBlock Grid.Column="1" Text="{Binding GpsMessageRate}" Classes="muted" />
+                </Grid>
+                <TextBlock Text="{Binding GpsStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource GpsRawIntHelp}" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel subtle hardware-card">
+              <Grid Classes="hardware-measurements" ColumnDefinitions="1*,1.35*,1*,1.35*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                <TextBlock Grid.Row="0" Text="{DynamicResource GpsFix}" Classes="muted" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding GpsFix}" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource GpsSatellites}" Classes="muted" />
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding GpsSatellites}" />
+
+                <TextBlock Grid.Row="1" Text="{DynamicResource GpsLatitude}" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GpsLatitude}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{DynamicResource GpsLongitude}" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding GpsLongitude}" />
+
+                <TextBlock Grid.Row="2" Text="{DynamicResource GpsAltitudeMsl}" Classes="muted" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GpsAltitudeMsl}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="{DynamicResource GpsAltitudeEllipsoid}" Classes="muted" />
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding GpsAltitudeEllipsoid}" />
+
+                <TextBlock Grid.Row="3" Text="{DynamicResource GpsGroundSpeed}" Classes="muted" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding GpsGroundSpeed}" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="{DynamicResource GpsCourse}" Classes="muted" />
+                <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding GpsCourseOverGround}" />
+
+                <TextBlock Grid.Row="4" Text="{DynamicResource GpsYaw}" Classes="muted" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding GpsYaw}" />
+                <TextBlock Grid.Row="4" Grid.Column="2" Text="{DynamicResource GpsTimestamp}" Classes="muted" />
+                <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding GpsTimestamp}" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+
+            <Border Classes="panel hardware-card">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="section-title" Text="{DynamicResource NavEstimateTitle}" />
+                  <TextBlock Grid.Column="1" Text="{Binding GlobalPositionMessageRate}" Classes="muted" />
+                </Grid>
+                <TextBlock Text="{Binding NavEstimateStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource NavEstimateHelp}" Classes="muted" TextWrapping="Wrap" />
+                <Grid Classes="hardware-measurements" ColumnDefinitions="1*,1.35*,1*,1.35*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                  <TextBlock Grid.Row="0" Text="{DynamicResource GpsLatitude}" Classes="muted" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding NavLatitude}" />
+                  <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource GpsLongitude}" Classes="muted" />
+                  <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding NavLongitude}" />
+
+                  <TextBlock Grid.Row="1" Text="{DynamicResource GpsAltitudeMsl}" Classes="muted" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NavAltitudeMsl}" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="{DynamicResource NavRelativeAltitude}" Classes="muted" />
+                  <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding NavRelativeAltitude}" />
+
+                  <TextBlock Grid.Row="2" Text="{DynamicResource NavVelocityNorth}" Classes="muted" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding NavVelocityNorth}" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="{DynamicResource NavVelocityEast}" Classes="muted" />
+                  <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding NavVelocityEast}" />
+
+                  <TextBlock Grid.Row="3" Text="{DynamicResource NavVelocityDown}" Classes="muted" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding NavVelocityDown}" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Text="{DynamicResource GpsGroundSpeed}" Classes="muted" />
+                  <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding NavGroundSpeed}" />
+
+                  <TextBlock Grid.Row="4" Text="{DynamicResource NavHeading}" Classes="muted" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding NavHeading}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel subtle hardware-card">
+              <StackPanel Spacing="7">
+                <TextBlock Classes="section-title" Text="{DynamicResource GpsAccuracyTitle}" />
+                <Grid Classes="hardware-measurements" ColumnDefinitions="1*,1.35*,1*,1.35*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                  <TextBlock Grid.Row="0" Text="{DynamicResource GpsHdop}" Classes="muted" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding GpsHdop}" />
+                  <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource GpsVdop}" Classes="muted" />
+                  <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding GpsVdop}" />
+
+                  <TextBlock Grid.Row="1" Text="{DynamicResource GpsHorizontalAccuracy}" Classes="muted" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GpsHorizontalAccuracy}" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="{DynamicResource GpsVerticalAccuracy}" Classes="muted" />
+                  <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding GpsVerticalAccuracy}" />
+
+                  <TextBlock Grid.Row="2" Text="{DynamicResource GpsSpeedAccuracy}" Classes="muted" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GpsSpeedAccuracy}" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="{DynamicResource GpsHeadingAccuracy}" Classes="muted" />
+                  <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding GpsHeadingAccuracy}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource Ui195}">
+        <Grid Classes="hardware-content" RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="panel hardware-card">
+            <TextBlock Text="{Binding StatusTextSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          </Border>
+          <DataGrid x:Name="StatusTextGrid" Classes="operator-table" SelectionMode="Single" Grid.Row="1" ItemsSource="{Binding StatusMessages}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="{DynamicResource Ui210}" Tag="Time" Binding="{Binding Time}" Width="90" />
+              <DataGridTextColumn Header="{DynamicResource Ui184}" Tag="Severity" Binding="{Binding Severity}" Width="100" />
+              <DataGridTextColumn Header="{DynamicResource Ui118}" Tag="Message" Binding="{Binding Text}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </TabItem>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource HardwareStorage}">
+        <Grid Classes="hardware-content" RowDefinitions="Auto,Auto,*,Auto,Auto">
+          <Border Grid.Row="0" Classes="panel hardware-card">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Classes="section-title" Text="{DynamicResource HardwareStorage}" />
+                <TextBlock Text="{Binding Storage.AvailabilityText}" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="compact" Content="{DynamicResource StorageResetSessions}"
+                      IsEnabled="{Binding Storage.CanBrowse}" Click="StorageResetSessions_Click" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="6">
+            <Button Grid.Column="0" Classes="compact" Content="{DynamicResource StorageRoot}"
+                    IsEnabled="{Binding Storage.CanBrowse}" Click="StorageRoot_Click" />
+            <Button Grid.Column="1" Classes="compact" Content="{DynamicResource StorageLogs}"
+                    IsEnabled="{Binding Storage.CanBrowse}" Click="StorageLogs_Click" />
+            <Button Grid.Column="2" Classes="compact" Content="@PARAM"
+                    IsEnabled="{Binding Storage.CanBrowse}" Click="StorageParameters_Click" />
+            <Button Grid.Column="3" Classes="compact" Content="↑" ToolTip.Tip="{DynamicResource StorageUp}"
+                    IsEnabled="{Binding Storage.CanGoUp}" Click="StorageUp_Click" />
+            <TextBox Grid.Column="4" Text="{Binding Storage.PathDraft, Mode=TwoWay}" Watermark="/"
+                     IsEnabled="{Binding Storage.CanBrowse}" KeyDown="StoragePath_KeyDown" />
+            <Button Grid.Column="5" Classes="compact" Content="{DynamicResource StorageGo}"
+                    IsEnabled="{Binding Storage.CanBrowse}" Click="StorageGo_Click" />
+            <Button Grid.Column="6" Classes="compact" Content="{DynamicResource StorageRefresh}"
+                    IsEnabled="{Binding Storage.CanBrowse}" Click="StorageRefresh_Click" />
+          </Grid>
+
+          <DataGrid x:Name="StorageGrid" Classes="operator-table" SelectionMode="Single" Grid.Row="2" ItemsSource="{Binding Storage.Entries}"
+                    SelectedItem="{Binding Storage.SelectedEntry, Mode=TwoWay}"
+                    AutoGenerateColumns="False" IsReadOnly="True" MinHeight="240" DoubleTapped="StorageGrid_DoubleTapped">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="" Tag="Glyph" Binding="{Binding Glyph}" Width="42" />
+              <DataGridTextColumn Header="{DynamicResource StorageName}" Tag="Name" Binding="{Binding Name}" Width="*" MinWidth="180" />
+              <DataGridTextColumn Header="{DynamicResource StorageType}" Tag="Type" Binding="{Binding TypeText}" Width="90" />
+              <DataGridTextColumn Header="{DynamicResource StorageSize}" Tag="Size" Binding="{Binding SizeText}" Width="110" />
+              <DataGridTextColumn Header="{DynamicResource StorageModified}" Tag="Modified" Binding="{Binding ModifiedText}" Width="170" />
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,Auto,Auto,16,Auto,180,Auto,*" ColumnSpacing="6">
+            <Button Grid.Column="0" Classes="compact" Content="{DynamicResource StorageOpen}"
+                    IsEnabled="{Binding Storage.CanOpen}" Click="StorageOpen_Click" />
+            <Button Grid.Column="1" Classes="compact" Content="{DynamicResource StorageDownload}"
+                    IsEnabled="{Binding Storage.CanDownload}" Click="StorageDownload_Click" />
+            <Button Grid.Column="2" Classes="compact" Content="{DynamicResource StorageUpload}"
+                    IsEnabled="{Binding Storage.CanUpload}" Click="StorageUpload_Click" />
+            <Button Grid.Column="3" Classes="compact" Content="{DynamicResource StorageDelete}"
+                    IsEnabled="{Binding Storage.CanDelete}" Click="StorageDelete_Click" />
+            <TextBlock Grid.Column="5" Text="{DynamicResource StorageNewFolder}" VerticalAlignment="Center" Classes="muted" />
+            <TextBox Grid.Column="6" Text="{Binding Storage.NewFolderName, Mode=TwoWay}" IsEnabled="{Binding Storage.CanBrowse}" />
+            <Button Grid.Column="7" Classes="compact" Content="{DynamicResource StorageCreate}"
+                    IsEnabled="{Binding Storage.CanCreateDirectory}" Click="StorageCreateDirectory_Click" />
+            <Button Grid.Column="8" HorizontalAlignment="Right" Classes="compact" Content="{DynamicResource StorageCancel}"
+                    IsVisible="{Binding Storage.CanCancel}" Click="StorageCancel_Click" />
+          </Grid>
+
+          <Border Grid.Row="4" Classes="panel subtle hardware-status">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Storage.Status}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{Binding Storage.ProgressText}" Classes="muted" />
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource HardwareMavlink}">
+        <views:MavlinkInspectorView x:Name="MavlinkInspectorPage" DataContext="{Binding Mavlink}" />
+      </TabItem>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource HardwareCan}">
+        <views:CanExplorerView x:Name="CanExplorerPage" DataContext="{Binding CanExplorer}" />
+      </TabItem>
+      <TabItem x:Name="EnergyTab" Classes="hardware-tab" Header="{DynamicResource HardwareEnergy}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel DataContext="{Binding Energy}" Classes="hardware-content">
+            <Border Classes="panel hardware-card">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="section-title" Text="{DynamicResource EnergyVoltages}" />
+                <TextBlock Text="{Binding TelemetryRate}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{DynamicResource EnergyTelemetryHelp}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Voltages}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Classes="hardware-readings" Columns="{Binding $parent[UserControl].EnergyColumns}" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="panel hardware-card">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Label}" Classes="section-title" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Value}" Classes="hardware-reading" />
+                      <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding LastReceived}" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="muted" Text="{DynamicResource EnergyVoltageHelp}" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="RpmTab" Classes="hardware-tab" Header="{DynamicResource HardwareRpm}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="HardwareRpmPanel" DataContext="{Binding Rpm}" Classes="hardware-content">
+            <Border Classes="panel hardware-card">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource RpmTitle}" />
+                <TextBlock Text="{Binding TelemetryRate}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{DynamicResource RpmTelemetryHelp}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Sensors}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Classes="hardware-readings" Columns="{Binding $parent[UserControl].RpmColumns}" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="panel hardware-card">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Label}" Classes="section-title" TextWrapping="Wrap" />
+                      <StackPanel Spacing="0" Margin="0,2">
+                        <TextBlock Text="{Binding Value}" Classes="hardware-reading" />
+                        <TextBlock Text="{DynamicResource RpmUnit}" Classes="muted" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" TextWrapping="Wrap" />
+                      <Border Background="{DynamicResource VektorPanelAltBrush}" Padding="10" CornerRadius="6">
+                        <Grid ColumnDefinitions="40,*" ColumnSpacing="8">
+                          <Grid Width="36" Height="36" VerticalAlignment="Center">
+                            <Ellipse Fill="{Binding DetectionBrush}" Opacity="{Binding DetectionGlow}" />
+                            <Ellipse Width="18" Height="18" Fill="{Binding DetectionBrush}" Stroke="{DynamicResource VektorBorderBrush}" StrokeThickness="1" />
+                          </Grid>
+                          <StackPanel Grid.Column="1" Spacing="3">
+                            <TextBlock Text="{DynamicResource RpmDetectionHeading}" Classes="muted" />
+                            <TextBlock Text="{Binding DetectionState}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <TextBlock Text="{DynamicResource RpmDetectionLevel}" Classes="muted" />
+                              <TextBlock Text="{Binding DetectionValue}" FontWeight="SemiBold" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                      <TextBlock Text="{DynamicResource RpmSpeedTrend}" FontWeight="SemiBold" Margin="0,4,0,0" />
+                      <views:RpmTrendControl History="{Binding SpeedHistory}" Height="100" />
+                      <TextBlock Text="{DynamicResource RpmDetectionTrend}" FontWeight="SemiBold" />
+                      <views:RpmTrendControl History="{Binding DetectionHistory}" IsDigital="True" Height="76" />
+                      <Expander Header="{DynamicResource RpmDetails}" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+                            <TextBlock Text="{DynamicResource RpmRps}" Classes="muted" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding RevolutionsPerSecond}" />
+                            <TextBlock Grid.Row="1" Text="{DynamicResource RpmPeriod}" Classes="muted" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding RevolutionPeriod}" />
+                          </Grid>
+                          <TextBlock Text="{Binding Key}" FontWeight="SemiBold" FontSize="11" />
+                          <TextBlock Text="{Binding LastReceived}" Classes="muted" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding DetectionKey}" FontWeight="SemiBold" FontSize="11" />
+                          <TextBlock Text="{Binding DetectionLastReceived}" Classes="muted" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Expander>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{DynamicResource RpmMeasurementHelp}" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="{DynamicResource RpmDetectionHelp}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="TelemetryTab" Classes="hardware-tab" Header="{DynamicResource HardwareTelemetry}">
+        <views:HardwareTelemetryView />
+      </TabItem>
+      <TabItem x:Name="FirmwareTab" Classes="hardware-tab" Header="{DynamicResource HardwareFirmware}">
+        <views:FirmwareView DataContext="{Binding FirmwareUpdater}" />
+      </TabItem>
+    </TabControl>
+
+
+    <!-- Touch-friendly alias editor. Desktop edits in-place; Android opens this compact bottom sheet on long-press. -->
+    <Grid x:Name="AliasRenameOverlay" Grid.RowSpan="2" ZIndex="100" IsVisible="False"
+          Background="#66000000" PointerPressed="AliasOverlayBackdrop_PointerPressed">
+      <Grid RowDefinitions="*,Auto">
+        <Border Grid.Row="1" Background="{DynamicResource VektorPanelBrush}"
+                BorderBrush="{DynamicResource VektorBorderBrush}" BorderThickness="1,1,1,0"
+                Padding="16,12" MaxWidth="560" HorizontalAlignment="Stretch">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock x:Name="AliasSheetTitle" Text="{DynamicResource AliasRenameChannel}" Classes="section-title" />
+                <TextBlock x:Name="AliasSheetCanonical" Text="RC1" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="compact" Content="×" Click="CancelAliasSheet_Click" />
+            </Grid>
+            <TextBox x:Name="AliasSheetEditor" Grid.Row="1" MaxLength="16" Watermark="{DynamicResource AliasOptional}"
+                     KeyDown="AliasSheetEditor_KeyDown" TextChanged="AliasSheetEditor_TextChanged" />
+            <TextBlock x:Name="AliasSheetCount" Grid.Row="2" HorizontalAlignment="Right" Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="0/16" />
+            <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="7">
+              <Button Grid.Column="0" Classes="compact" Content="{DynamicResource AliasClear}" Click="ClearAliasSheet_Click" />
+              <Button Grid.Column="2" Classes="compact" Content="{DynamicResource ActionCancel}" Click="CancelAliasSheet_Click" />
+              <Button Grid.Column="3" Classes="compact primary" Content="{DynamicResource ActionSave}" Click="SaveAliasSheet_Click" />
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

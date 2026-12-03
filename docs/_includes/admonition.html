@@ -1,0 +1,9 @@
+{%- assign kind = include.type | default: 'note' -%}
+{%- assign allowed = 'note,tip,info,caution,danger,compatibility' | split: ',' -%}
+{%- unless allowed contains kind -%}{%- assign kind = 'note' -%}{%- endunless -%}
+<aside class="admonition admonition--{{ kind }}"{% if include.id %} aria-labelledby="{{ include.id | escape }}"{% else %} aria-label="{{ kind | capitalize }}: {{ include.title | default: kind | escape }}"{% endif %}>
+  <p class="admonition-label"{% if include.id %} id="{{ include.id | escape }}"{% endif %}><strong>{{ kind | capitalize }}{% if include.title %} — {{ include.title | escape }}{% endif %}</strong></p>
+  <div class="admonition-body">
+    {{ include.body | markdownify }}
+  </div>
+</aside>

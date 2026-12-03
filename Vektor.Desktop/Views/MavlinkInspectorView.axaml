@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.MavlinkInspectorView">
+  <Grid Classes="hardware-content" RowDefinitions="Auto,*,Auto">
+    <Border Classes="panel hardware-card">
+      <WrapPanel Classes="hardware-actions">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{DynamicResource MavCategory}" VerticalAlignment="Center" />
+          <ComboBox Width="170" ItemsSource="{Binding Categories}"
+                    SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{DynamicResource MavSearch}" VerticalAlignment="Center" />
+          <TextBox Width="180" Text="{Binding SearchText, Mode=TwoWay}"
+                   Watermark="{DynamicResource MavSearchWatermark}" ToolTip.Tip="{DynamicResource MavInspectorSearchTip}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{DynamicResource MavSource}" VerticalAlignment="Center" />
+          <TextBox Width="140" Text="{Binding SourceFilter, Mode=TwoWay}"
+                   Watermark="{DynamicResource MavSourceWatermark}" />
+        </StackPanel>
+        <Button Classes="compact" VerticalAlignment="Center" Content="{Binding PauseLabel}" Click="Pause_Click"
+                ToolTip.Tip="{DynamicResource MavInspectorFreezeTip}" />
+        <Button Classes="compact" VerticalAlignment="Center" Content="{DynamicResource ActionClear}" Click="Clear_Click"
+                ToolTip.Tip="{DynamicResource MavInspectorClearTip}" />
+        <Button Classes="compact" VerticalAlignment="Center" Content="{DynamicResource MavMoreActions}">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="{DynamicResource MavIsolateStream}" Click="IsolateStream_Click" IsEnabled="{Binding HasSelection}"
+                        ToolTip.Tip="{DynamicResource MavOnlyStreamTip}" />
+              <MenuItem Header="{DynamicResource MavIsolateType}" Click="IsolateType_Click" IsEnabled="{Binding HasSelection}"
+                        ToolTip.Tip="{DynamicResource MavOnlyTypeTip}" />
+              <MenuItem Header="{DynamicResource MavSameCategory}" Click="SameCategory_Click" IsEnabled="{Binding HasSelection}" />
+              <MenuItem Header="{DynamicResource MavSameSource}" Click="SameSource_Click" IsEnabled="{Binding HasSelection}" />
+              <MenuItem Header="{DynamicResource MavSameParameter}" Click="SameParameter_Click" IsEnabled="{Binding HasSelection}" />
+              <MenuItem Header="{DynamicResource MavResetFilters}" Click="ResetFilters_Click" />
+              <Separator />
+              <MenuItem Header="{DynamicResource MavExportHistory}" Click="Export_Click" IsEnabled="{Binding HasMessages}"
+                        ToolTip.Tip="{DynamicResource MavExportTip}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </WrapPanel>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="0.55*,5,0.45*">
+      <DataGrid x:Name="MessagesGrid" Classes="operator-table" ItemsSource="{Binding Messages}" SelectedItem="{Binding SelectedMessage, Mode=TwoWay}"
+                AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="{DynamicResource MavMessage}" Tag="Message" Binding="{Binding Name}" Width="175" />
+          <DataGridTextColumn Header="ID" Tag="Id" Binding="{Binding MessageId}" Width="55" />
+          <DataGridTextColumn Header="{DynamicResource MavKey}" Tag="Key" Binding="{Binding Parameter}" Width="130" />
+          <DataGridTextColumn Header="{DynamicResource MavSourceSysComp}" Tag="Source" Binding="{Binding Source}" Width="150" />
+          <DataGridTextColumn Header="{DynamicResource MavRate3s}" Tag="Rate" Binding="{Binding Rate}" Width="95" />
+          <DataGridTextColumn Header="{DynamicResource MavCount}" Tag="Count" Binding="{Binding Count}" Width="80" />
+          <DataGridTextColumn Header="{DynamicResource MavLastReceived}" Tag="LastReceived" Binding="{Binding LastReceived}" Width="105" />
+          <DataGridTextColumn Header="{DynamicResource MavFreshness}" Tag="Freshness" Binding="{Binding Freshness}" Width="150" />
+          <DataGridTextColumn Header="{DynamicResource MavPreview}" Tag="Preview" Binding="{Binding Preview}" Width="280" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" HorizontalAlignment="Stretch" />
+      <Grid Grid.Column="2" RowDefinitions="Auto,0.6*,5,0.4*,Auto" Margin="6,0,0,0">
+        <Border Classes="panel hardware-card" Margin="0,0,0,6">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            <WrapPanel Classes="hardware-actions">
+              <Button Content="{DynamicResource MavFollowLatest}" Click="Latest_Click" IsEnabled="{Binding HasSelection}" />
+              <Button Content="{DynamicResource MavCopyJson}" Click="Copy_Click" IsEnabled="{Binding HasPacket}" />
+              <Button x:Name="PlotFieldButton" Content="{DynamicResource MavPlotField}" Click="PlotField_Click"
+                      IsEnabled="{Binding CanPlotSelectedField}" IsVisible="False"
+                      ToolTip.Tip="{DynamicResource MavPlotFieldTip}" />
+            </WrapPanel>
+            <TextBlock Classes="muted" Text="{DynamicResource MavSelectHistoryHelp}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <DataGrid x:Name="FieldsGrid" Classes="operator-table" Grid.Row="1" ItemsSource="{Binding Fields}"
+                  SelectedItem="{Binding SelectedField, Mode=TwoWay}"
+                  AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{DynamicResource MavField}" Tag="Field" Binding="{Binding Name}" Width="150" />
+            <DataGridTextColumn Header="{DynamicResource MavValue}" Tag="Value" Binding="{Binding Value}" Width="*" />
+            <DataGridTextColumn Header="{DynamicResource MavUnits}" Tag="Units" Binding="{Binding Units}" Width="80" />
+            <DataGridTextColumn Header="{DynamicResource MavChange}" Tag="Change" Binding="{Binding Change}" Width="145" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <GridSplitter Grid.Row="2" ResizeDirection="Rows" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" />
+        <DataGrid x:Name="HistoryGrid" Classes="operator-table" Grid.Row="3" ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistory, Mode=TwoWay}"
+                  AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" Margin="0,5,0,5">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{DynamicResource MavReceived}" Tag="Received" Binding="{Binding Time}" Width="110" />
+            <DataGridTextColumn Header="{DynamicResource MavSeq}" Tag="Sequence" Binding="{Binding Sequence}" Width="55" />
+            <DataGridTextColumn Header="{DynamicResource MavHistoryPreview}" Tag="HistoryPreview" Binding="{Binding Preview}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <Expander Grid.Row="4" Header="{DynamicResource MavRawPacket}">
+          <TextBox Text="{Binding RawBytes, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                   MaxHeight="100" FontFamily="Consolas" />
+        </Expander>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" Classes="panel subtle hardware-status">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Isolation}" TextWrapping="Wrap" Classes="muted" />
+        <TextBlock Text="{Binding ActionStatus}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{DynamicResource MavFooterHelp}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

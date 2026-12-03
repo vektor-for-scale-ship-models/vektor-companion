@@ -1,0 +1,6 @@
+<section class="article-checklist"{% if include.title %} aria-label="{{ include.title | escape }}"{% else %} aria-label="Verification checklist"{% endif %}>
+  <p class="checklist-title"><strong>{{ include.title | default: 'Verification checklist' | escape }}</strong></p>
+  <div class="checklist-body">
+    {{ include.body | markdownify }}
+  </div>
+</section>

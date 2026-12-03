@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+      <SolidColorBrush x:Key="VektorWindowBrush">#000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelBrush">#000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorPanelAltBrush">#000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorToolbarBrush">#000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorHeaderBrush">#101010</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorBorderBrush">#353535</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorDarkBorderBrush">#555555</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBrush">#101010</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorSelectionBorderBrush">#B7FF36</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorModifiedBrush">#5A4D1F</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorConnectedBrush">#64B86A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorWarningBrush">#E0A34A</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorErrorBrush">#EA7777</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorTextBrush">#B7FF36</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorMutedTextBrush">#999999</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorInputBrush">#101010</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBrush">#000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphPanelBrush">#101010</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphBorderBrush">#353535</SolidColorBrush>
+      <SolidColorBrush x:Key="VektorGraphAccentBrush">#B7FF36</SolidColorBrush>
+      <SolidColorBrush x:Key="PinBackgroundBrush">#34404A</SolidColorBrush>
+      <SolidColorBrush x:Key="PinForegroundBrush">#A7BDD2</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverBackgroundBrush">#465B6E</SolidColorBrush>
+      <SolidColorBrush x:Key="PinPointerOverForegroundBrush">#C6DBEF</SolidColorBrush>
+  <SolidColorBrush x:Key="MfdBackgroundBrush">#000000</SolidColorBrush><SolidColorBrush x:Key="MfdPrimaryBrush">#B7FF36</SolidColorBrush><SolidColorBrush x:Key="MfdSecondaryBrush">#999999</SolidColorBrush><SolidColorBrush x:Key="MfdBorderBrush">#353535</SolidColorBrush><SolidColorBrush x:Key="MfdActiveBrush">#101010</SolidColorBrush><SolidColorBrush x:Key="MfdTabHoverBrush">#26B7FF36</SolidColorBrush><SolidColorBrush x:Key="MfdTabSelectedBrush">#42B7FF36</SolidColorBrush><SolidColorBrush x:Key="MfdDisabledBrush">#666666</SolidColorBrush><SolidColorBrush x:Key="MfdWarningBrush">#FFD166</SolidColorBrush><SolidColorBrush x:Key="MfdCriticalBrush">#FF6060</SolidColorBrush></ResourceDictionary>

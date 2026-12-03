@@ -1,0 +1,324 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.CanExplorerView">
+  <Grid Classes="hardware-content" RowDefinitions="Auto,Auto,*,Auto">
+    <!-- Forwarding controls live above both workspaces and never imply transmit permission. -->
+    <Border Classes="panel hardware-card">
+      <WrapPanel Classes="hardware-actions">
+        <TextBlock Text="{DynamicResource CanExplorerHeading}" Classes="section-title" VerticalAlignment="Center" />
+        <TextBlock Text="{DynamicResource CanBusSelector}" VerticalAlignment="Center" />
+        <ComboBox Width="94" ItemsSource="{Binding Buses}" SelectedItem="{Binding SelectedBus, Mode=TwoWay}" VerticalAlignment="Center">
+          <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Classes="compact primary" Content="{DynamicResource CanStart}" IsEnabled="{Binding CanStart}" Click="Start_Click" />
+        <Button Classes="compact" Content="{DynamicResource CanStop}" IsEnabled="{Binding CanStop}" Click="Stop_Click" />
+        <Button Classes="compact" Content="{Binding PauseLabel}" Click="Pause_Click" />
+        <Button Classes="compact" Content="{DynamicResource ActionClear}" Click="Clear_Click" />
+      </WrapPanel>
+    </Border>
+    <Border Grid.Row="1" Classes="panel subtle hardware-status">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <WrapPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding NodeCountSummary}" Classes="muted" Margin="0,0,16,0" />
+          <TextBlock Text="{Binding Metrics}" Classes="muted" TextWrapping="Wrap" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Devices is deliberately first/default. Global sniffing has its own workspace. -->
+    <TabControl Grid.Row="2" SelectedIndex="{Binding WorkspaceIndex, Mode=TwoWay}">
+      <TabItem Header="{DynamicResource CanDevicesWorkspace}">
+        <Grid x:Name="CanDeviceLayout" ColumnDefinitions="280,*" RowDefinitions="*,0" ColumnSpacing="9" RowSpacing="8" Margin="3">
+          <Border x:Name="CanDeviceSidebar" Classes="panel hardware-card" MinWidth="0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{DynamicResource CanDeviceList}" Classes="section-title" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding NodeCountSummary}" Classes="muted" VerticalAlignment="Center" FontSize="{DynamicResource VektorFeatureFontSize}" />
+              </Grid>
+              <TextBox Grid.Row="1" Text="{Binding NodeSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       Watermark="{DynamicResource CanFindNode}" />
+              <ListBox Grid.Row="2" x:Name="CanNodeList" ItemsSource="{Binding VisibleNodes}"
+                       SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Spacing="3" Margin="4,5">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding NodeLabel}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{Binding State}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Margin="8,0,0,0" />
+                      </Grid>
+                      <TextBlock Text="{Binding DeviceSubtitle}" TextTrimming="CharacterEllipsis" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Health}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+                        <TextBlock Grid.Column="1" Text="{Binding LastSeenText}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+                      </Grid>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel Grid.Row="3" Spacing="7">
+                <TextBlock Text="{Binding NodeStatus}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" TextWrapping="Wrap" MaxHeight="65" />
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource CanLocalNodeId}" VerticalAlignment="Center" Margin="0,0,6,4" />
+                  <TextBox Width="55" Text="{Binding LocalNodeIdText, Mode=TwoWay}" Margin="0,0,6,4" />
+                  <Button Classes="compact" Content="{DynamicResource CanIdentifyAll}" IsEnabled="{Binding CanIdentifyAll}"
+                          Click="IdentifyAll_Click" Margin="0,0,0,4" />
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Grid x:Name="CanDeviceDetails" Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="8" MinWidth="0">
+            <Border Classes="panel hardware-card">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{DynamicResource CanSelectedDevice}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+                  <TextBlock Text="{Binding SelectedNode.Name, FallbackValue='Select a device'}" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <WrapPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding SelectedNode.NodeLabel}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding SelectedNode.State}" Classes="muted" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding SelectedNode.Health}" Classes="muted" />
+                  </WrapPanel>
+                </StackPanel>
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                  <Button Classes="compact" Content="{DynamicResource CanIdentify}" IsEnabled="{Binding CanQueryDevice}"
+                          Click="Identify_Click" Margin="0,0,6,4" />
+                  <Button Classes="compact" Content="{DynamicResource CanInspectNodeTraffic}" IsEnabled="{Binding HasSelectedNode}"
+                          Click="InspectNodeTraffic_Click" Margin="0,0,0,4" />
+                </WrapPanel>
+              </Grid>
+            </Border>
+            <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedDeviceTabIndex, Mode=TwoWay}">
+              <TabItem Header="{DynamicResource CanOverviewTab}">
+                <ScrollViewer>
+                  <StackPanel Margin="10" Spacing="12">
+                    <TextBlock Text="{DynamicResource CanOverviewHint}" Classes="muted" TextWrapping="Wrap" />
+                    <Border Classes="panel hardware-card">
+                      <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource CanDeviceIdentity}" Classes="section-title" />
+                        <Grid ColumnDefinitions="135,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="8">
+                          <TextBlock Text="{DynamicResource CanNodeId}" Classes="muted" />
+                          <TextBlock Grid.Column="1" Text="{Binding SelectedNode.NodeLabel}" FontWeight="SemiBold" />
+                          <TextBlock Grid.Row="1" Text="{DynamicResource CanDeviceName}" Classes="muted" />
+                          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedNode.Name}" TextWrapping="Wrap" />
+                          <TextBlock Grid.Row="2" Text="{DynamicResource CanSoftware}" Classes="muted" />
+                          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedNode.Software}" />
+                          <TextBlock Grid.Row="3" Text="{DynamicResource CanHardware}" Classes="muted" />
+                          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedNode.Hardware}" />
+                          <TextBlock Grid.Row="4" Text="{DynamicResource CanUniqueId}" Classes="muted" />
+                          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedNode.UniqueId}" TextWrapping="Wrap" FontFamily="Consolas" />
+                        </Grid>
+                      </StackPanel>
+                    </Border>
+                    <Border Classes="panel hardware-card">
+                      <StackPanel Spacing="10">
+                        <TextBlock Text="{DynamicResource CanNodeActivity}" Classes="section-title" />
+                        <Grid ColumnDefinitions="135,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="8">
+                          <TextBlock Text="{DynamicResource CanState}" Classes="muted" />
+                          <TextBlock Grid.Column="1" Text="{Binding SelectedNode.State}" FontWeight="SemiBold" />
+                          <TextBlock Grid.Row="1" Text="{DynamicResource CanHealth}" Classes="muted" />
+                          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedNode.Health}" />
+                          <TextBlock Grid.Row="2" Text="{DynamicResource CanMode}" Classes="muted" />
+                          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedNode.Mode}" />
+                          <TextBlock Grid.Row="3" Text="{DynamicResource CanUptime}" Classes="muted" />
+                          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedNode.UptimeText}" />
+                          <TextBlock Grid.Row="4" Text="{DynamicResource CanMessages}" Classes="muted" />
+                          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedNode.Messages}" />
+                        </Grid>
+                        <TextBlock Text="{Binding NodeStatus}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                    <TextBlock Text="{DynamicResource CanNodeOverviewNote}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+              <TabItem Header="{DynamicResource CanNodeParametersTab}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8" Margin="8">
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Classes="compact primary" Content="{DynamicResource CanReadParams}" IsEnabled="{Binding CanReadParameters}"
+                            Click="ReadParameters_Click" Margin="0,0,8,4" />
+                    <TextBlock Text="{Binding ParameterCountSummary}" Classes="muted" VerticalAlignment="Center" Margin="0,0,12,4" />
+                    <TextBlock Text="{Binding ParameterStatus}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,0,4" />
+                  </WrapPanel>
+                  <TextBox Grid.Row="1" Text="{Binding ParameterSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           Watermark="{DynamicResource CanFindParameter}" />
+                  <DataGrid Grid.Row="2" x:Name="CanParametersGrid" Classes="operator-table" AutoGenerateColumns="False"
+                            ItemsSource="{Binding VisibleParameters}" SelectedItem="{Binding SelectedParameter, Mode=TwoWay}"
+                            SelectionMode="Single" CanUserSortColumns="True" MinHeight="120">
+                    <DataGrid.Columns>
+                      <DataGridTextColumn Header="{DynamicResource CanParamName}" Tag="Name" Binding="{Binding Name}" IsReadOnly="True" Width="2*" MinWidth="130" />
+                      <DataGridTextColumn Header="{DynamicResource CanParamType}" Tag="Kind" Binding="{Binding Kind}" IsReadOnly="True" Width="100" />
+                      <DataGridTextColumn Header="{DynamicResource CanParamCurrent}" Tag="Value" Binding="{Binding Value}" IsReadOnly="True" Width="125" />
+                      <DataGridTextColumn Header="{DynamicResource CanParamEdit}" Tag="EditValue" Binding="{Binding EditValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="140" />
+                      <DataGridTextColumn Header="{DynamicResource CanEdited}" Tag="Edited" Binding="{Binding EditedMarker}" IsReadOnly="True" Width="72" />
+                      <DataGridTextColumn Header="{DynamicResource CanMinimum}" Tag="Minimum" Binding="{Binding Minimum}" IsReadOnly="True" Width="85" />
+                      <DataGridTextColumn Header="{DynamicResource CanMaximum}" Tag="Maximum" Binding="{Binding Maximum}" IsReadOnly="True" Width="85" />
+                      <DataGridTextColumn Header="{DynamicResource CanParamDefault}" Tag="Default" Binding="{Binding Default}" IsReadOnly="True" Width="100" />
+                    </DataGrid.Columns>
+                  </DataGrid>
+                  <WrapPanel Grid.Row="3" Orientation="Horizontal">
+                    <Button Classes="compact" Content="{DynamicResource CanRevertEdit}" IsEnabled="{Binding CanRevertParameter}"
+                            Click="RevertParameter_Click" Margin="0,0,7,4" />
+                    <Button Classes="compact primary" Content="{DynamicResource CanWriteSelected}" IsEnabled="{Binding CanStageWrite}"
+                            Click="StageWrite_Click" Margin="0,0,8,4" />
+                    <TextBlock Text="{DynamicResource CanParamWarning}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </WrapPanel>
+                  <Border Grid.Row="4" Classes="panel hardware-card" IsVisible="{Binding IsWriteConfirmationVisible}">
+                    <WrapPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding WriteConfirmation}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,5" />
+                      <Button Classes="compact primary" Content="{DynamicResource CanConfirmWrite}" Click="ConfirmWrite_Click" Margin="0,0,6,5" />
+                      <Button Classes="compact" Content="{DynamicResource CalibrationCancel}" Click="CancelWrite_Click" Margin="0,0,0,5" />
+                    </WrapPanel>
+                  </Border>
+                </Grid>
+              </TabItem>
+              <TabItem Header="{DynamicResource CanNodeLiveTab}">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Margin="8">
+                  <TextBlock Text="{DynamicResource CanNodeLiveHint}" Classes="muted" TextWrapping="Wrap" />
+                  <DataGrid Grid.Row="1" x:Name="CanNodeLiveGrid" Classes="operator-table" AutoGenerateColumns="False"
+                            ItemsSource="{Binding NodeLiveMessages}" SelectedItem="{Binding SelectedNodeMessage, Mode=TwoWay}"
+                            IsReadOnly="True" SelectionMode="Single" MinHeight="130">
+                    <DataGrid.Columns>
+                      <DataGridTextColumn Header="{DynamicResource CanMessageType}" Tag="Type" Binding="{Binding Type}" Width="2*" MinWidth="170" />
+                      <DataGridTextColumn Header="{DynamicResource CanMessages}" Tag="Count" Binding="{Binding Count}" Width="75" />
+                      <DataGridTextColumn Header="{DynamicResource CanTime}" Tag="Time" Binding="{Binding Time}" Width="100" />
+                      <DataGridTextColumn Header="{DynamicResource CanLatestData}" Tag="Latest" Binding="{Binding Latest}" Width="3*" MinWidth="150" />
+                    </DataGrid.Columns>
+                  </DataGrid>
+                  <Border Grid.Row="2" Classes="panel hardware-card">
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="{DynamicResource CanLatestData}" FontWeight="SemiBold" />
+                      <ScrollViewer MaxHeight="165"><TextBlock Text="{Binding NodeMessageDetails}" FontFamily="Consolas" TextWrapping="Wrap" /></ScrollViewer>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </TabItem>
+              <TabItem Header="{DynamicResource CanNodeHistoryTab}">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="7" Margin="8">
+                  <TextBlock Text="{DynamicResource CanNodeHistoryHint}" Classes="muted" TextWrapping="Wrap" />
+                  <DataGrid Grid.Row="1" x:Name="CanNodeHistoryGrid" Classes="operator-table" AutoGenerateColumns="False"
+                            ItemsSource="{Binding NodeTransfers}" SelectedItem="{Binding SelectedNodeTransfer, Mode=TwoWay}"
+                            IsReadOnly="True" SelectionMode="Single" MinHeight="130">
+                    <DataGrid.Columns>
+                      <DataGridTextColumn Header="{DynamicResource CanTime}" Tag="Time" Binding="{Binding Time}" Width="100" />
+                      <DataGridTextColumn Header="{DynamicResource CanSource}" Tag="Source" Binding="{Binding Source}" Width="65" />
+                      <DataGridTextColumn Header="{DynamicResource CanMessageType}" Tag="Type" Binding="{Binding Type}" Width="2*" MinWidth="170" />
+                      <DataGridTextColumn Header="{DynamicResource CanDecodedFields}" Tag="Fields" Binding="{Binding Fields}" Width="3*" MinWidth="160" />
+                    </DataGrid.Columns>
+                  </DataGrid>
+                  <Border Grid.Row="2" Classes="panel hardware-card">
+                    <ScrollViewer MaxHeight="130"><TextBlock Text="{Binding NodeTransferDetails}" TextWrapping="Wrap" FontFamily="Consolas" /></ScrollViewer>
+                  </Border>
+                </Grid>
+              </TabItem>
+              <TabItem Header="{DynamicResource CanNodeDiagnosticsTab}">
+                <ScrollViewer>
+                  <StackPanel Margin="12" Spacing="12">
+                    <TextBlock Text="{DynamicResource CanDiagnosticsHint}" Classes="muted" TextWrapping="Wrap" />
+                    <Border Classes="panel hardware-card">
+                      <StackPanel Spacing="8">
+                        <TextBlock Text="{DynamicResource CanNodeActivity}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding SelectedNode.State}" />
+                        <TextBlock Text="{Binding SelectedNode.Health}" />
+                        <TextBlock Text="{Binding SelectedNode.Mode}" />
+                        <TextBlock Text="{Binding SelectedNode.LastSeenText, StringFormat='Last observed: {0}'}" />
+                        <TextBlock Text="{Binding SelectedNode.UptimeText, StringFormat='Uptime: {0}'}" />
+                      </StackPanel>
+                    </Border>
+                    <Border Classes="panel hardware-card">
+                      <StackPanel Spacing="7">
+                        <TextBlock Text="{DynamicResource CanDeviceQueries}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding NodeStatus}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ParameterStatus}" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource CanDiagnosticScope}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+            </TabControl>
+          </Grid>
+        </Grid>
+      </TabItem>
+      <TabItem Header="{DynamicResource CanTrafficWorkspace}">
+        <TabControl Margin="3" SelectedIndex="{Binding TrafficTabIndex, Mode=TwoWay}">
+          <TabItem Header="{DynamicResource CanLiveMessagesTab}">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="7" Margin="6">
+              <WrapPanel Orientation="Horizontal">
+                <TextBox Width="260" Text="{Binding MessageFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Watermark="{DynamicResource CanMessageSearchHint}" Margin="0,0,10,5" />
+                <CheckBox Content="{DynamicResource CanSelectedNodeOnly}" IsChecked="{Binding ShowSelectedNodeOnly, Mode=TwoWay}"
+                          Margin="0,0,10,5" VerticalAlignment="Center" />
+                <Button Classes="compact" Content="{DynamicResource CanOpenSourceNode}" Click="OpenSourceNode_Click" Margin="0,0,7,5" />
+                <Button Classes="compact" Content="{DynamicResource CanCopyDecodedCsv}" Click="CopyDecoded_Click" Margin="0,0,0,5" />
+              </WrapPanel>
+              <DataGrid Grid.Row="1" x:Name="CanDecodedGrid" Classes="operator-table" AutoGenerateColumns="False"
+                        ItemsSource="{Binding DecodedTransfers}" SelectedItem="{Binding SelectedDecoded, Mode=TwoWay}"
+                        IsReadOnly="True" SelectionMode="Single" MinHeight="140">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{DynamicResource CanTime}" Tag="Time" Binding="{Binding Time}" Width="112" />
+                  <DataGridTextColumn Header="{DynamicResource CanSource}" Tag="Source" Binding="{Binding Source}" Width="65" />
+                  <DataGridTextColumn Header="{DynamicResource CanDestination}" Tag="Destination" Binding="{Binding Destination}" Width="82" />
+                  <DataGridTextColumn Header="{DynamicResource CanMessageType}" Tag="Type" Binding="{Binding Type}" Width="2*" MinWidth="170" />
+                  <DataGridTextColumn Header="{DynamicResource CanDirection}" Tag="Direction" Binding="{Binding Direction}" Width="100" />
+                  <DataGridTextColumn Header="TID" Tag="TransferId" Binding="{Binding TransferId}" Width="45" />
+                  <DataGridTextColumn Header="{DynamicResource CanDecodedFields}" Tag="Fields" Binding="{Binding Fields}" Width="3*" MinWidth="170" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <Border Grid.Row="2" Classes="panel hardware-card">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="{DynamicResource CanDecodedDetails}" FontWeight="SemiBold" />
+                  <ScrollViewer MaxHeight="150"><TextBlock Text="{Binding DecodedDetails}" FontFamily="Consolas" TextWrapping="Wrap" /></ScrollViewer>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </TabItem>
+          <TabItem Header="{DynamicResource CanMessageInspectorTab}">
+            <DataGrid x:Name="CanMessageGroupsGrid" Classes="operator-table" Margin="6" AutoGenerateColumns="False"
+                      ItemsSource="{Binding MessageGroups}" IsReadOnly="True" MinHeight="160">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="{DynamicResource CanSource}" Tag="Source" Binding="{Binding Source}" Width="85" />
+                <DataGridTextColumn Header="{DynamicResource CanMessageType}" Tag="Type" Binding="{Binding Type}" Width="2*" MinWidth="180" />
+                <DataGridTextColumn Header="{DynamicResource CanMessages}" Tag="Count" Binding="{Binding Count}" Width="80" />
+                <DataGridTextColumn Header="{DynamicResource CanTime}" Tag="Time" Binding="{Binding Time}" Width="105" />
+                <DataGridTextColumn Header="{DynamicResource CanLatestData}" Tag="Latest" Binding="{Binding Latest}" Width="3*" MinWidth="200" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+          <TabItem Header="{DynamicResource CanFramesTab}">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="7" Margin="6">
+              <WrapPanel Orientation="Horizontal">
+                <TextBox Width="240" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Watermark="{DynamicResource CanSearchHint}" Margin="0,0,12,5" />
+                <TextBlock Text="{DynamicResource CanRawHint}" Classes="muted" VerticalAlignment="Center" Margin="0,0,12,5" />
+                <Button Classes="compact" Content="{DynamicResource CanCopyRawCsv}" Click="CopyRaw_Click" Margin="0,0,0,5" />
+              </WrapPanel>
+              <DataGrid Grid.Row="1" x:Name="CanFramesGrid" Classes="operator-table" AutoGenerateColumns="False"
+                        ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame, Mode=TwoWay}"
+                        IsReadOnly="True" SelectionMode="Single" MinHeight="145">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{DynamicResource CanTime}" Tag="Time" Binding="{Binding Time}" Width="112" />
+                  <DataGridTextColumn Header="{DynamicResource CanBusSelector}" Tag="Bus" Binding="{Binding Bus}" Width="72" />
+                  <DataGridTextColumn Header="ID" Tag="Id" Binding="{Binding Id}" Width="120" />
+                  <DataGridTextColumn Header="{DynamicResource CanFrameType}" Tag="Format" Binding="{Binding Format}" Width="105" />
+                  <DataGridTextColumn Header="DLC" Tag="Dlc" Binding="{Binding Dlc}" Width="55" />
+                  <DataGridTextColumn Header="{DynamicResource CanLength}" Tag="Length" Binding="{Binding Length}" Width="62" />
+                  <DataGridTextColumn Header="{DynamicResource CanBytes}" Tag="Bytes" Binding="{Binding Bytes}" Width="*" MinWidth="170" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <Border Grid.Row="2" Classes="panel hardware-card">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="{DynamicResource CanDetails}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontFamily="Consolas" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+    </TabControl>
+    <Border Grid.Row="3" Classes="panel subtle hardware-status">
+      <TextBlock Text="{DynamicResource CanSafetyNotice}" Classes="muted" TextWrapping="Wrap" FontSize="{DynamicResource VektorFeatureFontSize}" />
+    </Border>
+  </Grid>
+</UserControl>

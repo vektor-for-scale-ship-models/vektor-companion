@@ -1,0 +1,398 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             xmlns:nodify="clr-namespace:Nodify;assembly=Nodify"
+             xmlns:graph="clr-namespace:Vektor.Desktop.ViewModels.Graph"
+             x:Class="Vektor.Desktop.Views.RoutingView">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Classes="page-title" Text="{DynamicResource PageRouting}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Name="RoutingHeaderSummary" Classes="muted" Text="{Binding ValidationSummary}" VerticalAlignment="Center" />
+
+        </StackPanel>
+      </Grid>
+    
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+
+    <TabControl x:Name="RoutingTabs" Grid.Row="1" Margin="0,5,0,4" IsVisible="{Binding HasVehicleSnapshot}">
+      <TabItem x:Name="RoutingTableTab" Header="{DynamicResource Ui200}">
+        <Grid RowDefinitions="Auto,Auto" Margin="2" RowSpacing="6">
+          <DataGrid x:Name="RoutingGrid" Classes="operator-table" Grid.Row="0"
+                    MaxHeight="560"
+                    VerticalAlignment="Top"
+                    ItemsSource="{Binding VisibleRoutes}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="False"
+                    IsEnabled="{Binding CanEditRoutesOrFunctionDraft}"
+                    SelectionMode="Single">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="RT" Tag="Slot" Binding="{Binding SlotDisplay}" Width="46" IsReadOnly="True" />
+
+              <DataGridTemplateColumn Header="{DynamicResource Ui189}" Tag="Source" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <ComboBox ItemsSource="{Binding SourceOptions}"
+                              IsEnabled="{Binding CanEditSource}"
+                              SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch"
+                              DropDownOpened="SourceComboBox_DropDownOpened"
+                              DropDownClosed="SourceComboBox_DropDownClosed"
+                              ToolTip.Tip="{Binding SourceLiveTooltip}">
+                      <ComboBox.Styles>
+                        <Style Selector="ComboBoxItem">
+                          <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                      </ComboBox.Styles>
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" TextTrimming="CharacterEllipsis" Text="{Binding DisplayName}" />
+                            <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="muted"
+                                       IsVisible="{Binding ShowLiveValue}" Text="{Binding LiveValueText}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+
+              <DataGridTemplateColumn Header="" Tag="Direction" Width="30" IsReadOnly="True">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Classes="muted" FontSize="15" Text="→" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+
+              <DataGridTemplateColumn Header="{DynamicResource Ui049}" Tag="Destination" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Grid>
+                    <TextBlock Text="{Binding SelectedDestination.DisplayName}"
+                               IsVisible="{Binding IsFunctionDraft}" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="11,0"
+                               ToolTip.Tip="{Binding StatusDetail}" TextTrimming="CharacterEllipsis" />
+                    <ComboBox ItemsSource="{Binding DestinationOptions}"
+                              IsVisible="{Binding CanEditDestination}"
+                              SelectedItem="{Binding SelectedDestination, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch"
+                              ToolTip.Tip="{Binding DestinationLiveTooltip}">
+                      <ComboBox.Styles>
+                        <Style Selector="ComboBoxItem">
+                          <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                      </ComboBox.Styles>
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" TextTrimming="CharacterEllipsis"
+                                       IsVisible="{Binding IsAvailable}" Text="{Binding DisplayName}" />
+                            <TextBlock Grid.Column="0" TextTrimming="CharacterEllipsis"
+                                       IsVisible="{Binding IsUnavailable}" Text="{Binding DisplayName}"
+                                       TextDecorations="Strikethrough" />
+                            <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="muted"
+                                       IsVisible="{Binding ShowLiveValue}" Text="{Binding LiveValueText}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+
+              <DataGridTemplateColumn Header="{DynamicResource Ui194}" Tag="Status" Width="155" IsReadOnly="True">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="5,0" ToolTip.Tip="{Binding StatusDetail}">
+                      <TextBlock Grid.Column="0" Margin="0,0,4,0" Classes="error" IsVisible="{Binding HasProblem}" Text="{Binding StatusGlyph}" />
+                      <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="edit-feedback"
+                                 Classes.failed="{Binding FeedbackFailed}"
+                                 Classes.pending="{Binding FeedbackPending}"
+                                 Classes.verified="{Binding FeedbackVerified}" Text="{Binding Status}" />
+                      <TextBlock Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                 Classes="muted" IsVisible="{Binding Modified}" Text="{DynamicResource StorageModified}" />
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <Button Grid.Row="1"
+                  Margin="0,6,0,0"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top"
+                  Classes="compact primary"
+                  Content="{DynamicResource RoutingAddRoute}"
+                  IsVisible="{Binding ShowAddRouteButton}"
+                  IsEnabled="{Binding CanEdit}"
+                  Click="AddRoute_Click" />
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="GraphTab" Header="{DynamicResource Ui077}">
+        <Grid Margin="2">
+          <Border Background="{DynamicResource VektorPanelAltBrush}"
+                  BorderBrush="{DynamicResource VektorBorderBrush}"
+                  BorderThickness="1"
+                  ClipToBounds="True">
+            <nodify:NodifyEditor x:Name="RoutingGraphEditor"
+                                 ItemsSource="{Binding Graph.Nodes}"
+                                 Connections="{Binding Graph.Connections}"
+                                 PendingConnection="{Binding Graph.PendingConnection}"
+                                 ConnectionCompletedCommand="{Binding Graph.CreateConnectionCommand}"
+                                 DisconnectConnectorCommand="{Binding Graph.DisconnectConnectorCommand}"
+                                 IsEnabled="{Binding CanEdit}"
+                                 Background="{DynamicResource VektorGraphBrush}">
+
+              <!-- Avalonia's scoped style keeps Nodify's own ItemContainer theme intact
+                   and only adds our two-way location binding. -->
+              <nodify:NodifyEditor.Styles>
+                <Style Selector="nodify|ItemContainer">
+                  <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}" />
+                </Style>
+                <Style Selector="nodify|Connection">
+                  <Setter Property="Stroke" Value="{DynamicResource VektorGraphAccentBrush}" />
+                  <Setter Property="StrokeThickness" Value="2" />
+                  <Setter Property="Opacity" Value="0.72" />
+                </Style>
+                <Style Selector="nodify|Connection.modified">
+                  <Setter Property="Stroke" Value="{DynamicResource VektorWarningBrush}" />
+                  <Setter Property="StrokeThickness" Value="2.6" />
+                  <Setter Property="StrokeDashArray" Value="6" />
+                  <Setter Property="Opacity" Value="0.98" />
+                </Style>
+                <Style Selector="nodify|Connection.newroute">
+                  <Setter Property="Stroke" Value="{DynamicResource VektorGraphAccentBrush}" />
+                  <Setter Property="StrokeThickness" Value="3" />
+                  <Setter Property="StrokeDashArray" Value="3" />
+                  <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="nodify|Connection.functiondraft">
+                  <Setter Property="Stroke" Value="{DynamicResource VektorMutedTextBrush}" />
+                  <Setter Property="StrokeThickness" Value="2" />
+                  <Setter Property="StrokeDashArray" Value="2,5" />
+                  <Setter Property="Opacity" Value="0.75" />
+                </Style>
+                <Style Selector="nodify|Connection.problem">
+                  <Setter Property="Stroke" Value="{DynamicResource VektorErrorBrush}" />
+                  <Setter Property="StrokeThickness" Value="3" />
+                  <Setter Property="StrokeDashArray" Value="2" />
+                  <Setter Property="Opacity" Value="1" />
+                </Style>
+              </nodify:NodifyEditor.Styles>
+
+              <nodify:NodifyEditor.ItemTemplate>
+                <DataTemplate DataType="{x:Type graph:RoutingGraphNodeViewModel}">
+                  <nodify:Node Input="{Binding Inputs}"
+                               Output="{Binding Outputs}"
+                               MinWidth="{Binding Width}">
+                    <nodify:Node.Header>
+                      <TextBlock MinWidth="{Binding Width}"
+                                 Margin="4,2,4,4"
+                                 FontWeight="SemiBold"
+                                 Text="{Binding Title}" DoubleTapped="OpenSequencerLane" />
+                    </nodify:Node.Header>
+
+                    <nodify:Node.InputConnectorTemplate>
+                      <DataTemplate DataType="{x:Type graph:RoutingGraphConnectorViewModel}">
+                        <nodify:NodeInput IsConnected="{Binding IsConnected}"
+                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                          IsEnabled="{Binding CanReceiveInput}"
+                                          ToolTip.Tip="{Binding ToolTipText}">
+                          <nodify:NodeInput.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                              <Ellipse Width="6" Height="6" Fill="{DynamicResource VektorConnectedBrush}"
+                                       IsVisible="{Binding IsPhysical}" VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding DisplayLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </nodify:NodeInput.Header>
+                        </nodify:NodeInput>
+                      </DataTemplate>
+                    </nodify:Node.InputConnectorTemplate>
+
+                    <nodify:Node.OutputConnectorTemplate>
+                      <DataTemplate DataType="{x:Type graph:RoutingGraphConnectorViewModel}">
+                        <nodify:NodeOutput Header="{Binding DisplayLabel}"
+                                           IsConnected="{Binding IsConnected}"
+                                           Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                           ToolTip.Tip="{Binding ToolTipText}" />
+                      </DataTemplate>
+                    </nodify:Node.OutputConnectorTemplate>
+                  </nodify:Node>
+                </DataTemplate>
+              </nodify:NodifyEditor.ItemTemplate>
+
+              <nodify:NodifyEditor.ConnectionTemplate>
+                <DataTemplate DataType="{x:Type graph:RoutingGraphConnectionViewModel}">
+                  <nodify:Connection Source="{Binding Source.Anchor}"
+                                     Target="{Binding Target.Anchor}"
+                                     DisconnectCommand="{Binding DisconnectCommand}"
+                                     ToolTip.Tip="{Binding ToolTipText}"
+                                     Classes.modified="{Binding IsModified}"
+                                     Classes.newroute="{Binding IsNewRoute}"
+                                     Classes.functiondraft="{Binding IsFunctionDraft}"
+                                     Classes.problem="{Binding HasProblem}" />
+                </DataTemplate>
+              </nodify:NodifyEditor.ConnectionTemplate>
+
+              <nodify:NodifyEditor.PendingConnectionTemplate>
+                <DataTemplate DataType="{x:Type graph:RoutingPendingConnectionViewModel}">
+                  <nodify:PendingConnection IsVisible="True"
+                                            Stroke="{DynamicResource VektorGraphAccentBrush}"
+                                            StrokeThickness="2"
+                                            AllowOnlyConnectors="True"
+                                            EnablePreview="True"
+                                            EnableSnapping="True" />
+                </DataTemplate>
+              </nodify:NodifyEditor.PendingConnectionTemplate>
+            </nodify:NodifyEditor>
+          </Border>
+
+          <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10"
+                  Padding="7,4" Classes="panel subtle" IsHitTestVisible="False" Opacity="0.85"
+                  IsVisible="{Binding HasPhysicalPwmCount}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                       Fill="{DynamicResource VektorConnectedBrush}" IsVisible="{Binding HasPhysicalPwmCount}" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{Binding PhysicalPwmSummary}" />
+            </StackPanel>
+          </Border>
+
+          <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Margin="10" Padding="8,5" Classes="panel subtle"
+                  IsHitTestVisible="False" Opacity="0.92">
+            <TextBlock Classes="muted"
+                       Text="{DynamicResource Ui238}" />
+          </Border>
+        </Grid>
+      </TabItem>
+    </TabControl>
+
+    <Border Grid.Row="1"
+            Margin="0,5,0,4"
+            Classes="panel"
+            IsVisible="{Binding !HasVehicleSnapshot}">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="20">
+        <TextBlock FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Text="{DynamicResource RoutingWaitingForVehicle}" />
+        <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{Binding SyncStatus}" />
+        <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{DynamicResource RoutingConnectToLoad}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="RoutingActionToolbar" Grid.Row="2" Classes="toolbar" Margin="0,4,0,0" Padding="5" IsVisible="False">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+        <Grid Grid.Column="0" ColumnDefinitions="Auto,*">
+          <Button Grid.Column="0"
+                  Classes="compact"
+                  Content="{DynamicResource Ui163}"
+                  ToolTip.Tip="{DynamicResource Ui166}"
+                  IsVisible="{Binding #GraphTab.IsSelected}"
+                  Click="ResetLayout_Click" />
+          <TextBlock Grid.Column="1"
+                     Margin="12,0,12,0"
+                     VerticalAlignment="Center"
+                     Classes="muted"
+                     TextTrimming="CharacterEllipsis"
+                     Text="{Binding SyncStatus}" />
+        </Grid>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{DynamicResource Ui171}" />
+          <TextBlock Text="{Binding RouteCount}" />
+          <TextBlock Text=" / 32" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Margin="14,0,14,0" VerticalAlignment="Center">
+          <TextBlock Classes="error"
+                     IsVisible="{Binding HasValidationErrors}"
+                     Text="{Binding ValidationSummary}"
+                     ToolTip.Tip="{DynamicResource Ui070}" />
+          <TextBlock Classes="muted"
+                     IsVisible="{Binding IsConfigurationValid}"
+                     Text="{Binding ValidationSummary}" />
+          <TextBlock Classes="warning"
+                     IsVisible="{Binding HasModifiedRoutes}"
+                     Text="{DynamicResource Ui106}" />
+        </StackPanel>
+        <Button Grid.Column="3"
+                Classes="compact"
+                Content="{DynamicResource Ui160}"
+                IsEnabled="{Binding CanReload}"
+                Click="Reload_Click"
+                ToolTip.Tip="{DynamicResource Ui156}" />
+        <Button Grid.Column="4"
+                Margin="5,0,0,0"
+                Classes="compact"
+                Content="{DynamicResource Ui167}"
+                IsEnabled="{Binding CanRevert}"
+                Click="Revert_Click"
+                ToolTip.Tip="{DynamicResource Ui055}" />
+        <Button Grid.Column="5"
+                Margin="5,0,0,0"
+                Classes="compact primary"
+                Content="{DynamicResource Ui009}"
+                IsEnabled="{Binding CanApply}"
+                Click="Apply_Click"
+                ToolTip.Tip="{DynamicResource Ui241}" />
+      </Grid>
+    </Border>
+
+    <Border x:Name="RouteApplyOverlay"
+            Grid.RowSpan="2"
+            ZIndex="100"
+            Background="#99000000"
+            IsVisible="False">
+      <Border Classes="panel"
+              MaxWidth="760"
+              MaxHeight="620"
+              Margin="20"
+              Padding="16"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <TextBlock x:Name="RouteApplyReviewTitle"
+                     FontSize="18"
+                     FontWeight="SemiBold"
+                     Text="{DynamicResource RoutingReviewChanges}" />
+          <TextBlock Grid.Row="1"
+                     Margin="0,6,0,12"
+                     Classes="muted"
+                     TextWrapping="Wrap"
+                     Text="{DynamicResource RoutingReviewHelp}" />
+          <DataGrid x:Name="RouteApplyReviewGrid"
+                    Grid.Row="2"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    CanUserResizeColumns="True"
+                    CanUserReorderColumns="False"
+                    CanUserSortColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="{DynamicResource RoutingRouteColumn}" Binding="{Binding Slot}" Width="90" />
+              <DataGridTextColumn Header="{DynamicResource RoutingCurrentVehicleColumn}" Binding="{Binding Previous}" Width="*" />
+              <DataGridTextColumn Header="{DynamicResource RoutingPendingColumn}" Binding="{Binding Next}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel Grid.Row="3"
+                      Margin="0,12,0,0"
+                      Orientation="Horizontal"
+                      HorizontalAlignment="Right"
+                      Spacing="8">
+            <Button Classes="compact" Content="{DynamicResource ActionCancel}" Click="CancelRouteApply_Click" />
+            <Button Classes="compact primary" Content="{DynamicResource RoutingApplyChanges}" Click="ConfirmRouteApply_Click" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

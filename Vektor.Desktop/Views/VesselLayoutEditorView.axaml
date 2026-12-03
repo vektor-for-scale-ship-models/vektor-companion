@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.VesselLayoutEditorView">
+  <UserControl.Styles>
+    <Style Selector="Button.component-picker">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.component-picker.selected">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorGraphAccentBrush}" />
+      <Setter Property="Background" Value="#33D88C36" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource VektorGraphPanelBrush}" BorderBrush="{DynamicResource VektorGraphAccentBrush}"
+          BorderThickness="1" CornerRadius="10" Padding="14" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="section-title" Text="{DynamicResource VesselLayoutEditorTitle}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VesselLayoutEditorHelp}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="compact" Content="{DynamicResource VesselLayoutCancel}" Click="Cancel_Click" />
+      </Grid>
+      <Grid x:Name="EditorBody" Grid.Row="1" ColumnDefinitions="*,285" RowDefinitions="*" ColumnSpacing="12" RowSpacing="10">
+        <Grid x:Name="EditorCanvasPanel" Grid.Column="0" RowDefinitions="Auto,*,Auto" RowSpacing="10" MinHeight="210">
+          <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+            <ComboBox x:Name="VesselPicker" MinWidth="150" SelectionChanged="VesselChanged">
+              <ComboBoxItem Content="AFT" /><ComboBoxItem Content="VWT" /><ComboBoxItem Content="Ferry" />
+            </ComboBox>
+            <Button Classes="compact" Content="{DynamicResource VesselLayoutUpload}" Click="Upload_Click" />
+            <Button Classes="compact" Content="{DynamicResource VesselLayoutDefaultImage}" Click="DefaultImage_Click" />
+          </StackPanel>
+          <Border Grid.Row="1" Background="{DynamicResource VektorGraphPanelBrush}"
+                  BorderBrush="{DynamicResource VektorBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6">
+            <views:VesselPreviewControl x:Name="EditingPreview" IsEditingLayout="True"
+                                         HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Grid.Row="2" Classes="muted" TextWrapping="Wrap"
+                     Text="{DynamicResource VesselLayoutSafetyHelp}" />
+        </Grid>
+        <ScrollViewer x:Name="EditorInspectorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12" Margin="3,0,3,3">
+            <!-- Selection and editor are visually one workflow, not unrelated controls. -->
+            <Border Background="{DynamicResource VektorPanelAltBrush}" BorderBrush="{DynamicResource VektorBorderBrush}"
+                    BorderThickness="1" CornerRadius="7" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock FontWeight="SemiBold" Text="{DynamicResource VesselLayoutSelectPrompt}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VesselLayoutSelectHelp}" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                  <Button x:Name="SelectVsp1" Grid.Row="0" Grid.Column="0" Classes="compact component-picker" Content="VSP 1" Tag="vsp1" Click="SelectPart_Click" />
+                  <Button x:Name="SelectVsp2" Grid.Row="0" Grid.Column="1" Classes="compact component-picker" Content="VSP 2" Tag="vsp2" Click="SelectPart_Click" />
+                  <Button x:Name="SelectBow" Grid.Row="1" Grid.Column="0" Classes="compact component-picker" Content="{DynamicResource VesselLayoutBow}" Tag="bow" Click="SelectPart_Click" />
+                  <Button x:Name="SelectStern" Grid.Row="1" Grid.Column="1" Classes="compact component-picker" Content="{DynamicResource VesselLayoutStern}" Tag="stern" Click="SelectPart_Click" />
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource VektorPanelAltBrush}" BorderBrush="{DynamicResource VektorGraphAccentBrush}"
+                    BorderThickness="1" CornerRadius="7" Padding="10">
+              <StackPanel Spacing="9">
+                <TextBlock Classes="muted" Text="{DynamicResource VesselLayoutEditHeading}" />
+                <TextBlock x:Name="SelectedPartLabel" FontSize="17" FontWeight="Bold" Text="VSP 1" />
+                <TextBlock x:Name="SelectedPartHint" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock x:Name="LinkedPartHint" Classes="muted" TextWrapping="Wrap" />
+                <StackPanel x:Name="EditTargetChoices" Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="EditSymbolButton" Classes="compact component-picker" Tag="symbol"
+                          Content="{DynamicResource VesselLayoutEditSymbol}" Click="EditTarget_Click" />
+                  <Button x:Name="EditLabelButton" Classes="compact component-picker" Tag="label"
+                          Content="{DynamicResource VesselLayoutEditLabel}" Click="EditTarget_Click" />
+                </StackPanel>
+                <CheckBox x:Name="SelectedPartEnabled" Content="{DynamicResource VesselLayoutOptionalEnabled}"
+                          IsVisible="False" Checked="SelectedThrusterChanged" Unchecked="SelectedThrusterChanged" />
+                <Border Height="1" Background="{DynamicResource VektorBorderBrush}" />
+                <StackPanel x:Name="SymbolEditorSection" Spacing="8">
+                  <TextBlock FontWeight="SemiBold" Text="{DynamicResource VesselLayoutSymbolHeading}" />
+                <Grid ColumnDefinitions="*,102" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="7">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource VesselLayoutX}" />
+                  <NumericUpDown x:Name="PositionX" Grid.Column="1" Minimum="0" Maximum="100" Increment="1"
+                                 FormatString="F1" ValueChanged="PartValueChanged" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutY}" />
+                  <NumericUpDown x:Name="PositionY" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" Increment="1"
+                                 FormatString="F1" ValueChanged="PartValueChanged" />
+                  <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutSize}" />
+                  <NumericUpDown x:Name="PartScale" Grid.Row="2" Grid.Column="1" Minimum="40" Maximum="200" Increment="5"
+                                 FormatString="F0" ValueChanged="PartValueChanged" />
+                  <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutRotation}" />
+                  <NumericUpDown x:Name="PartRotation" Grid.Row="3" Grid.Column="1" Minimum="-180" Maximum="180" Increment="5"
+                                 FormatString="F0" ValueChanged="PartValueChanged" />
+                  <TextBlock Grid.Row="4" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutPartOpacity}" />
+                  <NumericUpDown x:Name="PartOpacity" Grid.Row="4" Grid.Column="1" Minimum="10" Maximum="100" Increment="5"
+                                 FormatString="F0" ValueChanged="PartValueChanged" />
+                </Grid>
+                </StackPanel>
+                <StackPanel x:Name="LabelEditorSection" Spacing="8">
+                  <Border Height="1" Background="{DynamicResource VektorBorderBrush}" />
+                  <TextBlock FontWeight="SemiBold" Text="{DynamicResource VesselLayoutLabelHeading}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VesselLayoutLabelLinkedHelp}" />
+                  <Grid ColumnDefinitions="*,102" RowDefinitions="Auto,Auto" RowSpacing="7">
+                    <TextBlock Text="{DynamicResource VesselLayoutX}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="LabelPositionX" Grid.Column="1" Minimum="0" Maximum="87.4" Increment="1"
+                                   FormatString="F1" ValueChanged="LabelValueChanged" />
+                    <TextBlock Grid.Row="1" Text="{DynamicResource VesselLayoutY}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="LabelPositionY" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="90.9" Increment="1"
+                                   FormatString="F1" ValueChanged="LabelValueChanged" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource VektorPanelAltBrush}" BorderBrush="{DynamicResource VektorBorderBrush}"
+                    BorderThickness="1" CornerRadius="7" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock FontWeight="SemiBold" Text="{DynamicResource VesselLayoutImageHeading}" />
+                <TextBlock x:Name="CurrentImageLabel" Classes="muted" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,102" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="7">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource VesselLayoutImageScale}" />
+                  <NumericUpDown x:Name="ImageScale" Grid.Column="1" Minimum="50" Maximum="250" Increment="5"
+                                 FormatString="F0" ValueChanged="ImageValueChanged" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutImageOpacity}" />
+                  <NumericUpDown x:Name="ImageOpacity" Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="100" Increment="5"
+                                 FormatString="F0" ValueChanged="ImageValueChanged" />
+                  <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutImageOffsetX}" />
+                  <NumericUpDown x:Name="ImageOffsetX" Grid.Row="2" Grid.Column="1" Minimum="-50" Maximum="50" Increment="1"
+                                 FormatString="F0" ValueChanged="ImageValueChanged" />
+                  <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{DynamicResource VesselLayoutImageOffsetY}" />
+                  <NumericUpDown x:Name="ImageOffsetY" Grid.Row="3" Grid.Column="1" Minimum="-50" Maximum="50" Increment="1"
+                                 FormatString="F0" ValueChanged="ImageValueChanged" />
+                </Grid>
+                <Button Classes="compact" HorizontalAlignment="Left" Content="{DynamicResource VesselLayoutRestore}" Click="Restore_Click" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock x:Name="EditorStatus" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Classes="compact" Content="{DynamicResource VesselLayoutCancel}" Click="Cancel_Click" />
+        <Button Grid.Column="2" Classes="compact" Content="{DynamicResource VesselLayoutSave}" Click="Save_Click" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

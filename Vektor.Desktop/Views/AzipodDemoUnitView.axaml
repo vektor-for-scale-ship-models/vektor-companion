@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.AzipodDemoUnitView">
+  <Border Classes="panel" CornerRadius="5" Padding="14,12">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="section-title" Text="{Binding Name}" />
+      <Viewbox Height="160" Stretch="Uniform">
+        <Canvas Width="160" Height="160">
+          <Ellipse Canvas.Left="5" Canvas.Top="5" Width="150" Height="150"
+                   Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="1" Opacity="0.55" />
+          <TextBlock Canvas.Left="75" Canvas.Top="8" Text="0°" Classes="muted" />
+          <Canvas Width="160" Height="160" RenderTransformOrigin="50%,50%" RenderTransform="{Binding Direction}">
+            <Rectangle Canvas.Left="76" Canvas.Top="{Binding ArrowTop}" Width="8" Height="{Binding ArrowLength}"
+                       IsVisible="{Binding ArrowVisible}"
+                       RadiusX="4" RadiusY="4" Fill="{DynamicResource VektorGraphAccentBrush}" />
+            <Path Canvas.Left="68" Canvas.Top="{Binding ArrowTop}" Data="M 0,8 L 12,0 L 24,8 Z"
+                  IsVisible="{Binding ArrowVisible}"
+                  Fill="{DynamicResource VektorGraphAccentBrush}" />
+            <Border Canvas.Left="64" Canvas.Top="63" Width="32" Height="34" CornerRadius="16"
+                    Background="{DynamicResource VektorPanelAltBrush}" BorderThickness="2"
+                    BorderBrush="{DynamicResource VektorGraphAccentBrush}" />
+          </Canvas>
+        </Canvas>
+      </Viewbox>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{DynamicResource AzipodDemoAzimuth}" />
+        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Azimuth, StringFormat='{}{0:0}°'}" />
+      </Grid>
+      <Slider Minimum="0" Maximum="359" TickFrequency="1" IsSnapToTickEnabled="True"
+              AutomationProperties.Name="{DynamicResource AzipodDemoAzimuth}" Value="{Binding Azimuth, Mode=TwoWay}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{DynamicResource AzipodDemoThrust}" />
+        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Thrust, StringFormat='{}{0:0}%'}" />
+      </Grid>
+      <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+              AutomationProperties.Name="{DynamicResource AzipodDemoThrust}" Value="{Binding Thrust, Mode=TwoWay}" />
+    </StackPanel>
+  </Border>
+</UserControl>

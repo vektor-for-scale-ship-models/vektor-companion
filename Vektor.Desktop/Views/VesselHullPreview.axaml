@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.VesselHullPreview"
+             Width="620" Height="220" IsHitTestVisible="False">
+  <Canvas x:Name="VesselBackground" Width="620" Height="220" RenderTransformOrigin="50%,50%">
+    <Image x:Name="CustomShipImage" Canvas.Left="20" Canvas.Top="8" Width="580" Height="204"
+           Stretch="Uniform" IsVisible="False" />
+    <Image x:Name="AftShipImage" Source="avares://Vektor.Desktop/Assets/AftShip.png"
+           Canvas.Left="22" Canvas.Top="37" Width="550" Height="164" Stretch="Fill" />
+    <Image x:Name="VwtShipImage" Source="avares://Vektor.Desktop/Assets/VwtShip.png"
+           Canvas.Left="48" Canvas.Top="7" Width="478" Height="207" Stretch="Uniform" IsVisible="False" />
+    <Canvas x:Name="FerryArtwork" Canvas.Top="20" Width="520" Height="188" IsVisible="False">
+      <Path Fill="{DynamicResource VektorPanelAltBrush}" Stroke="{DynamicResource VektorDarkBorderBrush}" StrokeThickness="2"
+            Data="M 44,47 Q 52,23 107,23 L 349,23 C 395,23 433,52 458,83 Q 467,94 458,105 C 433,136 395,165 349,165 L 107,165 Q 52,165 44,141 Q 29,94 44,47 Z" />
+      <Path Stroke="{DynamicResource VektorBorderBrush}" StrokeThickness="1"
+            Data="M 154,35 L 154,153 M 323,35 L 323,153 M 170,35 L 288,35 L 288,153 L 170,153 M 329,36 L 353,36 M 329,152 L 353,152" />
+    </Canvas>
+  </Canvas>
+</UserControl>

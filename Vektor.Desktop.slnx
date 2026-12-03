@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Vektor.Desktop/Vektor.Desktop.csproj" />
+  <Project Path="Vektor.Propeller.Avalonia/Vektor.Propeller.Avalonia.csproj" />
+  <Project Path="Vektor.DroneCan/Vektor.DroneCan.csproj" />
+</Solution>

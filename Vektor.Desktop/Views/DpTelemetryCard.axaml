@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.DpTelemetryCard">
+  <StackPanel Spacing="10">
+    <views:NavigationStatusCard />
+    <StackPanel Spacing="10" IsVisible="{Binding Navigation.IsSupported}">
+      <Border Classes="panel subtle" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section-title" Text="{DynamicResource NavPosition}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+            <TextBlock Grid.Row="0" Classes="muted" Text="{DynamicResource NavVesselPosition}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Navigation.VesselPosition}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource NavTargetPosition}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Navigation.TargetPosition}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="2" Classes="muted" Text="{DynamicResource NavRadius}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Navigation.Radius}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="3" Classes="muted" Text="{DynamicResource NavDistance}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Navigation.Distance}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="4" Classes="muted" Text="{DynamicResource NavBearing}" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Navigation.Bearing}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="5" Classes="muted" Text="{DynamicResource NavNorthError}" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Navigation.NorthError}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="6" Classes="muted" Text="{DynamicResource NavEastError}" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Navigation.EastError}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="7" Classes="muted" Text="{DynamicResource NavActualHeading}" />
+            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Navigation.ActualHeading}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="8" Classes="muted" Text="{DynamicResource NavTargetHeading}" />
+            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Navigation.TargetHeading}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="9" Classes="muted" Text="{DynamicResource NavHeadingError}" />
+            <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Navigation.HeadingError}" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Classes="panel subtle" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section-title" Text="{DynamicResource NavDemand}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+            <TextBlock Grid.Row="0" Classes="muted" Text="{DynamicResource NavNorthVelocity}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Navigation.NorthVelocity}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource NavEastVelocity}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Navigation.EastVelocity}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="2" Classes="muted" Text="{DynamicResource NavSurge}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Navigation.Surge}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="3" Classes="muted" Text="{DynamicResource NavSway}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Navigation.Sway}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="4" Classes="muted" Text="{DynamicResource NavYaw}" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Navigation.Yaw}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="5" Classes="muted" Text="{DynamicResource NavDemandMagnitude}" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Navigation.DemandMagnitude}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="6" Classes="muted" Text="{DynamicResource NavDemandBearing}" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Navigation.DemandBearing}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="7" Classes="muted" Text="{DynamicResource VtelName_DP_CMD_N}" />
+            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Navigation.NorthDemand}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="8" Classes="muted" Text="{DynamicResource VtelName_DP_CMD_E}" />
+            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Navigation.EastDemand}" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <Expander Header="{DynamicResource DpGpsTelemetry}" HorizontalContentAlignment="Stretch">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="3">
+          <TextBlock Grid.Row="0" Text="{DynamicResource GpsFix}" Classes="muted" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Hardware.GpsFix}" />
+          <TextBlock Grid.Row="1" Text="{DynamicResource GpsSatellites}" Classes="muted" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Hardware.GpsSatellites}" />
+          <TextBlock Grid.Row="2" Text="{DynamicResource GpsLatitude}" Classes="muted" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Hardware.GpsLatitude}" />
+          <TextBlock Grid.Row="3" Text="{DynamicResource GpsLongitude}" Classes="muted" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Hardware.GpsLongitude}" />
+          <TextBlock Grid.Row="4" Text="{DynamicResource GpsAltitudeMsl}" Classes="muted" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Hardware.GpsAltitudeMsl}" />
+          <TextBlock Grid.Row="5" Text="{DynamicResource GpsAltitudeEllipsoid}" Classes="muted" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Hardware.GpsAltitudeEllipsoid}" />
+          <TextBlock Grid.Row="6" Text="{DynamicResource GpsGroundSpeed}" Classes="muted" />
+          <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Hardware.GpsGroundSpeed}" />
+          <TextBlock Grid.Row="7" Text="{DynamicResource GpsCourse}" Classes="muted" />
+          <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Hardware.GpsCourseOverGround}" />
+          <TextBlock Grid.Row="8" Text="{DynamicResource GpsHdop}" Classes="muted" />
+          <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Hardware.GpsHdop}" />
+          <TextBlock Grid.Row="9" Text="{DynamicResource GpsVdop}" Classes="muted" />
+          <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Hardware.GpsVdop}" />
+          <TextBlock Grid.Row="10" Text="{DynamicResource GpsHorizontalAccuracy}" Classes="muted" />
+          <TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding Hardware.GpsHorizontalAccuracy}" />
+          <TextBlock Grid.Row="11" Text="{DynamicResource GpsVerticalAccuracy}" Classes="muted" />
+          <TextBlock Grid.Row="11" Grid.Column="1" Text="{Binding Hardware.GpsVerticalAccuracy}" />
+          <TextBlock Grid.Row="12" Text="{DynamicResource GpsSpeedAccuracy}" Classes="muted" />
+          <TextBlock Grid.Row="12" Grid.Column="1" Text="{Binding Hardware.GpsSpeedAccuracy}" />
+          <TextBlock Grid.Row="13" Text="{DynamicResource GpsHeadingAccuracy}" Classes="muted" />
+          <TextBlock Grid.Row="13" Grid.Column="1" Text="{Binding Hardware.GpsHeadingAccuracy}" />
+          <TextBlock Grid.Row="14" Text="{DynamicResource GpsYaw}" Classes="muted" />
+          <TextBlock Grid.Row="14" Grid.Column="1" Text="{Binding Hardware.GpsYaw}" />
+          <TextBlock Grid.Row="15" Text="{DynamicResource GpsRate}" Classes="muted" />
+          <TextBlock Grid.Row="15" Grid.Column="1" Text="{Binding Hardware.GpsMessageRate}" />
+          <TextBlock Grid.Row="16" Text="{DynamicResource GpsTimestamp}" Classes="muted" />
+          <TextBlock Grid.Row="16" Grid.Column="1" Text="{Binding Hardware.GpsTimestamp}" TextWrapping="Wrap" />
+        </Grid>
+    </Expander>
+  </StackPanel>
+</UserControl>

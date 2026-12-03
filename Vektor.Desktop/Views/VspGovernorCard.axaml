@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.VspGovernorCard">
+  <Border Classes="panel" Padding="14,12" CornerRadius="5">
+    <StackPanel Spacing="9">
+      <TextBlock Classes="section-title" Text="{DynamicResource VspGovernorTitle}" />
+      <TextBlock FontWeight="SemiBold" Text="{Binding State}" TextWrapping="Wrap" />
+      <Expander Header="{DynamicResource VspGovernorBits}">
+        <StackPanel Spacing="5">
+          <TextBlock Classes="muted" Text="{Binding MaskText}" />
+          <ItemsControl ItemsSource="{Binding Bits}">
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
+                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="SemiBold" />
+              </Grid>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </Border>
+</UserControl>

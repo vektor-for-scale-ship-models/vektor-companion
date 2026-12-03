@@ -1,0 +1,273 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             xmlns:propeller="clr-namespace:Vektor.Propeller.Avalonia;assembly=Vektor.Propeller.Avalonia"
+             x:Name="DashboardRoot"
+             x:Class="Vektor.Desktop.Views.DashboardSurface">
+  <UserControl.Styles>
+    <Style Selector="Border.dashboard-tile">
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.dashboard-tile.preview-selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorGraphAccentBrush}" />
+      <Setter Property="BorderThickness" Value="3" />
+    </Style>
+    <Style Selector="Border.dashboard-tile.preview-dragging">
+      <Setter Property="Opacity" Value="0.62" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-authority">
+      <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+      <Setter Property="Opacity" Value="0.65" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-authority.active">
+      <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-authority.guard.active">
+      <Setter Property="Foreground" Value="{DynamicResource VektorErrorBrush}" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-state">
+      <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+      <Setter Property="Opacity" Value="0.65" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-state.valid">
+      <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-thrust-readout">
+      <Setter Property="Foreground" Value="Violet" />
+    </Style>
+    <Style Selector="TextBlock.dashboard-vsp-thrust-readout.accent">
+      <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid>
+    <ItemsControl x:Name="DashboardTiles" ItemsSource="{Binding Tiles}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <views:DashboardGridPanel Spacing="{Binding TileSpacing}"
+                                    GuideBrush="{DynamicResource VektorBorderBrush}"
+                                    HighlightBrush="{DynamicResource VektorGraphAccentBrush}" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Classes="panel dashboard-tile"
+                  IsVisible="{Binding IsVisible}"
+                  PointerPressed="DashboardTile_PointerPressed"
+                  PointerMoved="DashboardTile_PointerMoved"
+                  PointerReleased="DashboardTile_PointerReleased"
+                  PointerCaptureLost="DashboardTile_PointerCaptureLost">
+            <Grid>
+              <!-- RC/PWM: only the selected channel bank, bars and live values. -->
+              <ItemsControl ItemsSource="{Binding ValueRows}"
+                            IsVisible="{Binding ShowValueBars}"
+                            VerticalAlignment="Center">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Height="28">
+                      <TextBlock Grid.Column="0" MinWidth="54" VerticalAlignment="Center"
+                                 FontWeight="SemiBold" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                      <ProgressBar Grid.Column="1" Height="9" VerticalAlignment="Center"
+                                   Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value}" />
+                      <TextBlock Grid.Column="2" MinWidth="54" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                 FontFamily="Consolas" Text="{Binding ValueText}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- VSP: selected unit label + fixed bow arrow live outside the propeller graphic. -->
+              <Grid IsVisible="{Binding IsVsp}" RowDefinitions="28,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*" Margin="2,0,2,4">
+                  <TextBlock Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold"
+                             Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding VspUnitLabel}" />
+                  <Path Grid.Column="1" Width="24" Height="23" Stretch="None" IsHitTestVisible="False"
+                        Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="2.5"
+                        StrokeLineCap="Round" StrokeJoin="Round"
+                        Data="M 12,21 L 12,3 M 5,10 L 12,3 L 19,10" />
+                </Grid>
+                <Viewbox Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                         Stretch="Uniform" StretchDirection="Both" IsVisible="{Binding ShowVspGraphic}">
+                  <Border Width="260" Height="260" Background="Black" CornerRadius="5" ClipToBounds="True">
+                    <Grid>
+                      <propeller:VoithSchneiderPropellerControl
+                          IsHitTestVisible="False"
+                          IsRodInteractive="False"
+                          RodCenterX="{Binding VspUnit.RodCenterX}"
+                          RodCenterY="{Binding VspUnit.RodCenterY}"
+                          LimiterRadius="{Binding VspUnit.LimiterRadius}"
+                          DirectionCW="{Binding VspUnit.DirectionCw}"
+                          RollStabilizationActive="{Binding VspUnit.RollStabilizationActive}"
+                          RollStabilizationAngleDegrees="{Binding VspUnit.RollStabilizationAngleDegrees}"
+                          MappedThrustDirectionDegrees="{Binding VspUnit.MappedThrustDirectionDegrees}"
+                          MappedThrustMagnitude="{Binding VspUnit.MappedThrustMagnitude}"
+                          ForceScalePercent="{Binding VspForceScalePercent}"
+                          ShowResultantForce="{Binding VspShowResultantForce}"
+                          ShowMappedThrust="{Binding VspShowMappedThrust}"
+                          RodX="{Binding VspUnit.RodX}"
+                          RodY="{Binding VspUnit.RodY}" />
+                      <!-- Per-widget, persisted readout choice: the propeller simulation stays unchanged. -->
+                      <Border IsVisible="{Binding VspReadoutRods}" Background="#C9000000" Padding="6,3"
+                              CornerRadius="4" Margin="6" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                          <TextBlock FontFamily="Consolas" Foreground="{DynamicResource VektorGraphAccentBrush}"
+                                     Text="{Binding VspXDisplay}" />
+                          <TextBlock FontFamily="Consolas" Foreground="{DynamicResource VektorGraphAccentBrush}"
+                                     Text="{Binding VspYDisplay}" />
+                        </StackPanel>
+                      </Border>
+                      <Border IsVisible="{Binding VspReadoutThrust}" Background="#D9000000" Padding="7,4"
+                              CornerRadius="4" Margin="6" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        <StackPanel Spacing="1">
+                          <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Classes="dashboard-vsp-thrust-readout"
+                                     Classes.accent="{Binding VspThrustReadoutUseAccent}"
+                                     Text="{Binding VspMagnitudeText}" />
+                          <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Classes="dashboard-vsp-thrust-readout"
+                                     Classes.accent="{Binding VspThrustReadoutUseAccent}"
+                                     Text="{Binding VspAzimuthText}" />
+                        </StackPanel>
+                      </Border>
+                      <Border IsVisible="{Binding VspReadoutAuthority}" Background="#D9000000" Padding="8,5"
+                              CornerRadius="4" Margin="6" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        <StackPanel Spacing="0">
+                          <TextBlock FontSize="13" Height="16" Classes="dashboard-vsp-authority"
+                                     Classes.active="{Binding VspUnit.IsManualAuthorityActive}"
+                                     Text="{DynamicResource VspAuthorityManual}" />
+                          <TextBlock FontSize="13" Height="16" Classes="dashboard-vsp-authority"
+                                     Classes.active="{Binding VspUnit.IsHeadingAuthorityActive}"
+                                     Text="{DynamicResource VspAuthorityHeading}" />
+                          <TextBlock FontSize="13" Height="16" Classes="dashboard-vsp-authority"
+                                     Classes.active="{Binding VspUnit.IsDpAuthorityActive}"
+                                     Text="{DynamicResource VspAuthorityDp}" />
+                          <TextBlock FontSize="13" Height="16" Classes="dashboard-vsp-authority"
+                                     Classes.active="{Binding VspUnit.IsRollAuthorityActive}"
+                                     Text="{DynamicResource VspAuthorityRoll}" />
+                          <TextBlock FontSize="13" Height="16" Classes="dashboard-vsp-authority guard"
+                                     Classes.active="{Binding VspUnit.IsGuardAuthorityActive}"
+                                     Text="{DynamicResource VspAuthorityGuard}" />
+                          <TextBlock FontSize="11" Classes="muted" Text="{Binding VspUnit.AuthorityDisplay}"
+                                     TextTrimming="CharacterEllipsis" MaxWidth="180" />
+                        </StackPanel>
+                      </Border>
+                      <Border IsVisible="{Binding VspReadoutVst}" Background="#D9000000" Padding="8,5"
+                              CornerRadius="4" Margin="6" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        <TextBlock FontSize="13" Classes="dashboard-vsp-state"
+                                   Classes.valid="{Binding VspUnit.HasVectorStatus}"
+                                   Text="{Binding VspUnit.VectorStatusText}" />
+                      </Border>
+                    </Grid>
+                  </Border>
+                </Viewbox>
+              </Grid>
+
+              <Grid IsVisible="{Binding IsVessel}">
+                <views:VesselPreviewControl IsVisible="{Binding !VesselPreview.IsAzipod}"
+                                            VesselModel="{Binding VesselPreview}"
+                                            IsVertical="{Binding VesselVertical}"
+                                            Rotate180="{Binding VesselRotate180}" Margin="2" />
+                <Grid IsVisible="{Binding VesselPreview.IsAzipod}">
+                  <views:AzipodLayoutPreview IsVisible="{Binding VesselPreview.HasAzipodAftLayout}"
+                                             IsVertical="{Binding VesselVertical}" Rotate180="{Binding VesselRotate180}" Margin="2" />
+                  <TextBlock Classes="muted" IsVisible="{Binding !VesselPreview.HasAzipodAftLayout}"
+                             Text="{DynamicResource AzipodLayoutUnspecified}" TextWrapping="Wrap"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8" />
+                </Grid>
+              </Grid>
+
+              <!-- Generic scalar value tile. Unlike the instrument tiles it intentionally carries
+                   a user-defined title so multiple copies remain distinguishable. -->
+              <Grid IsVisible="{Binding IsValue}" RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0" Margin="2,0,2,6" HorizontalAlignment="Center"
+                           FontSize="14" FontWeight="SemiBold" Text="{Binding ValueTitle}"
+                           TextTrimming="CharacterEllipsis" />
+                <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="Both" Margin="8">
+                  <StackPanel Width="220" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3">
+                    <TextBlock HorizontalAlignment="Center" TextAlignment="Center"
+                               FontFamily="Consolas" FontSize="54" FontWeight="SemiBold"
+                               Text="{Binding ValueText}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock HorizontalAlignment="Center" TextAlignment="Center"
+                               FontSize="16" Classes="muted" Text="{Binding ValueUnit}" />
+                  </StackPanel>
+                </Viewbox>
+              </Grid>
+
+              <!-- Navigation: current fix/position/motion only. -->
+              <Grid IsVisible="{Binding IsNavigation}" RowDefinitions="*,Auto,Auto,Auto,*">
+                <TextBlock Grid.Row="1" HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                           Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="2" Margin="0,8,0,0" HorizontalAlignment="Center" FontSize="20"
+                           Text="{Binding Primary}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="3" Margin="0,6,0,0" HorizontalAlignment="Center" Classes="muted"
+                           Text="{Binding Secondary}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+
+              <!-- System: heartbeat/link state and current action-worthy state. -->
+              <Grid IsVisible="{Binding IsSystem}" RowDefinitions="*,Auto,Auto,Auto,Auto,*">
+                <TextBlock Grid.Row="1" HorizontalAlignment="Center" FontSize="20" FontWeight="SemiBold"
+                           Text="{Binding Primary}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="2" Margin="0,8,0,0" HorizontalAlignment="Center"
+                           Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="3" Margin="0,5,0,0" HorizontalAlignment="Center" Classes="muted"
+                           Text="{Binding Secondary}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="4" Margin="0,8,0,0" HorizontalAlignment="Center" FontWeight="SemiBold"
+                           Text="{Binding Live}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Settings-only editor chrome. It is hidden on the real DASH. -->
+    <Canvas>
+      <Canvas x:Name="DashboardEditorGridGuides" IsHitTestVisible="False" />
+      <Border x:Name="DashboardEditorTarget" IsVisible="False" IsHitTestVisible="False"
+              BorderBrush="{DynamicResource VektorGraphAccentBrush}" BorderThickness="5"
+              CornerRadius="4" Opacity="0.95" />
+      <!-- Explicit move grip makes dashboard placement reliable on touch screens.
+           Tiles themselves still support drag, but this 44-DIP target avoids fighting
+           the Settings ScrollViewer and gives immediate visual feedback. -->
+      <Border x:Name="DashboardEditorDragHandle" IsVisible="False" Width="44" Height="44"
+              Background="#CC000000" BorderBrush="{DynamicResource VektorGraphAccentBrush}"
+              BorderThickness="2" CornerRadius="4"
+              PointerPressed="DashboardDragHandle_PointerPressed"
+              PointerMoved="DashboardDragHandle_PointerMoved"
+              PointerReleased="DashboardDragHandle_PointerReleased"
+              PointerCaptureLost="DashboardDragHandle_PointerCaptureLost">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4" IsHitTestVisible="False">
+          <Border Width="19" Height="2" Background="{DynamicResource VektorGraphAccentBrush}" />
+          <Border Width="19" Height="2" Background="{DynamicResource VektorGraphAccentBrush}" />
+          <Border Width="19" Height="2" Background="{DynamicResource VektorGraphAccentBrush}" />
+        </StackPanel>
+      </Border>
+      <Border x:Name="DashboardEditorResizeHandle" IsVisible="False" Width="44" Height="44"
+              Background="{DynamicResource VektorGraphAccentBrush}" CornerRadius="4"
+              PointerPressed="DashboardResize_PointerPressed"
+              PointerMoved="DashboardResize_PointerMoved"
+              PointerReleased="DashboardResize_PointerReleased">
+        <Path Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Stroke="Black" StrokeThickness="2.2" StrokeLineCap="Round"
+              Data="M 3,13 L 13,3 M 8,13 L 13,8" />
+      </Border>
+    </Canvas>
+
+    <!-- Editor-only breakpoints: one logical dashboard column for phone, two for tablet. -->
+    <Grid IsHitTestVisible="False" IsVisible="{Binding #DashboardRoot.ShowDeviceBoundaries}"
+          ColumnDefinitions="*,*,*,*">
+      <Border Grid.Column="0" BorderBrush="{DynamicResource VektorGraphAccentBrush}"
+              BorderThickness="0,0,2,0" Opacity="0.85" />
+      <TextBlock Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,6,0"
+                 FontWeight="Bold" Foreground="{DynamicResource VektorGraphAccentBrush}" Text="MOBILE" />
+      <Border Grid.Column="1" BorderBrush="{DynamicResource VektorBorderBrush}"
+              BorderThickness="0,0,2,0" Opacity="0.9" />
+      <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,6,0"
+                 FontWeight="Bold" Classes="muted" Text="TABLET" />
+    </Grid>
+  </Grid>
+</UserControl>

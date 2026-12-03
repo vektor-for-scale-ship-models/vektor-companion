@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:propeller="clr-namespace:Vektor.Propeller.Avalonia;assembly=Vektor.Propeller.Avalonia"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.VesselPreviewControl"
+             ClipToBounds="False">
+  <UserControl.Styles>
+    <Style Selector="Border#PreviewFrame">
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Background" Value="{DynamicResource VektorGraphPanelBrush}" />
+    </Style>
+    <Style Selector="Border#PreviewFrame.map-miniature">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+  <Grid x:Name="PreviewRoot" ClipToBounds="False">
+    <!-- Internal live sources keep Dashboard vessel widgets visually identical to the
+         VSP installation preview even when the full VSP page has never been opened.
+         On the VSP page these are replaced by the actual full-size propeller controls,
+         preserving the exact blade phase and force computation used there. -->
+    <Grid Width="1" Height="1" Opacity="0" IsHitTestVisible="False">
+      <propeller:VoithSchneiderPropellerControl x:Name="InternalVsp1Source"
+          IsRodInteractive="False"
+          RodX="{Binding Vsp1.RodX}" RodY="{Binding Vsp1.RodY}"
+          RodCenterX="{Binding Vsp1.RodCenterX}" RodCenterY="{Binding Vsp1.RodCenterY}"
+          LimiterRadius="{Binding Vsp1.LimiterRadius}" DirectionCW="{Binding Vsp1.DirectionCw}"
+          RollStabilizationActive="{Binding Vsp1.RollStabilizationActive}"
+          RollStabilizationAngleDegrees="{Binding Vsp1.RollStabilizationAngleDegrees}"
+          MappedThrustDirectionDegrees="{Binding Vsp1.MappedThrustDirectionDegrees}"
+          MappedThrustMagnitude="{Binding Vsp1.MappedThrustMagnitude}"
+          ForceScalePercent="{Binding Settings.ForceScalePercent}"
+          ShowResultantForce="{Binding Settings.ShowResultantForce}"
+          ShowMappedThrust="{Binding Settings.ShowMappedThrust}" />
+      <propeller:VoithSchneiderPropellerControl x:Name="InternalVsp2Source"
+          IsRodInteractive="False"
+          RodX="{Binding Vsp2.RodX}" RodY="{Binding Vsp2.RodY}"
+          RodCenterX="{Binding Vsp2.RodCenterX}" RodCenterY="{Binding Vsp2.RodCenterY}"
+          LimiterRadius="{Binding Vsp2.LimiterRadius}" DirectionCW="{Binding Vsp2.DirectionCw}"
+          RollStabilizationActive="{Binding Vsp2.RollStabilizationActive}"
+          RollStabilizationAngleDegrees="{Binding Vsp2.RollStabilizationAngleDegrees}"
+          MappedThrustDirectionDegrees="{Binding Vsp2.MappedThrustDirectionDegrees}"
+          MappedThrustMagnitude="{Binding Vsp2.MappedThrustMagnitude}"
+          ForceScalePercent="{Binding Settings.ForceScalePercent}"
+          ShowResultantForce="{Binding Settings.ShowResultantForce}"
+          ShowMappedThrust="{Binding Settings.ShowMappedThrust}" />
+    </Grid>
+
+    <!-- This is the installation-overview depiction used by BOTH the VSP page and
+         Dashboard Vessel tile. Keep this single rendering path to prevent drift. -->
+    <Border x:Name="PreviewFrame" CornerRadius="4" ClipToBounds="False">
+      <Viewbox Stretch="Uniform" StretchDirection="Both"
+               HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+               ClipToBounds="False">
+        <Canvas x:Name="OrientationCanvas" Width="620" Height="220" ClipToBounds="False">
+          <Canvas x:Name="DiagramCanvas" Width="620" Height="220" ClipToBounds="False"
+                  RenderTransformOrigin="0%,0%">
+            <views:VesselHullPreview x:Name="VesselHull" />
+
+            <!-- Optional bow tunnel thruster. The installation symbol stays at the
+                 fixed bow position; THR_BOW_DST remains a vessel parameter and does not move
+                 this overview graphic. Only the internal vector follows THRBOW_PWM telemetry. -->
+            <Canvas x:Name="BowThrusterOverlay" Width="48" Height="74" Canvas.Left="466" Canvas.Top="73"
+                    IsVisible="False" IsHitTestVisible="False">
+              <Rectangle Width="48" Height="74" Fill="Black" RadiusX="4" RadiusY="4" />
+              <Path Stroke="White" StrokeThickness="1" StrokeLineCap="Round"
+                    Data="M 10,3 L 10,71 M 38,3 L 38,71" />
+              <Ellipse Width="24" Height="24" Canvas.Left="12" Canvas.Top="25"
+                       Fill="#60000000" Stroke="White" StrokeThickness="1" />
+              <Path Stroke="White" StrokeThickness="1" StrokeLineCap="Round"
+                    Data="M 17,29 L 31,45 M 31,29 L 17,45" />
+              <Path x:Name="BowThrusterVector" Stroke="White"
+                    StrokeThickness="3.5" StrokeLineCap="Round" StrokeJoin="Round" IsVisible="False" />
+            </Canvas>
+
+            <Canvas x:Name="SternThrusterOverlay" Width="48" Height="74" IsVisible="False"
+                    Canvas.Left="70" Canvas.Top="73" IsHitTestVisible="False">
+              <Rectangle Width="48" Height="74" Fill="Black" RadiusX="4" RadiusY="4" />
+              <Path Stroke="White" StrokeThickness="1" Data="M 10,3 L 10,71 M 38,3 L 38,71" />
+              <Ellipse Width="24" Height="24" Canvas.Left="12" Canvas.Top="25"
+                       Fill="#60000000" Stroke="White" StrokeThickness="1" />
+              <Path Stroke="White" StrokeThickness="1" Data="M 17,29 L 31,45 M 31,29 L 17,45" />
+            </Canvas>
+
+            <!-- Circular propeller geometry, exactly as in the VSP installation overview. -->
+            <Border x:Name="Vsp1MiniMarker" Width="52" Height="52" Canvas.Left="34" Canvas.Top="59"
+                    Background="Black" CornerRadius="26" ClipToBounds="True" IsHitTestVisible="False"
+                    RenderTransformOrigin="50%,50%">
+              <Border.RenderTransform><RotateTransform Angle="90" /></Border.RenderTransform>
+              <propeller:VoithSchneiderPropellerControl x:Name="Vsp1MiniPropeller"
+                  IsHitTestVisible="False" HideForceVectors="True" />
+            </Border>
+            <Border x:Name="Vsp2MiniMarker" Width="52" Height="52" Canvas.Left="34" Canvas.Top="114"
+                    Background="Black" CornerRadius="26" ClipToBounds="True" IsHitTestVisible="False"
+                    RenderTransformOrigin="50%,50%">
+              <Border.RenderTransform><RotateTransform Angle="90" /></Border.RenderTransform>
+              <propeller:VoithSchneiderPropellerControl x:Name="Vsp2MiniPropeller"
+                  IsHitTestVisible="False" HideForceVectors="True" />
+            </Border>
+
+            <!-- Canvas-wide vector overlays use the same mirrored sources as the discs. -->
+            <propeller:VoithSchneiderPropellerControl x:Name="Vsp1MiniForceOverlay"
+                Canvas.Left="0" Canvas.Top="0" Width="620" Height="220" ClipToBounds="False"
+                IsHitTestVisible="False" ForceVectorsOnly="True" PreviewAnchorX="60" PreviewAnchorY="85"
+                PreviewForceVectorLengthPercent="{Binding Settings.PreviewForceVectorLengthPercent}"
+                PreviewForceVectorThicknessPercent="{Binding Settings.PreviewForceVectorThicknessPercent}"
+                ShowResultantForce="{Binding Settings.ShowResultantForce}"
+                ShowMappedThrust="{Binding Settings.ShowMappedThrust}" />
+            <propeller:VoithSchneiderPropellerControl x:Name="Vsp2MiniForceOverlay"
+                Canvas.Left="0" Canvas.Top="0" Width="620" Height="220" ClipToBounds="False"
+                IsHitTestVisible="False" ForceVectorsOnly="True" PreviewAnchorX="60" PreviewAnchorY="140"
+                PreviewForceVectorLengthPercent="{Binding Settings.PreviewForceVectorLengthPercent}"
+                PreviewForceVectorThicknessPercent="{Binding Settings.PreviewForceVectorThicknessPercent}"
+                ShowResultantForce="{Binding Settings.ShowResultantForce}"
+                ShowMappedThrust="{Binding Settings.ShowMappedThrust}" />
+
+            <TextBlock x:Name="Vsp1MarkerLabel" Text="{DynamicResource Ui219}" FontSize="13" FontWeight="SemiBold"
+                       Width="78" TextAlignment="Right" Canvas.Left="9" Canvas.Top="68" />
+            <TextBlock x:Name="Vsp2MarkerLabel" Text="{DynamicResource Ui222}" FontSize="13" FontWeight="SemiBold"
+                       Width="78" TextAlignment="Right" Canvas.Left="9" Canvas.Top="155" />
+            <!-- Optional tunnel-thruster captions are only shown for explicitly configured layouts. -->
+            <TextBlock x:Name="BowMarkerLabel" Text="{DynamicResource VesselLayoutBow}" Width="116"
+                       FontSize="12" FontWeight="SemiBold" TextAlignment="Center" IsVisible="False" IsHitTestVisible="False" />
+            <TextBlock x:Name="SternMarkerLabel" Text="{DynamicResource VesselLayoutStern}" Width="116"
+                       FontSize="12" FontWeight="SemiBold" TextAlignment="Center" IsVisible="False" IsHitTestVisible="False" />
+            <!-- Drag surfaces exist only inside Settings' explicit editing overlay. -->
+            <Canvas x:Name="EditorHandles" Width="620" Height="220" IsVisible="False">
+              <Border x:Name="Vsp1EditHandle" Width="64" Height="64" CornerRadius="32"
+                      BorderBrush="#65C9F6" BorderThickness="2" Background="#3265C9F6">
+                <TextBlock Text="1" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Border x:Name="Vsp2EditHandle" Width="64" Height="64" CornerRadius="32"
+                      BorderBrush="#65C9F6" BorderThickness="2" Background="#3265C9F6">
+                <TextBlock Text="2" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Border x:Name="BowEditHandle" Width="56" Height="74" CornerRadius="6"
+                      BorderBrush="#F0B86B" BorderThickness="2" Background="#44F0B86B">
+                <TextBlock Text="B" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Border x:Name="SternEditHandle" Width="56" Height="74" CornerRadius="6"
+                      BorderBrush="#F0B86B" BorderThickness="2" Background="#44F0B86B">
+                <TextBlock Text="S" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <!-- Dedicated draggable label handles. Labels may be placed independently of the actual VSP. -->
+              <Border x:Name="Vsp1LabelEditHandle" Width="78" Height="22" CornerRadius="3"
+                      BorderBrush="#D88C36" BorderThickness="1" Background="#771F1F1F">
+                <TextBlock Text="{DynamicResource Ui219}" FontSize="13" FontWeight="SemiBold" Foreground="#FFBB59" HorizontalAlignment="Stretch" TextAlignment="Center" />
+              </Border>
+              <Border x:Name="Vsp2LabelEditHandle" Width="78" Height="22" CornerRadius="3"
+                      BorderBrush="#D88C36" BorderThickness="1" Background="#771F1F1F">
+                <TextBlock Text="{DynamicResource Ui222}" FontSize="13" FontWeight="SemiBold" Foreground="#FFBB59" HorizontalAlignment="Stretch" TextAlignment="Center" />
+              </Border>
+              <Border x:Name="BowLabelEditHandle" Width="116" Height="22" CornerRadius="3"
+                      BorderBrush="#D88C36" BorderThickness="1" Background="#771F1F1F">
+                <TextBlock Text="{DynamicResource VesselLayoutBow}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#FFBB59" TextAlignment="Center" />
+              </Border>
+              <Border x:Name="SternLabelEditHandle" Width="116" Height="22" CornerRadius="3"
+                      BorderBrush="#D88C36" BorderThickness="1" Background="#771F1F1F">
+                <TextBlock Text="{DynamicResource VesselLayoutStern}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#FFBB59" TextAlignment="Center" />
+              </Border>
+            </Canvas>
+            <Path x:Name="PreviewDirectionArrow"
+                  Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="4"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M 578,110 L 613,110 M 601,99 L 613,110 L 601,121" />
+          </Canvas>
+        </Canvas>
+      </Viewbox>
+    </Border>
+  </Grid>
+</UserControl>

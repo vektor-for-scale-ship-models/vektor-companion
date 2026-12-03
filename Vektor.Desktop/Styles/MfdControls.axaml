@@ -1,0 +1,182 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window.mfd Button, Window.mfd ComboBox, Window.mfd NumericUpDown, Window.mfd TabItem">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorMfdControlHeight}" />
+  </Style>
+  <!-- Do not force the PART_TextBox within NumericUpDown to 44px. It needs to
+       fit its parent, especially the compact 26px PWM editors. -->
+  <Style Selector="Window.mfd TextBox:not(#PART_TextBox)">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorMfdControlHeight}" />
+  </Style>
+  <Style Selector="Window.mfd Button">
+    <Setter Property="Background" Value="{DynamicResource VektorInputBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Window.mfd Button:pointerover, Window.mfd Button:pressed">
+    <Setter Property="Background" Value="{DynamicResource MfdActiveBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="Window.mfd ComboBox">
+    <Setter Property="Background" Value="{DynamicResource VektorInputBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+  </Style>
+  <Style Selector="TabItem.mfd-nav-item">
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="MinHeight" Value="{DynamicResource VektorMfdControlHeight}" />
+    <Setter Property="Padding" Value="4,4" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource MfdBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MfdSecondaryBrush}" />
+  </Style>
+  <Style Selector="TabItem.mfd-nav-item:selected">
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MfdActiveBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="TabItem.mfd-nav-item:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MfdActiveBrush}" />
+  </Style>
+
+  <Style Selector="TabItem.mfd-nav-item.mfd-filled-nav, TabItem.mfd-nav-item.mfd-filled-nav:pointerover">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="TabItem.mfd-nav-item.mfd-filled-nav:selected, TabItem.mfd-nav-item.mfd-filled-nav:selected:pointerover">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Background" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="TabItem.mfd-nav-item.mfd-filled-nav:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="TextElement.Foreground" Value="White" />
+  </Style>
+
+  <!-- Settings categories are secondary navigation, so they stay compact even in
+       MFD mode. Hover and selected fills are derived from the current MFD accent. -->
+  <Style Selector="Window.mfd TabItem.settings-tab">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="Background" Value="{DynamicResource MfdBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MfdSecondaryBrush}" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.settings-tab /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.settings-tab:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.settings-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdTabHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.settings-tab:selected">
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.settings-tab:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdTabSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.settings-tab:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdTabSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+
+
+  <!-- Hardware sub-tabs mirror the Settings secondary navigation in MFD mode. -->
+  <Style Selector="Window.mfd TabItem.hardware-tab">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="Background" Value="{DynamicResource MfdBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MfdSecondaryBrush}" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.hardware-tab /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.hardware-tab:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.hardware-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdTabHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.hardware-tab:selected">
+    <Setter Property="Foreground" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.hardware-tab:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdTabSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="Window.mfd TabItem.hardware-tab:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MfdTabSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MfdPrimaryBrush}" />
+  </Style>
+  <!-- Router endpoint cells stay table-dense in MFD mode. Editing opens a touch-friendly overlay. -->
+  <Style Selector="Window.mfd Button.route-endpoint">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="4,1" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- PWM editors are compact even in touch-oriented MFD mode. Other inputs keep 44px targets. -->
+  <Style Selector="Window.mfd NumericUpDown.pwm-editor">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorPwmEditorHeight}" />
+    <Setter Property="Height" Value="{DynamicResource VektorPwmEditorHeight}" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Window.mfd NumericUpDown.pwm-editor /template/ TextBox#PART_TextBox">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="{DynamicResource VektorPwmEditorInnerHeight}" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Window.mfd TextBox, Window.mfd NumericUpDown">
+    <Setter Property="Background" Value="{DynamicResource VektorInputBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+  </Style>
+  <Style Selector="Window.mfd ToolTip">
+    <Setter Property="Background" Value="{DynamicResource VektorInputBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+  </Style>
+  <Style Selector="Window.mfd Border.panel">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelBrush}" />
+  </Style>
+  <Style Selector="Window.mfd DataGrid">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+  </Style>
+
+  <!-- Dense command bars stay compact in MFD mode. The 44px MFD touch target is
+       useful for operational controls, but makes table/search toolbars unnecessarily tall. -->
+  <Style Selector="Window.mfd Border.parameter-toolbar Button">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Height" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Padding" Value="8,1" />
+  </Style>
+  <Style Selector="Window.mfd Border.parameter-toolbar TextBox:not(#PART_TextBox)">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Height" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Padding" Value="5,1" />
+  </Style>
+</Styles>

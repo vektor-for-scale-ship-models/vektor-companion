@@ -1,0 +1,39 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.App"
+             RequestedThemeVariant="Light">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- NodifyAvalonia ships its control themes as resources. Without this
+             include the editor/nodes are templated controls with nothing to draw. -->
+        <ResourceInclude Source="avares://Nodify/Theme.axaml" />
+        <ResourceInclude Source="avares://Vektor.Desktop/Styles/Colors.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- Comfortable defaults. UiDensityAppearance replaces these live. -->
+      <x:Boolean x:Key="VektorShowContextHelp">True</x:Boolean>
+      <x:Boolean x:Key="VektorShowSpecialistHeaders">True</x:Boolean>
+      <Thickness x:Key="VektorPageHeaderPadding">8,5</Thickness>
+      <x:Double x:Key="VektorControlHeight">27</x:Double>
+      <x:Double x:Key="VektorCompactControlHeight">25</x:Double>
+      <x:Double x:Key="VektorDataGridRowHeight">27</x:Double>
+      <x:Double x:Key="VektorDataGridHeaderHeight">28</x:Double>
+      <x:Double x:Key="VektorPwmRowHeight">32</x:Double>
+      <x:Double x:Key="VektorPwmEditorHeight">26</x:Double>
+      <x:Double x:Key="VektorPwmEditorInnerHeight">18</x:Double>
+      <x:Double x:Key="VektorMfdControlHeight">44</x:Double>
+      <x:Double x:Key="VektorBaseFontSize">12</x:Double>
+      <x:Double x:Key="VektorSmallFontSize">11</x:Double>
+      <x:Double x:Key="VektorFeatureFontSize">11.5</x:Double>
+      <x:Double x:Key="VektorSectionTitleFontSize">13</x:Double>
+      <x:Double x:Key="VektorPageTitleFontSize">19</x:Double>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <SimpleTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Simple.xaml" />
+    <StyleInclude Source="avares://Vektor.Desktop/Styles/ClassicTheme.axaml" />
+    <StyleInclude Source="avares://Vektor.Desktop/Styles/MfdControls.axaml" />
+  </Application.Styles>
+</Application>

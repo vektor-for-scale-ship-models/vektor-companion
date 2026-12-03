@@ -1,0 +1,57 @@
+{%- assign guide = nil -%}
+{%- assign guide_title = nil -%}
+{%- assign guide_url = nil -%}
+{%- for section in site.data.manual -%}
+  {%- assign urls = section.chapters | map: 'url' -%}
+  {%- if urls contains page.url -%}
+    {%- assign guide = site.data.manual -%}
+    {%- assign guide_title = 'Model boat manual' -%}
+    {%- assign guide_url = '/manual/' -%}
+    {%- assign current_section = section.title -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for section in site.data.app -%}
+  {%- assign urls = section.chapters | map: 'url' -%}
+  {%- if urls contains page.url -%}
+    {%- assign guide = site.data.app -%}
+    {%- assign guide_title = 'App guide' -%}
+    {%- assign guide_url = '/app/' -%}
+    {%- assign current_section = section.title -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign previous_chapter = nil -%}
+{%- assign next_chapter = nil -%}
+{%- assign last_chapter = nil -%}
+{%- assign found_current = false -%}
+{%- for section in guide -%}
+  {%- for chapter in section.chapters -%}
+    {%- if found_current -%}
+      {%- unless next_chapter -%}{%- assign next_chapter = chapter -%}{%- endunless -%}
+    {%- elsif chapter.url == page.url -%}
+      {%- assign previous_chapter = last_chapter -%}
+      {%- assign found_current = true -%}
+    {%- endif -%}
+    {%- assign last_chapter = chapter -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- if include.part == 'breadcrumbs' -%}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="{{ '/' | relative_url }}">Overview</a></li>
+    {% if guide %}<li><a href="{{ guide_url | relative_url }}">{{ guide_title | escape }}</a></li>
+    {% unless current_section == 'App screens' %}<li>{{ current_section | escape }}</li>{% endunless %}{% endif %}
+    <li aria-current="page">{{ page.title | escape }}</li>
+  </ol>
+</nav>
+{%- elsif include.part == 'pager' and guide -%}
+<nav class="article-pager" aria-label="Adjacent chapters">
+  {% if previous_chapter %}
+  <a class="pager-previous" rel="prev" href="{{ previous_chapter.url | relative_url }}"><span>Previous chapter</span><strong>{{ previous_chapter.title | escape }}</strong></a>
+  {% else %}
+  <a class="pager-previous" href="{{ guide_url | relative_url }}"><span>Back to guide</span><strong>{{ guide_title | escape }}</strong></a>
+  {% endif %}
+  {% if next_chapter %}
+  <a class="pager-next" rel="next" href="{{ next_chapter.url | relative_url }}"><span>Next chapter</span><strong>{{ next_chapter.title | escape }}</strong></a>
+  {% endif %}
+</nav>
+{%- endif -%}

@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.DpView">
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+        <TextBlock Classes="page-title" Text="{DynamicResource BrowserDpTitle}" />
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Classes="panel" Margin="10" Padding="22">
+      <ScrollViewer>
+        <StackPanel HorizontalAlignment="Stretch" MaxWidth="620" Spacing="12">
+          <Button Content="{DynamicResource BrowserDpOpen}" HorizontalAlignment="Left" Click="OpenOnlineMap_Click" />
+          <views:DpTelemetryCard />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

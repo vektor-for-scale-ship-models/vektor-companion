@@ -1,0 +1,16 @@
+title: Vektor Companion documentation
+description: Documentation for the Vektor app and Vektor firmware.
+url: https://vektor-for-scale-ship-models.github.io
+baseurl: /vektor-companion
+source_url: https://github.com/vektor-for-scale-ship-models/vektor-companion
+source_ref: main
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+exclude:
+  - Gemfile
+  - Gemfile.lock

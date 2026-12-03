@@ -1,0 +1,920 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:views="using:Vektor.Desktop.Views" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Vektor.Desktop.Views.SettingsView">
+  <UserControl.Styles>
+    <Style Selector="Button.settings-outline-item">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.settings-outline-item:pointerover">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    </Style>
+    <Style Selector="Button.settings-outline-item.active">
+      <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <Grid x:Name="SettingsRoot" RowDefinitions="Auto,*" Margin="18">
+    <Border Grid.Row="0" Classes="toolbar page-header" Margin="0,0,0,8">
+      <Grid x:Name="SettingsHeaderGrid" ColumnDefinitions="Auto,Auto,*,280" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12">
+        <TextBlock x:Name="SettingsHeaderTitle" Classes="page-title" Text="{DynamicResource PageSettings}" VerticalAlignment="Center" />
+        <TextBlock x:Name="SettingsHeaderStatus" Grid.Column="1" Classes="muted" Text="{Binding SaveStatus}" VerticalAlignment="Center" />
+        <ComboBox x:Name="SettingsMobileCategory" Grid.Row="1" Grid.ColumnSpan="4" IsVisible="False" SelectionChanged="SettingsMobileCategory_SelectionChanged">
+          </ComboBox>
+        <CheckBox x:Name="SettingsChangedOnly" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Content="{Binding ChangedOnlyLabel}" IsChecked="{Binding ShowChangedOnly, Mode=TwoWay}" IsVisible="{Binding ShowChangedOnlyControl}" />
+        <TextBox x:Name="SettingsSearchBox" Grid.Column="3" Watermark="{DynamicResource SettingsSearchWatermark}" Text="{Binding SettingsSearchText, Mode=TwoWay}" TextChanged="SettingsSearch_TextChanged" GotFocus="SettingsSearch_GotFocus" KeyDown="SettingsSearch_KeyDown" />
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1">
+      <TabControl x:Name="SettingsTabs" Classes="settings-tabs" TabStripPlacement="Top">
+        <TabItem Classes="settings-tab" Tag="general" Header="{DynamicResource SettingsGeneral}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_general">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_general">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border Classes="panel" Padding="14" x:Name="SettingsLanguagePanel">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsGeneral}" />
+                    <Grid x:Name="GeneralGrid" ColumnDefinitions="170,220,*" RowDefinitions="Auto" Classes="settings-preference-row">
+                      <TextBlock x:Name="SettingsLanguageRow" Grid.Row="0" VerticalAlignment="Center" Text="{DynamicResource LanguageLabel}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language, Mode=TwoWay}" x:Name="Preference_Language" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsSafetyPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsSafety}" />
+                    <CheckBox Content="{DynamicResource SettingsWarnBeforeExit}" IsChecked="{Binding WarnBeforeExit, Mode=TwoWay}" x:Name="Preference_WarnBeforeExit" />
+                    <CheckBox Content="{DynamicResource SettingsShowConfigurationLock}" IsChecked="{Binding ShowConfigurationLock, Mode=TwoWay}" x:Name="Preference_ShowConfigurationLock" />
+                    <CheckBox Margin="22,0,0,0" Content="{DynamicResource SettingsStartLocked}" IsChecked="{Binding StartWithConfigurationLocked, Mode=TwoWay}" IsEnabled="{Binding ShowConfigurationLock}" x:Name="Preference_StartWithConfigurationLocked" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsConfigurationLockHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsGuidancePanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsGuidance}" />
+                    <CheckBox Content="{DynamicResource SettingsParameterHoverHints}" IsChecked="{Binding ShowParameterHoverHints, Mode=TwoWay}" x:Name="Preference_ShowParameterHoverHints" />
+                    <CheckBox Content="{DynamicResource SettingsContextHelp}" IsChecked="{Binding ShowContextHelp, Mode=TwoWay}" x:Name="Preference_ShowContextHelp" />
+                    <Button x:Name="Preference_RestartIntroTour" Classes="compact" HorizontalAlignment="Left"
+                            Content="{DynamicResource IntroRestart}" Click="RestartIntroTour_Click" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsBackupPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsBackup}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="compact" Content="{DynamicResource SettingsExport}" Click="ExportSettings_Click" x:Name="Preference_ExportSettings_Click" />
+                      <Button Classes="compact" Content="{DynamicResource SettingsImport}" Click="ImportSettings_Click" x:Name="Preference_ImportSettings_Click" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsBackupHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="appearance" Header="{DynamicResource SettingsAppearanceLayout}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_appearance">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_appearance">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border x:Name="SettingsAppearancePanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsAppearance}" />
+                    <Grid x:Name="InterfaceGrid" ColumnDefinitions="170,220,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Classes="settings-preference-row">
+                      <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{DynamicResource Ui208}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding ThemeModeChoices}" SelectedItem="{Binding SelectedThemeModeChoice, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Ui197}" x:Name="Preference_SelectedThemeModeChoice" />
+                      <TextBlock Grid.Row="1" Margin="0,10,0,0" Text="{DynamicResource Ui112}" IsVisible="{Binding IsMfd}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding MfdAccents}" SelectedItem="{Binding MfdAccent, Mode=TwoWay}" IsVisible="{Binding IsMfd}" x:Name="Preference_MfdAccent" />
+                      <Border Grid.Row="1" Grid.Column="2" Margin="10,10,0,0" Width="32" Height="20" HorizontalAlignment="Left" Background="{DynamicResource MfdPrimaryBrush}" IsVisible="{Binding IsMfd}" />
+                      <TextBlock Grid.Row="2" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsLightAccent}" IsVisible="{Binding IsStandardTheme}" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding StandardAccents}" SelectedItem="{Binding LightAccent, Mode=TwoWay}" IsVisible="{Binding IsStandardTheme}" x:Name="Preference_LightAccent" />
+                      <Border Grid.Row="2" Grid.Column="2" Width="32" Height="20" Margin="10,10,0,0" HorizontalAlignment="Left" Background="{Binding LightAccentPreview}" IsVisible="{Binding IsStandardTheme}" />
+                      <TextBlock Grid.Row="3" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsDarkAccent}" IsVisible="{Binding IsStandardTheme}" />
+                      <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding StandardAccents}" SelectedItem="{Binding DarkAccent, Mode=TwoWay}" IsVisible="{Binding IsStandardTheme}" x:Name="Preference_DarkAccent" />
+                      <Border Grid.Row="3" Grid.Column="2" Width="32" Height="20" Margin="10,10,0,0" HorizontalAlignment="Left" Background="{Binding DarkAccentPreview}" IsVisible="{Binding IsStandardTheme}" />
+                      <TextBlock Grid.Row="4" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsUiDensity}" />
+                      <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding UiDensityChoices}" SelectedItem="{Binding SelectedUiDensityChoice, Mode=TwoWay}" ToolTip.Tip="{DynamicResource SettingsUiDensityHelp}" x:Name="Preference_SelectedUiDensityChoice" />
+                      <TextBlock Grid.Row="5" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsTextScale}" />
+                      <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding UiTextScaleChoices}" SelectedItem="{Binding SelectedUiTextScaleChoice, Mode=TwoWay}" x:Name="Preference_SelectedUiTextScaleChoice" />
+                      <TextBlock Grid.Row="6" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsUiFontFamily}" />
+                      <ComboBox Grid.Row="6" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding UiFontFamilyChoices}" SelectedItem="{Binding SelectedUiFontFamilyChoice, Mode=TwoWay}" x:Name="Preference_SelectedUiFontFamilyChoice" />
+                    </Grid>
+                    <CheckBox Content="{DynamicResource SettingsPitchBlackDarkMode}" IsChecked="{Binding PitchBlackDarkMode, Mode=TwoWay}" IsVisible="{Binding IsStandardTheme}" ToolTip.Tip="{DynamicResource SettingsPitchBlackDarkModeHelp}" x:Name="Preference_PitchBlackDarkMode" />
+                    <CheckBox Content="{DynamicResource SettingsCompactPageHeaders}" IsChecked="{Binding CompactPageHeaders, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource SettingsCompactPageHeadersHelp}" x:Name="Preference_CompactPageHeaders" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsUiDensityHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsWindowPreferences" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsWindowsDisplay}" />
+                    <CheckBox Content="{DynamicResource SettingsRememberMainWindow}" IsChecked="{Binding RememberMainWindow, Mode=TwoWay}" x:Name="Preference_RememberMainWindow" />
+                    <CheckBox Content="{DynamicResource SettingsStartFullscreen}" IsChecked="{Binding StartFullscreen, Mode=TwoWay}" x:Name="Preference_StartFullscreen" />
+                    <CheckBox Content="{DynamicResource SettingsFloatingWindows}" IsChecked="{Binding RememberFloatingWindows, Mode=TwoWay}" x:Name="Preference_RememberFloatingWindows" />
+                    <Grid ColumnDefinitions="220,220,*" ColumnSpacing="8" Margin="0,4,0,0" IsVisible="{Binding IsDisplayAwakeSupported}" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsKeepDisplayAwake}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding KeepDisplayAwakeChoices}" SelectedItem="{Binding SelectedKeepDisplayAwakeChoice, Mode=TwoWay}" x:Name="Preference_SelectedKeepDisplayAwakeChoice" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsWindowPreferencesHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsStatusBarPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsStatusBar}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsStatusBarHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <WrapPanel Orientation="Horizontal">
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusConnection}" IsChecked="{Binding StatusShowConnection, Mode=TwoWay}" x:Name="Preference_StatusShowConnection" />
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusPacketRate}" IsChecked="{Binding StatusShowPacketRate, Mode=TwoWay}" x:Name="Preference_StatusShowPacketRate" />
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusHeartbeat}" IsChecked="{Binding StatusShowHeartbeat, Mode=TwoWay}" x:Name="Preference_StatusShowHeartbeat" />
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusProtocol}" IsChecked="{Binding StatusShowProtocol, Mode=TwoWay}" x:Name="Preference_StatusShowProtocol" />
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusSystem}" IsChecked="{Binding StatusShowSystem, Mode=TwoWay}" x:Name="Preference_StatusShowSystem" />
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusParameters}" IsChecked="{Binding StatusShowParameters, Mode=TwoWay}" x:Name="Preference_StatusShowParameters" />
+                      <CheckBox Margin="0,0,18,6" Content="{DynamicResource SettingsStatusShortcuts}" IsChecked="{Binding StatusShowShortcuts, Mode=TwoWay}" x:Name="Preference_StatusShowShortcuts" />
+                    </WrapPanel>
+                    <CheckBox Content="{DynamicResource SettingsSpecialistHeaders}" IsChecked="{Binding ShowSpecialistHeaders, Mode=TwoWay}"
+                              IsEnabled="{Binding !CompactPageHeaders}" x:Name="Preference_ShowSpecialistHeaders" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsNotificationsPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="8">
+                    <TextBlock x:Name="SettingsNotificationsHeading" Classes="section-title" Text="{DynamicResource SettingsNotifications}" />
+                    <Grid ColumnDefinitions="170,220,*" RowDefinitions="Auto,Auto,Auto" x:Name="SettingsRow_0" Classes="settings-preference-row">
+                      <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{DynamicResource SettingsToastNotifications}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding ToastNotificationLevelChoices}" SelectedItem="{Binding SelectedToastNotificationLevelChoice, Mode=TwoWay}" x:Name="Preference_SelectedToastNotificationLevelChoice" />
+                      <TextBlock Grid.Row="1" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsNotificationPosition}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding NotificationPositionChoices}" SelectedItem="{Binding SelectedNotificationPositionChoice, Mode=TwoWay}" x:Name="Preference_SelectedNotificationPositionChoice" />
+                      <TextBlock Grid.Row="2" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsNotificationDuration}" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding NotificationDurationChoices}" SelectedItem="{Binding SelectedNotificationDurationChoice, Mode=TwoWay}" x:Name="Preference_SelectedNotificationDurationChoice" />
+                    </Grid>
+                    <CheckBox Content="{DynamicResource SettingsPersistImportantNotifications}" IsChecked="{Binding PersistImportantNotifications, Mode=TwoWay}" x:Name="Preference_PersistImportantNotifications" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsToastHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsLayoutPanel">
+                  <StackPanel Spacing="8">
+                    <TextBlock x:Name="SettingsLayoutHeading" Classes="section-title" Text="{DynamicResource SettingsLayout}" />
+                    <Button Classes="compact" HorizontalAlignment="Left" Content="{DynamicResource Ui164}" Click="ResetLayout_Click" ToolTip.Tip="{DynamicResource Ui165}" x:Name="Preference_ResetLayout_Click" />
+                    <TextBlock Classes="muted" Text="{DynamicResource SettingsLayoutResetScope}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="navigation" Header="{DynamicResource SettingsNavigation}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_navigation">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_navigation">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border x:Name="SettingsNavigationPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock x:Name="SettingsNavigationHeading" Classes="section-title" Text="{DynamicResource SettingsNavigation}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsNavigationHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <WrapPanel Orientation="Horizontal" ItemWidth="330">
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource CommissioningWorkspace}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowCommissioningTool, Mode=TwoWay}" x:Name="Preference_ShowCommissioningTool" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource PageDashboard}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding DashboardEnabled, Mode=TwoWay}" x:Name="Preference_DashboardEnabled" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui172}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowRoutingPage, Mode=TwoWay}" x:Name="Preference_ShowRoutingPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource FunctionsTitle}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowFunctionsPage, Mode=TwoWay}" x:Name="Preference_ShowFunctionsPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource PropulsionVspDrives}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowVspPage, Mode=TwoWay}" x:Name="Preference_ShowVspPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource PropulsionAziDrives}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowAziPage, Mode=TwoWay}" x:Name="Preference_ShowAziPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource ThrustersTitle}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowThrustersPage, Mode=TwoWay}" x:Name="Preference_ShowThrustersPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui037}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowDpPage, Mode=TwoWay}" x:Name="Preference_ShowDpPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui140}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowParametersPage, Mode=TwoWay}" x:Name="Preference_ShowParametersPage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui079}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding ShowHardwarePage, Mode=TwoWay}" x:Name="Preference_ShowHardwarePage" />
+                        </Grid>
+                      </Border>
+                      <Border Margin="0,0,18,4" Padding="0,3">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="36">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui183}" />
+                          <CheckBox Grid.Column="1" MinWidth="36" MinHeight="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsChecked="True" IsEnabled="False" />
+                        </Grid>
+                      </Border>
+                    </WrapPanel>
+                    <TextBlock Margin="0,4,0,0" FontWeight="SemiBold" Text="{DynamicResource SettingsNavigationOrder}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2,0,4" MaxWidth="520" HorizontalAlignment="Left">
+                      <ListBox RequestBringIntoView="SettingsList_RequestBringIntoView" ItemsSource="{Binding NavigationPages}" SelectedItem="{Binding SelectedNavigationPage, Mode=TwoWay}" MinWidth="280" MaxHeight="250">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Margin="8,6" Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                      <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Top">
+                        <Button MinWidth="110" MinHeight="32" Content="{DynamicResource NavigationMoveUp}" Click="NavigationMoveUp_Click" x:Name="Preference_NavigationMoveUp_Click" />
+                        <Button MinWidth="110" MinHeight="32" Content="{DynamicResource NavigationMoveDown}" Click="NavigationMoveDown_Click" x:Name="Preference_NavigationMoveDown_Click" />
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsNavigationOrderHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <Grid ColumnDefinitions="220,220,*" ColumnSpacing="8" Margin="0,6,0,0" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsStandardSidebarSize}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding StandardSidebarSizeChoices}" SelectedItem="{Binding SelectedStandardSidebarSizeChoice, Mode=TwoWay}" x:Name="Preference_SelectedStandardSidebarSizeChoice" />
+                    </Grid>
+                    <Button HorizontalAlignment="Left" Margin="0,4,0,0" MinHeight="32" Content="{DynamicResource SettingsRestoreDefaultNavigation}" Click="RestoreNavigation_Click" x:Name="Preference_RestoreNavigation_Click" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsStartupPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsStartupPage}" />
+                    <Grid ColumnDefinitions="170,220,*" x:Name="StartupGrid" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsStartupPage}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding StartupPageChoices}" SelectedItem="{Binding SelectedStartupPageChoice, Mode=TwoWay}" x:Name="Preference_SelectedStartupPageChoice" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsStartupPageHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsPlacementPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsNavigationPlacement}" />
+                    <Grid ColumnDefinitions="170,220,*" RowDefinitions="Auto,Auto" x:Name="PlacementGrid" Classes="settings-preference-row">
+                      <TextBlock Grid.Row="0" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource TabBarPositionLabel}" />
+                      <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding TabBarPositions}" SelectedItem="{Binding SelectedTabBarPosition, Mode=TwoWay}" x:Name="Preference_SelectedTabBarPosition" />
+                      <TextBlock Grid.Row="1" Margin="0,10,0,0" VerticalAlignment="Center" Text="{DynamicResource Ui031}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding ConnectionBarPositionChoices}" SelectedItem="{Binding SelectedConnectionBarPositionChoice, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Ui024}" x:Name="Preference_SelectedConnectionBarPositionChoice" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsMfdSidebarPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsMfdSidebar}" />
+                    <CheckBox Content="{DynamicResource SettingsMfdFilledNavigation}" IsChecked="{Binding MfdFilledNavigation, Mode=TwoWay}" x:Name="Preference_MfdFilledNavigation" />
+                    <CheckBox Content="{DynamicResource SettingsMfdDividers}" IsChecked="{Binding ShowMfdDividers, Mode=TwoWay}" x:Name="Preference_ShowMfdDividers" />
+                    <StackPanel Spacing="6" Margin="18,0,0,0" IsEnabled="{Binding ShowMfdDividers}">
+                      <CheckBox Content="{DynamicResource SettingsMfdDividersThick}" IsChecked="{Binding MfdDividersThick, Mode=TwoWay}" x:Name="Preference_MfdDividersThick" />
+                      <CheckBox Content="{DynamicResource SettingsMfdDividersAccent}" IsChecked="{Binding MfdDividersUseAccent, Mode=TwoWay}" x:Name="Preference_MfdDividersUseAccent" />
+                    </StackPanel>
+                    <Grid x:Name="MfdSidebarGrid" ColumnDefinitions="170,220,*" RowDefinitions="Auto,Auto,Auto,Auto" Classes="settings-preference-row">
+                      <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{DynamicResource SettingsMfdSidebarWidth}" />
+                      <NumericUpDown Grid.Row="0" Grid.Column="1" Width="110" HorizontalAlignment="Left" Minimum="48" Maximum="160" Increment="4" FormatString="F0" Value="{Binding MfdSidebarWidth, Mode=TwoWay}" x:Name="Preference_MfdSidebarWidth" />
+                      <TextBlock Grid.Row="1" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsMfdSidebarItemHeight}" />
+                      <NumericUpDown Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Width="110" HorizontalAlignment="Left" Minimum="36" Maximum="80" Increment="2" FormatString="F0" Value="{Binding MfdSidebarItemHeight, Mode=TwoWay}" x:Name="Preference_MfdSidebarItemHeight" />
+                      <TextBlock Grid.Row="2" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsMfdSidebarFontSize}" />
+                      <NumericUpDown Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Width="110" HorizontalAlignment="Left" Minimum="9" Maximum="20" Increment="1" FormatString="F0" Value="{Binding MfdSidebarFontSize, Mode=TwoWay}" x:Name="Preference_MfdSidebarFontSize" />
+                      <TextBlock Grid.Row="3" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource SettingsMfdSidebarFontWeight}" />
+                      <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Width="160" HorizontalAlignment="Left" ItemsSource="{Binding MfdSidebarFontWeightChoices}" SelectedItem="{Binding SelectedMfdSidebarFontWeightChoice, Mode=TwoWay}" x:Name="Preference_SelectedMfdSidebarFontWeightChoice" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsMfdSidebarHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsSettingsNavigationPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsNavigationPreferences}" />
+                    <Grid ColumnDefinitions="220,220,*" ColumnSpacing="8" Margin="0,4,0,0" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsOutline}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding SettingsOutlineModeChoices}" SelectedItem="{Binding SelectedSettingsOutlineModeChoice, Mode=TwoWay}" x:Name="Preference_SelectedSettingsOutlineModeChoice" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsOutlineHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <CheckBox Content="{DynamicResource SettingsShowChangedOnlyFilter}" IsChecked="{Binding ShowChangedOnlyControl, Mode=TwoWay}" x:Name="Preference_ShowChangedOnlyControl" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsShowChangedOnlyFilterHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="connection" Header="{DynamicResource SettingsConnection}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_connection">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_connection">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border x:Name="SettingsConnectionGeneralPanel" Classes="panel" Padding="14">
+                  <StackPanel x:Name="ConnectionSettings" Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="section-title" Text="{DynamicResource Ui018}" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Ellipse Width="9" Height="9" Fill="{Binding ConnectionIndicatorBrush}" />
+                        <TextBlock Text="{Binding ConnectionStatus}" Foreground="{Binding ConnectionIndicatorBrush}" FontWeight="SemiBold" />
+                      </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <ComboBox Grid.Column="0" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}" IsEnabled="{Binding CanConfigureConnection}" DropDownOpened="ConnectionPorts_DropDownOpened" ToolTip.Tip="{DynamicResource Ui181}" />
+                      <ComboBox Grid.Column="1" Width="110" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding SelectedBaud}" IsEnabled="{Binding CanConfigureConnection}" IsVisible="{Binding IsSerialConnection}" ToolTip.Tip="{DynamicResource Ui014}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Classes="primary" MinWidth="100" Content="{Binding ConnectionActionLabel}" IsEnabled="{Binding CanToggleConnection}" Click="ConnectionToggle_Click" ToolTip.Tip="{Binding ConnectionActionTooltip}" />
+                      <Button Content="{DynamicResource Ui157}" IsEnabled="{Binding IsVehicleReady}" Click="ConnectionRefresh_Click" ToolTip.Tip="{DynamicResource Ui159}" x:Name="Preference_ConnectionRefresh_Click" />
+                    </StackPanel>
+                    <CheckBox Margin="0,8,0,0" Content="{DynamicResource SettingsRememberLastConnection}" IsChecked="{Binding Settings.RememberLastConnection, Mode=TwoWay}" x:Name="Preference_RememberLastConnection" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsRememberLastConnectionHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <CheckBox Margin="0,4,0,0" Content="{DynamicResource SettingsPoorLinkTolerance}" IsChecked="{Binding Settings.PoorLinkToleranceEnabled, Mode=TwoWay}" x:Name="Preference_PoorLinkToleranceEnabled" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsPoorLinkToleranceHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsReconnectPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsReconnect}" />
+                    <CheckBox Content="{DynamicResource SettingsAutoReconnect}" IsChecked="{Binding AutoReconnect, Mode=TwoWay}" x:Name="Preference_AutoReconnect" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsAutoReconnectHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="workspaces" Header="{DynamicResource SettingsWorkspaces}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_workspaces">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_workspaces">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
+                <Border Classes="panel" Padding="14" x:Name="SettingsDashboardPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsDashboard}" />
+                    <Grid ColumnDefinitions="170,220,*" Classes="settings-preference-row" IsEnabled="{Binding !IsEditingDashboardLayout}">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource DashboardLayoutPicker}" />
+                      <ComboBox Grid.Column="1" x:Name="Preference_SelectedDashboardLayout"
+                                AutomationProperties.Name="{DynamicResource DashboardLayoutPicker}"
+                                ItemsSource="{Binding DashboardLayoutChoices}" SelectedItem="{Binding SelectedDashboardLayout, Mode=TwoWay}" />
+                    </Grid>
+                    <WrapPanel IsVisible="{Binding !IsEditingDashboardLayout}">
+                      <TextBox x:Name="DashboardLayoutNameInput" Width="200" MaxLength="48" Margin="0,0,6,6"
+                               AutomationProperties.Name="{DynamicResource DashboardLayoutName}"
+                               Watermark="{DynamicResource DashboardLayoutName}" Text="{Binding DashboardLayoutName, Mode=TwoWay}" />
+                      <Button x:Name="Preference_DuplicateDashboardLayout_Click" Classes="compact" Margin="0,0,6,6"
+                              Content="{DynamicResource DashboardLayoutDuplicate}" Click="DuplicateDashboardLayout_Click" />
+                      <Button x:Name="Preference_RenameDashboardLayout_Click" Classes="compact" Margin="0,0,6,6"
+                              Content="{DynamicResource DashboardLayoutRename}" Click="RenameDashboardLayout_Click" />
+                    </WrapPanel>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding DashboardLayoutNameInvalid}"
+                               Text="{DynamicResource DashboardLayoutNameError}" />
+                    <Button x:Name="Preference_EditDashboardLayout_Click" Classes="compact" HorizontalAlignment="Left"
+                            IsVisible="{Binding !IsEditingDashboardLayout}" Content="{DynamicResource DashboardLayoutEdit}" Click="EditDashboardLayout_Click" />
+                    <WrapPanel IsVisible="{Binding IsEditingDashboardLayout}">
+                      <Button x:Name="DashboardLayoutDone" Classes="compact primary" Margin="0,0,6,6"
+                              Content="{DynamicResource IntroDone}" Click="CompleteDashboardLayout_Click" />
+                      <Button x:Name="DashboardLayoutCancel" Classes="compact" Margin="0,0,6,6"
+                              Content="{DynamicResource ActionCancel}" Click="CancelDashboardLayout_Click" />
+                      <Button Classes="compact" Margin="0,0,0,6" Content="{DynamicResource DashboardResetLayout}"
+                              Click="ResetDashboard_Click" x:Name="Preference_ResetDashboard_Click" />
+                    </WrapPanel>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding IsEditingDashboardLayout}"
+                               Text="{DynamicResource DashboardLayoutDraftHelp}" />
+                    <Grid x:Name="DashboardLayoutGrid" ColumnDefinitions="170,220,*" Margin="0,5,0,0" Classes="settings-preference-row"
+                          IsEnabled="{Binding IsEditingDashboardLayout}">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource DashboardTileSpacing}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding DashboardTileSpacingChoices}" SelectedItem="{Binding SelectedDashboardTileSpacingChoice, Mode=TwoWay}" x:Name="Preference_SelectedDashboardTileSpacingChoice" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsDashboardEditorPanel">
+                  <StackPanel Spacing="10" IsEnabled="{Binding IsEditingDashboardLayout}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock Classes="section-title" Text="{DynamicResource DashboardArrangement}" VerticalAlignment="Center" />
+                      <CheckBox Grid.Column="1" Content="{DynamicResource DashboardDeviceBoundaries}" IsChecked="{Binding DashboardShowDeviceBoundaries, Mode=TwoWay}" x:Name="Preference_DashboardShowDeviceBoundaries" />
+                    </Grid>
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{DynamicResource DashboardAddTile}" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="muted" Text="{Binding DashboardTileCountText}" />
+                      </Grid>
+                      <WrapPanel>
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="RcInput" Content="{DynamicResource Ui152}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click" />
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="PwmOutput" Content="{DynamicResource Ui134}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click_67" />
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="Vsp" Content="{DynamicResource Ui216}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click_68" />
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="Vessel" Content="{DynamicResource DashboardVessel}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click_69" />
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="Navigation" Content="{DynamicResource SettingsNavigation}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click_70" />
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="System" Content="{DynamicResource HardwareSystem}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click_71" />
+                        <Button Classes="compact" Margin="0,0,6,6" CommandParameter="Value" Content="{DynamicResource Ui226}" IsEnabled="{Binding CanAddDashboardTile}" Click="AddDashboardTileType_Click" x:Name="Preference_AddDashboardTileType_Click_72" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <Border Classes="panel subtle" Padding="8" Height="330" ClipToBounds="True">
+                      <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <views:DashboardSurface x:Name="DashboardSettingsPreview" Width="1000" IsPreview="True" />
+                      </Viewbox>
+                    </Border>
+                    <Border Classes="panel subtle" Padding="12" DataContext="{Binding SelectedDashboardTile}">
+                      <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Title}" />
+                          <Button Grid.Column="1" Classes="compact" Content="{DynamicResource DashboardRemoveTile}" Click="RemoveDashboardTile_Click" x:Name="Preference_RemoveDashboardTile_Click" />
+                        </Grid>
+                        <WrapPanel>
+                          <TextBlock Margin="0,2,6,0" Text="{DynamicResource DashboardTileSize}" />
+                          <ComboBox Width="130" Margin="0,0,16,0" ItemsSource="{Binding SizeChoices}" SelectedItem="{Binding SelectedSizeChoice, Mode=TwoWay}" />
+                        </WrapPanel>
+                        <Grid ColumnDefinitions="120,190,*" IsVisible="{Binding IsChannelRangeTile}">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource DashboardChannelRange}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding ChannelRangeChoices}" SelectedItem="{Binding SelectedChannelRangeChoice, Mode=TwoWay}" x:Name="Preference_SelectedChannelRangeChoice" />
+                        </Grid>
+                        <StackPanel IsVisible="{Binding IsVsp}" Spacing="8">
+                          <Grid ColumnDefinitions="120,220,*">
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource DashboardVspUnit}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding VspUnitChoices}" SelectedItem="{Binding VspUnit, Mode=TwoWay}" x:Name="Preference_VspUnit" />
+                          </Grid>
+                          <Grid ColumnDefinitions="120,220,*">
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource DashboardVspReadout}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding VspReadoutChoices}"
+                                      SelectedItem="{Binding SelectedVspReadoutChoice, Mode=TwoWay}"
+                                      x:Name="Preference_SelectedVspReadoutChoice">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                  <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                          </Grid>
+                        </StackPanel>
+                        <CheckBox IsVisible="{Binding IsVessel}" Content="{DynamicResource DashboardVesselRotate180}" IsChecked="{Binding VesselRotate180, Mode=TwoWay}" x:Name="Preference_VesselRotate180" />
+                        <Grid ColumnDefinitions="120,300,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding IsValue}">
+                          <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{DynamicResource DashboardValueSourceType}" />
+                          <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding ValueSourceKindChoices}" SelectedItem="{Binding SelectedValueSourceKindChoice, Mode=TwoWay}" x:Name="Preference_SelectedValueSourceKindChoice" />
+                          <TextBlock Grid.Row="1" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource DashboardValueSearch}" />
+                          <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Text="{Binding ValueSearch, Mode=TwoWay}" Watermark="{DynamicResource DashboardValueSearchWatermark}" x:Name="Preference_ValueSearch" />
+                          <TextBlock Grid.Row="2" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource DashboardValueSource}" />
+                          <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding ValueSourceChoices}" SelectedItem="{Binding SelectedValueSourceChoice, Mode=TwoWay}" x:Name="Preference_SelectedValueSourceChoice" />
+                          <TextBlock Grid.Row="3" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource DashboardValueTitle}" />
+                          <TextBox Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Text="{Binding CustomTitle, Mode=TwoWay}" Watermark="{DynamicResource DashboardValueTitleWatermark}" x:Name="Preference_CustomTitle" />
+                          <TextBlock Grid.Row="4" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource DashboardValueUnit}" />
+                          <TextBox Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" Text="{Binding ValueUnitOverride, Mode=TwoWay}" Watermark="{DynamicResource DashboardValueUnitWatermark}" x:Name="Preference_ValueUnitOverride" />
+                          <TextBlock Grid.Row="5" Margin="0,8,0,0" VerticalAlignment="Center" Text="{DynamicResource DashboardValueDecimals}" />
+                          <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,8,0,0" Width="120" HorizontalAlignment="Left" ItemsSource="{Binding ValueDecimalsChoices}" SelectedItem="{Binding SelectedValueDecimalsChoice, Mode=TwoWay}" x:Name="Preference_SelectedValueDecimalsChoice" />
+                        </Grid>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsRouterPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock x:Name="SettingsRouterHeading" Classes="section-title" Text="{DynamicResource SettingsRouter}" />
+                    <Grid ColumnDefinitions="170,220,*" x:Name="SettingsRow_1" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsEditingExperience}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding RouterExperienceModeChoices}" SelectedItem="{Binding SelectedRouterExperienceModeChoice, Mode=TwoWay}" x:Name="Preference_SelectedRouterExperienceModeChoice" />
+                    </Grid>
+                    <Grid ColumnDefinitions="170,220,*" ColumnSpacing="8" x:Name="SettingsRow_2" Classes="settings-preference-row">
+                      <TextBlock Text="{DynamicResource FunctionsGraphDisplay}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding FunctionGraphModeChoices}" SelectedItem="{Binding SelectedFunctionGraphModeChoice, Mode=TwoWay}" x:Name="Preference_SelectedFunctionGraphModeChoice" />
+                    </Grid>
+                    <CheckBox Content="{DynamicResource SettingsShowAllRouteSlots}" IsChecked="{Binding RouterShowAllSlots, Mode=TwoWay}" x:Name="Preference_RouterShowAllSlots" />
+                    <CheckBox Content="{DynamicResource SettingsShowGraphLive}" IsChecked="{Binding RouterGraphLiveTelemetry, Mode=TwoWay}" x:Name="Preference_RouterGraphLiveTelemetry" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsRouterHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsVfnTelemetryPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsVfnTelemetryHeading}" />
+                    <CheckBox Content="{DynamicResource SettingsVfnTelemetryAuto}" IsChecked="{Binding AutoControlVfnTelemetry, Mode=TwoWay}" x:Name="Preference_AutoControlVfnTelemetry" />
+                    <Grid ColumnDefinitions="220,100,*" ColumnSpacing="8">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsVfnTelemetryDefaultRate}" />
+                      <NumericUpDown Grid.Column="1" Minimum="1" Maximum="10" Increment="1" FormatString="F0" Value="{Binding DefaultVfnTelemetryRateHz, Mode=TwoWay}" IsEnabled="{Binding AutoControlVfnTelemetry}" x:Name="Preference_DefaultVfnTelemetryRateHz" />
+                      <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="muted" Text="Hz" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsVfnTelemetryAutoHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsParameterTablePanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource ParameterTableSettingsHeading}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource ParameterTableSettingsHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2,0,5">
+                      <TextBlock VerticalAlignment="Center" Classes="muted" Text="{DynamicResource ParameterColumnReorderHint}" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Button MinHeight="32" Content="{DynamicResource ParameterColumnMoveUp}" Click="ParameterSelectedColumnUp_Click" x:Name="Preference_ParameterSelectedColumnUp_Click" />
+                        <Button MinHeight="32" Content="{DynamicResource ParameterColumnMoveDown}" Click="ParameterSelectedColumnDown_Click" x:Name="Preference_ParameterSelectedColumnDown_Click" />
+                      </StackPanel>
+                    </Grid>
+                    <ListBox RequestBringIntoView="SettingsList_RequestBringIntoView" ItemsSource="{Binding ParameterColumns}" SelectedItem="{Binding SelectedParameterColumn, Mode=TwoWay}" MaxHeight="520">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate>
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" MinHeight="40" Margin="4,1">
+                            <CheckBox Grid.Column="0" MinWidth="32" MinHeight="32" VerticalAlignment="Center" IsChecked="{Binding IsVisible, Mode=TwoWay}" IsEnabled="{Binding CanHide}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" />
+                          </Grid>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
+                      <Button Margin="0,0,8,8" MinHeight="32" Content="{DynamicResource ParameterColumnsShowAll}" Click="ParameterColumnsShowAll_Click" x:Name="Preference_ParameterColumnsShowAll_Click" />
+                      <Button Margin="0,0,8,8" MinHeight="32" Content="{DynamicResource ParameterColumnsResetOrder}" Click="ParameterColumnsResetOrder_Click" x:Name="Preference_ParameterColumnsResetOrder_Click" />
+                      <Button Margin="0,0,8,8" MinHeight="32" Content="{DynamicResource ParameterColumnsResetWidths}" Click="ParameterColumnsResetWidths_Click" x:Name="Preference_ParameterColumnsResetWidths_Click" />
+                      <Button Margin="0,0,8,8" MinHeight="32" Content="{DynamicResource ParameterLayoutReset}" Click="ParameterLayoutReset_Click" x:Name="Preference_ParameterLayoutReset_Click" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsSerialPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsSerialDisplayHeading}" />
+                    <CheckBox Content="{DynamicResource SettingsShowUnavailableSerialPorts}" IsChecked="{Binding ShowUnavailableSerialPorts, Mode=TwoWay}" x:Name="Preference_ShowUnavailableSerialPorts" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsShowUnavailableSerialPortsHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsTelemetryPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsImuAttitude}" />
+                    <CheckBox x:Name="SettingsImuTrendsToggle" Content="{DynamicResource SettingsShowLiveSensorTrends}" IsChecked="{Binding ImuTrendsEnabled, Mode=TwoWay}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsImuTrendsHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsVspPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsVspVessel}" />
+                    <TextBlock Text="{DynamicResource Ui072}" />
+                    <NumericUpDown Width="120" HorizontalAlignment="Left" Minimum="0" Maximum="300" Increment="10" FormatString="F0" Value="{Binding ForceScalePercent, Mode=TwoWay}" x:Name="Preference_ForceScalePercent" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Ui177}" />
+                    <Border Height="1" Margin="0,7,0,4" Background="{DynamicResource VektorBorderBrush}" />
+                    <TextBlock x:Name="SettingsVspPreviewHeading" Classes="section-title" Text="{DynamicResource VspPreviewForceHeading}" />
+                    <Grid ColumnDefinitions="*,110,Auto" RowDefinitions="Auto,Auto" RowSpacing="9" ColumnSpacing="8">
+                      <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{DynamicResource VspPreviewForceLength}" />
+                      <NumericUpDown Grid.Row="0" Grid.Column="1" Width="100" Minimum="100" Maximum="400" Increment="25" FormatString="F0" Value="{Binding PreviewForceVectorLengthPercent, Mode=TwoWay}" x:Name="Preference_PreviewForceVectorLengthPercent" />
+                      <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="%" />
+                      <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource VspPreviewForceThickness}" />
+                      <NumericUpDown Grid.Row="1" Grid.Column="1" Width="100" Minimum="100" Maximum="400" Increment="25" FormatString="F0" Value="{Binding PreviewForceVectorThicknessPercent, Mode=TwoWay}" x:Name="Preference_PreviewForceVectorThicknessPercent" />
+                      <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Text="%" />
+                    </Grid>
+                    <CheckBox Content="{DynamicResource VspShowResultantForce}" IsChecked="{Binding ShowResultantForce, Mode=TwoWay}" x:Name="Preference_ShowResultantForce" />
+                    <CheckBox Content="{DynamicResource VspShowMappedThrust}" IsChecked="{Binding ShowMappedThrust, Mode=TwoWay}" x:Name="Preference_ShowMappedThrust" />
+                    <Grid ColumnDefinitions="*,160" ColumnSpacing="12" Margin="0,3,0,0">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource VspThrustTextColor}" />
+                      <ComboBox Grid.Column="1" SelectedIndex="{Binding ThrustReadoutColorIndex, Mode=TwoWay}"
+                                x:Name="Preference_ThrustReadoutColorIndex">
+                        <ComboBoxItem Content="{DynamicResource VspThrustTextViolet}" />
+                        <ComboBoxItem Content="{DynamicResource VspThrustTextAccent}" />
+                      </ComboBox>
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VspPreviewForceHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                    <Border Height="1" Margin="0,7,0,4" Background="{DynamicResource VektorBorderBrush}" />
+                    <TextBlock Classes="section-title" Text="{DynamicResource VspInstallationImageHeading}" />
+                    <StackPanel x:Name="SettingsVesselLayoutPanel" Spacing="8">
+                      <TextBlock Classes="section-title" Text="{DynamicResource VesselLayoutEditorTitle}" />
+                      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VesselLayoutSettingsHelp}" />
+                      <Button x:Name="VesselLayoutOpenButton" HorizontalAlignment="Left" Classes="compact" Content="{DynamicResource VesselLayoutOpen}" Click="OpenVesselLayout_Click" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="maps" Header="{DynamicResource SettingsMapsDp}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_maps">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_maps">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border Classes="panel" Padding="14" x:Name="SettingsMapAppearancePanel">
+                  <Grid ColumnDefinitions="170,220,*" x:Name="SettingsRow_3" Classes="settings-preference-row">
+                    <TextBlock x:Name="SettingsMapAppearance" VerticalAlignment="Center" Text="{DynamicResource SettingsMapAppearance}" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding MapAppearanceIndex, Mode=TwoWay}" x:Name="Preference_MapAppearanceIndex">
+                      <ComboBoxItem Content="{DynamicResource SettingsMapDark}" />
+                      <ComboBoxItem Content="{DynamicResource SettingsMapNormal}" />
+                    </ComboBox>
+                  </Grid>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsDpLayoutPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsDpLayout}" />
+                    <Grid x:Name="SidebarGrid" ColumnDefinitions="170,220,*" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui188}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding SidebarPositions}" SelectedItem="{Binding DpSidebarPosition, Mode=TwoWay}" x:Name="Preference_DpSidebarPosition" />
+                    </Grid>
+                    <CheckBox Content="{DynamicResource Ui186}" IsChecked="{Binding ShowCacheControlsOnDpMap, Mode=TwoWay}" x:Name="Preference_ShowCacheControlsOnDpMap" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Ui088}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsMapPositionPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsMapPosition}" />
+                    <CheckBox Content="{DynamicResource Ui161}" IsChecked="{Binding RememberMapPosition, Mode=TwoWay}" x:Name="Preference_RememberMapPosition" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsDpMapPanel" IsVisible="{Binding DpMap.IsSupported}">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource DpMapDisplay}" />
+                    <Grid ColumnDefinitions="*,105" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                      <TextBlock Text="{DynamicResource DpMapInitialZoom}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding DpMap.MaximumZoom}" FormatString="F0"
+                                     Value="{Binding DpMap.InitialZoom, Mode=TwoWay}" x:Name="Preference_DpMapInitialZoom"
+                                     AutomationProperties.Name="{DynamicResource DpMapInitialZoom}" />
+                      <TextBlock Grid.Row="1" Text="{DynamicResource DpMapMaximumZoom}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="{Binding DpMap.ZoomLimit}" FormatString="F0"
+                                     Value="{Binding DpMap.MaximumZoom, Mode=TwoWay}" x:Name="Preference_DpMapMaximumZoom"
+                                     AutomationProperties.Name="{DynamicResource DpMapMaximumZoom}" />
+                    </Grid>
+                    <TextBlock Classes="muted" Text="{DynamicResource DpMapZoomHelp}" TextWrapping="Wrap" />
+                    <CheckBox x:Name="Preference_DpMapVesselMiniature" Content="{DynamicResource DpMapVesselMiniature}"
+                              IsChecked="{Binding DpMap.ShowVesselMiniature, Mode=TwoWay}" />
+                    <CheckBox x:Name="Preference_DpMapLiveVspPropellers" Content="{DynamicResource DpMapLiveVspPropellers}"
+                              IsEnabled="{Binding DpMap.ShowVesselMiniature}" IsChecked="{Binding DpMap.ShowLiveVspPropellers, Mode=TwoWay}" />
+                    <Grid ColumnDefinitions="*,105" ColumnSpacing="8">
+                      <TextBlock Text="{DynamicResource DpMapVesselMiniatureSize}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <NumericUpDown Grid.Column="1" x:Name="Preference_DpMapVesselMiniatureSize" Minimum="24" Maximum="{Binding DpMap.VesselMiniatureSizeLimit}" Increment="2" FormatString="F0"
+                                     Value="{Binding DpMap.VesselMiniatureSize, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource DpMapVesselMiniatureSize}" />
+                    </Grid>
+                    <TextBlock x:Name="Preference_DpMapOverlayLines" Classes="section-title" Text="{DynamicResource DpMapOverlayLines}" Margin="0,8,0,0" />
+                    <Grid ColumnDefinitions="*,85,100" ColumnSpacing="8">
+                      <TextBlock Grid.Column="1" Classes="muted" Text="{DynamicResource DpMapColor}" />
+                      <TextBlock Grid.Column="2" Classes="muted" Text="{DynamicResource DpMapLineWidth}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding DpMap.Lines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid ColumnDefinitions="*,85,100" ColumnSpacing="8" Margin="0,2">
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <Button Grid.Column="1" HorizontalAlignment="Stretch" Content="{Binding Hex}" Background="{Binding Swatch}"
+                                    AutomationProperties.Name="{Binding Label}" Foreground="Black">
+                              <Button.ContentTemplate>
+                                <DataTemplate>
+                                  <Border Background="#E6FFFFFF" Padding="3,0" CornerRadius="2"><TextBlock Text="{Binding}" /></Border>
+                                </DataTemplate>
+                              </Button.ContentTemplate>
+                              <Button.Flyout>
+                                <Flyout>
+                                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5" Width="220">
+                                    <Border Grid.ColumnSpan="2" Height="28" CornerRadius="3" Background="{Binding Swatch}" />
+                                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource DpMapRed}" />
+                                    <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding Red, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource DpMapRed}" />
+                                    <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource DpMapGreen}" />
+                                    <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding Green, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource DpMapGreen}" />
+                                    <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{DynamicResource DpMapBlue}" />
+                                    <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding Blue, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource DpMapBlue}" />
+                                    <TextBlock Grid.Row="4" VerticalAlignment="Center" Text="HEX" />
+                                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Hex, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="HEX" />
+                                  </Grid>
+                                </Flyout>
+                              </Button.Flyout>
+                            </Button>
+                            <NumericUpDown Grid.Column="2" Minimum="0.5" Maximum="10" Increment="0.5" FormatString="0.#"
+                                           Value="{Binding Width, Mode=TwoWay}" AutomationProperties.Name="{Binding Label}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="Preference_DpMapOverlaySizes" Classes="section-title" Text="{DynamicResource DpMapOverlaySizes}" Margin="0,8,0,0" />
+                    <ItemsControl ItemsSource="{Binding DpMap.Numbers}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid ColumnDefinitions="*,105" ColumnSpacing="8" Margin="0,2">
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <NumericUpDown Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Increment="{Binding Step}"
+                                           FormatString="0.##" Value="{Binding Value, Mode=TwoWay}" AutomationProperties.Name="{Binding Label}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsBrowserMapNotice" Classes="panel" Padding="14">
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="section-title" Text="{DynamicResource BrowserDpSettingsTitle}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource BrowserDpSettingsHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsNativeDpOptions" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock x:Name="SettingsDpMapHeading" Classes="section-title" Text="{DynamicResource SettingsOfflineMaps}" />
+                    <CheckBox Content="{DynamicResource Ui011}" IsChecked="{Binding AutomaticMapCaching, Mode=TwoWay}" x:Name="Preference_AutomaticMapCaching" />
+                    <Grid x:Name="CacheAreaGrid" ColumnDefinitions="170,220,*" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui045}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding CacheAreaOptions}" SelectedItem="{Binding DefaultCacheArea, Mode=TwoWay}" x:Name="Preference_DefaultCacheArea" />
+                    </Grid>
+                    <Grid x:Name="DownloadGrid" ColumnDefinitions="170,220,*" Classes="settings-preference-row">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui046}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding DownloadDetails}" SelectedItem="{Binding DefaultDownloadDetail, Mode=TwoWay}" x:Name="Preference_DefaultDownloadDetail" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="{DynamicResource Ui019}" Click="SettingsCacheArea_Click" IsEnabled="{Binding IsDpAvailable}" x:Name="Preference_SettingsCacheArea_Click" />
+                      <Button Content="{DynamicResource Ui114}" Click="SettingsManageCache_Click" IsEnabled="{Binding IsDpAvailable}" x:Name="Preference_SettingsManageCache_Click" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsAdvancedPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsMapCacheLimits}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui020}" />
+                      <NumericUpDown Width="110" Minimum="64" Maximum="4096" Increment="64" FormatString="F0" Value="{Binding MapCacheLimitMb, Mode=TwoWay}" x:Name="Preference_MapCacheLimitMb" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource TileDownloadDelayLabel}" />
+                      <NumericUpDown Width="110" Minimum="0" Maximum="10000" Increment="100" FormatString="F0" Value="{Binding TileDownloadDelayMs, Mode=TwoWay}" x:Name="Preference_TileDownloadDelayMs" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource TileDownloadDelayHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsBrowserAdvancedNotice" Classes="panel" Padding="14">
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource BrowserDpAdvancedHelp}" />
+                </Border>
+                <Border x:Name="SettingsNativeMapProvidersPanel" Classes="panel" Padding="14">
+                  <Expander Header="{DynamicResource SettingsMapProviderAdvanced}" HorizontalAlignment="Stretch" IsExpanded="False">
+                    <StackPanel Spacing="9">
+                      <TextBlock Classes="section-title" Text="{DynamicResource Ui117}" />
+                      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Ui131}" />
+                      <TextBlock Text="{DynamicResource SettingsMapProviderUrl}" />
+                      <TextBox Watermark="{DynamicResource Ui254}" Text="{Binding ApprovedProviderUrl, Mode=TwoWay}" x:Name="Preference_ApprovedProviderUrl" />
+                      <TextBox Watermark="{DynamicResource Ui149}" Text="{Binding ApprovedProviderAttribution, Mode=TwoWay}" x:Name="Preference_ApprovedProviderAttribution" />
+                      <CheckBox Content="{DynamicResource Ui086}" IsChecked="{Binding OfflinePermissionConfirmed, Mode=TwoWay}" x:Name="Preference_OfflinePermissionConfirmed" />
+                      <Button Classes="compact" HorizontalAlignment="Left" Content="{DynamicResource Ui174}" Click="SaveMapProvider_Click" x:Name="Preference_SaveMapProvider_Click" />
+                    </StackPanel>
+                  </Expander>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="signals" Header="{DynamicResource SettingsRcPwm}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_signals">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_signals">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border x:Name="SettingsSignalPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsSignalDisplayHeading}" />
+                    <Grid ColumnDefinitions="190,240,*" ColumnSpacing="10">
+                      <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingsSignalDisplayMode}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding SignalDisplayModeChoices}" SelectedItem="{Binding SelectedSignalDisplayModeChoice, Mode=TwoWay}" x:Name="Preference_SelectedSignalDisplayModeChoice" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsSignalDisplayHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <views:VirtualRcSettingsPanel x:Name="SettingsVirtualRcPanel" />
+                <Border x:Name="SettingsBrowserRcNotice" Classes="panel" Padding="14">
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource BrowserRcSafetyNotice}" />
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="history" Header="{DynamicResource SettingsHistory}" x:Name="ChangesHistoryTab">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_history">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_history">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border Classes="panel" Padding="14" x:Name="SettingsHistoryPreferencesPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsHistoryPreferences}" />
+                    <CheckBox Content="{DynamicResource SettingsEnableHistory}" IsChecked="{Binding ChangesHistoryEnabled, Mode=TwoWay}" x:Name="Preference_ChangesHistoryEnabled" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource SettingsHistoryHelp}" IsVisible="{DynamicResource VektorShowContextHelp}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsHistoryLogPanel">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsChangesHistory}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource SettingsHistoryDisabled}" IsVisible="{Binding HistoryDisabled}" TextWrapping="Wrap" />
+                    <Grid x:Name="ChangeHistoryPanel" RowDefinitions="Auto,*">
+                      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                        <TextBlock VerticalAlignment="Center" Classes="muted" Text="{Binding Summary}" />
+                        <Button Grid.Column="1" Classes="compact" Content="{DynamicResource SettingsClearHistory}" Click="ClearHistory_Click" x:Name="Preference_ClearHistory_Click" />
+                      </Grid>
+                      <DataGrid x:Name="ChangesHistoryGrid" Grid.Row="1" ItemsSource="{Binding Entries}" AutoGenerateColumns="False" IsReadOnly="True" CanUserResizeColumns="True" CanUserReorderColumns="True" CanUserSortColumns="True" MinHeight="260">
+                        <DataGrid.Columns>
+                          <DataGridTextColumn Header="{DynamicResource SettingsHistoryTime}" Tag="Time" Binding="{Binding Time}" Width="85" />
+                          <DataGridTextColumn Header="{DynamicResource SettingsHistoryArea}" Tag="Area" Binding="{Binding Area}" Width="115" />
+                          <DataGridTextColumn Header="{DynamicResource SettingsHistoryItem}" Tag="Item" Binding="{Binding Item}" Width="220" />
+                          <DataGridTextColumn Header="{DynamicResource SettingsHistoryPrevious}" Tag="Previous" Binding="{Binding PreviousValue}" Width="150" />
+                          <DataGridTextColumn Header="{DynamicResource SettingsHistoryNew}" Tag="New" Binding="{Binding NewValue}" Width="150" />
+                          <DataGridTextColumn Header="{DynamicResource SettingsHistoryResult}" Tag="Result" Binding="{Binding Result}" Width="*" />
+                        </DataGrid.Columns>
+                      </DataGrid>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="mcp" Header="{DynamicResource SettingsMcp}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_mcp">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_mcp">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border x:Name="SettingsMcpPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsMcp}" />
+                    <TextBlock Text="{DynamicResource McpDescription}" TextWrapping="Wrap" />
+                    <CheckBox x:Name="Preference_McpEnabled" Content="{DynamicResource McpEnable}"
+                              IsChecked="{Binding McpEnabled, Mode=TwoWay}" IsEnabled="{Binding IsMcpSupported}" />
+                    <TextBlock Text="{DynamicResource McpStatusEnabled}" IsVisible="{Binding McpEnabled}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="{DynamicResource McpSessionHelp}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="{DynamicResource McpDesktopOnly}" IsVisible="{Binding !IsMcpSupported}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="SettingsMcpClientPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="section-title" Text="{DynamicResource McpClientSetup}" />
+                    <TextBlock Text="{DynamicResource McpClientHelp}" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding McpClientConfiguration}" IsReadOnly="True" AcceptsReturn="True"
+                             FontFamily="Consolas, monospace" MinHeight="190" IsVisible="{Binding IsMcpSupported}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource McpToolsHelp}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Classes="settings-tab" Tag="about" Header="{DynamicResource SettingsAbout}">
+          <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" x:Name="Topic_about">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" x:Name="TopicScroll_about">
+              <StackPanel Margin="0,12,10,12" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+                <Border x:Name="SettingsAboutPanel" Classes="panel" Padding="14">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsAboutApplication}" />
+                    <Grid x:Name="AboutApplicationGrid" ColumnDefinitions="190,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                      <TextBlock Grid.Row="0" Text="{DynamicResource SettingsAboutVersion}" Classes="muted" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AboutAppVersion}" FontWeight="SemiBold" />
+                      <TextBlock Grid.Row="1" Text="{DynamicResource SettingsAboutHost}" Classes="muted" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AboutHostPlatform}" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsPlatformPanel">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsAboutPlatform}" />
+                    <Grid x:Name="AboutPlatformGrid" ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                      <TextBlock Grid.Row="0" Text="{DynamicResource SettingsAboutOperatingSystem}" Classes="muted" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AboutOperatingSystem}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Row="1" Text="{DynamicResource SettingsAboutRuntime}" Classes="muted" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AboutRuntime}" />
+                      <TextBlock Grid.Row="2" Text="{DynamicResource SettingsAboutArchitecture}" Classes="muted" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding AboutArchitecture}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Row="3" Text="{DynamicResource SettingsAboutAvalonia}" Classes="muted" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AboutAvaloniaVersion}" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="14" x:Name="SettingsMavlinkPanel">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="{DynamicResource SettingsAboutMavlink}" />
+                    <Grid x:Name="AboutMavlinkGrid" ColumnDefinitions="190,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                      <TextBlock Grid.Row="0" Text="{DynamicResource SettingsAboutRepository}" Classes="muted" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AboutMavlinkRepository}" />
+                      <TextBlock Grid.Row="1" Text="{DynamicResource SettingsAboutGitRevision}" Classes="muted" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AboutMavlinkGitRevision}" FontFamily="Consolas, monospace" TextWrapping="Wrap" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+      </TabControl>
+      <Border IsVisible="{Binding HasSearchSuggestions}" ZIndex="40" HorizontalAlignment="Right" VerticalAlignment="Top" MaxWidth="410" Classes="panel" Padding="8" Margin="0,2,0,0">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Margin="4,2" Text="{Binding SearchSuggestionsTitle}" />
+          <ItemsControl ItemsSource="{Binding SearchResults}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="0,2">
+                  <Button Grid.Column="0" Classes="compact" HorizontalContentAlignment="Stretch" Tag="{Binding}" Click="SettingsSearchResult_Click">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" MinWidth="260">
+                      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Category}" />
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="1" Width="32" Height="30" MinHeight="0" Padding="0" Classes="compact" Tag="{Binding}" Content="{Binding FavoriteGlyph}" ToolTip.Tip="{DynamicResource SettingsFavoriteToggle}" Click="SettingsFavorite_Click" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border Classes="panel subtle" Padding="14" HorizontalAlignment="Left" VerticalAlignment="Top" x:Name="SettingsEmptyPanel" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{DynamicResource SettingsNoMatchingPreferences}" Classes="muted" TextWrapping="Wrap" />
+          <Button Content="{DynamicResource SettingsClearFilters}" Click="ClearSettingsFilters_Click" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

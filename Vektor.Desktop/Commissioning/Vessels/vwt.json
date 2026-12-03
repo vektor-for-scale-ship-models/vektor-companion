@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "id": "vwt",
+  "configuration": 2,
+  "strings": {
+    "name": {
+      "en": "VWT · Voith water tractor",
+      "de": "VWT · Voith-Wassertraktor"
+    },
+    "description": {
+      "en": "Two-VSP Voith water tractor arrangement using the standard dual-VSP signal topology.",
+      "de": "Voith-Wassertraktor mit zwei VSP und standardmäßiger Dual-VSP-Signaltopologie."
+    }
+  },
+  "connections": [
+    {
+      "title": {
+        "en": "VWT arrangement",
+        "de": "VWT-Anordnung"
+      },
+      "detail": {
+        "en": "The VWT uses the same baseline dual-VSP routes; installation geometry and per-unit direction are handled by the propulsion configuration.",
+        "de": "Der VWT nutzt dieselben Dual-VSP-Basisrouten; Einbaugeometrie und Richtung je Einheit werden in der Antriebskonfiguration festgelegt."
+      }
+    },
+    {
+      "title": {
+        "en": "RC receiver",
+        "de": "RC-Empfänger"
+      },
+      "detail": {
+        "en": "Connect the receiver to the serial port configured as RC Input. In this baseline preset RC1/RC2 are the two VSP control axes and RC3 is the shared RPM command.",
+        "de": "Den Empfänger an den seriellen Port anschließen, der als RC-Eingang konfiguriert ist. In dieser Basisvorlage sind RC1/RC2 die beiden VSP-Steuerachsen und RC3 der gemeinsame Drehzahlbefehl."
+      }
+    },
+    {
+      "title": {
+        "en": "VSP1",
+        "de": "VSP1"
+      },
+      "detail": {
+        "en": "Connect VSP1 OUT1, OUT2 and RPM_OUT to PWM1, PWM2 and PWM3.",
+        "de": "VSP1 OUT1, OUT2 und RPM_OUT an PWM1, PWM2 und PWM3 anschließen."
+      }
+    },
+    {
+      "title": {
+        "en": "VSP2",
+        "de": "VSP2"
+      },
+      "detail": {
+        "en": "Connect VSP2 OUT1, OUT2 and RPM_OUT to PWM4, PWM5 and PWM6.",
+        "de": "VSP2 OUT1, OUT2 und RPM_OUT an PWM4, PWM5 und PWM6 anschließen."
+      }
+    }
+  ],
+  "routes": [
+    {
+      "source": "RC1",
+      "destination": "VSP1.IN1",
+      "note": {
+        "en": "VSP1 control axis 1",
+        "de": "VSP1 Steuerachse 1"
+      }
+    },
+    {
+      "source": "RC2",
+      "destination": "VSP1.IN2",
+      "note": {
+        "en": "VSP1 control axis 2",
+        "de": "VSP1 Steuerachse 2"
+      }
+    },
+    {
+      "source": "RC3",
+      "destination": "VSP1.RPM_IN",
+      "note": {
+        "en": "VSP1 RPM command",
+        "de": "VSP1 Drehzahlbefehl"
+      }
+    },
+    {
+      "source": "RC1",
+      "destination": "VSP2.IN1",
+      "note": {
+        "en": "VSP2 control axis 1",
+        "de": "VSP2 Steuerachse 1"
+      }
+    },
+    {
+      "source": "RC2",
+      "destination": "VSP2.IN2",
+      "note": {
+        "en": "VSP2 control axis 2",
+        "de": "VSP2 Steuerachse 2"
+      }
+    },
+    {
+      "source": "RC3",
+      "destination": "VSP2.RPM_IN",
+      "note": {
+        "en": "VSP2 RPM command",
+        "de": "VSP2 Drehzahlbefehl"
+      }
+    },
+    {
+      "source": "VSP1.OUT1",
+      "destination": "PWM1",
+      "note": {
+        "en": "VSP1 physical output 1",
+        "de": "VSP1 physischer Ausgang 1"
+      }
+    },
+    {
+      "source": "VSP1.OUT2",
+      "destination": "PWM2",
+      "note": {
+        "en": "VSP1 physical output 2",
+        "de": "VSP1 physischer Ausgang 2"
+      }
+    },
+    {
+      "source": "VSP1.RPM_OUT",
+      "destination": "PWM3",
+      "note": {
+        "en": "VSP1 RPM physical output",
+        "de": "VSP1 physischer Drehzahlausgang"
+      }
+    },
+    {
+      "source": "VSP2.OUT1",
+      "destination": "PWM4",
+      "note": {
+        "en": "VSP2 physical output 1",
+        "de": "VSP2 physischer Ausgang 1"
+      }
+    },
+    {
+      "source": "VSP2.OUT2",
+      "destination": "PWM5",
+      "note": {
+        "en": "VSP2 physical output 2",
+        "de": "VSP2 physischer Ausgang 2"
+      }
+    },
+    {
+      "source": "VSP2.RPM_OUT",
+      "destination": "PWM6",
+      "note": {
+        "en": "VSP2 RPM physical output",
+        "de": "VSP2 physischer Drehzahlausgang"
+      }
+    }
+  ],
+  "optionalSections": []
+}

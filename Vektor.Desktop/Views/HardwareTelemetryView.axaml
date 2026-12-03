@@ -1,0 +1,226 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.HardwareTelemetryView">
+  <UserControl.Styles>
+    <Style Selector="Button.telemetry-preset:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.telemetry-preset:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VektorPanelAltBrush}" />
+    </Style>
+    <Style Selector="Border.vtel-touch-picker ListBoxItem">
+      <Setter Property="MinHeight" Value="{DynamicResource VektorMfdControlHeight}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid DataContext="{Binding Telemetry}">
+    <ScrollViewer x:Name="TelemetryPage" HorizontalScrollBarVisibility="Disabled">
+      <Grid x:Name="TelemetrySplit" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16" Classes="hardware-content">
+        <Border Classes="panel hardware-card" VerticalAlignment="Top">
+          <StackPanel Spacing="10" DataContext="{Binding RateParameters}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <StackPanel Spacing="2">
+                <TextBlock Text="MAVLink" Classes="section-title" />
+                <TextBlock Text="{DynamicResource VtelStreamsHeading}" Classes="muted" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top"
+                          IsEnabled="{Binding CanImport}">
+                <Button x:Name="TelemetryLongRange" Classes="telemetry-preset" Background="Transparent"
+                        BorderThickness="0" MinWidth="34" MinHeight="34" Padding="8"
+                        ToolTip.Tip="{DynamicResource VtelPresetLongRange}"
+                        AutomationProperties.Name="{DynamicResource VtelPresetLongRange}" Click="LongRange_Click">
+                  <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource VektorMutedTextBrush}"
+                        StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                        Data="M 12,11 L 12,21 M 8,21 L 16,21 M 10,9 A 2,2 0 1 0 14,9 A 2,2 0 1 0 10,9 M 7,5 A 6,6 0 0 0 7,13 M 17,5 A 6,6 0 0 1 17,13 M 4,2 A 10,10 0 0 0 4,16 M 20,2 A 10,10 0 0 1 20,16" />
+                </Button>
+                <Button x:Name="TelemetryFastUpdate" Classes="telemetry-preset" Background="Transparent"
+                        BorderThickness="0" MinWidth="34" MinHeight="34" Padding="8"
+                        ToolTip.Tip="{DynamicResource VtelPresetFastUpdate}"
+                        AutomationProperties.Name="{DynamicResource VtelPresetFastUpdate}" Click="FastUpdate_Click">
+                  <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource VektorMutedTextBrush}"
+                        StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                        Data="M 13,2 L 4,14 L 11,14 L 10,22 L 20,9 L 13,9 Z" />
+                </Button>
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{DynamicResource VtelRatesHelp}" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="{DynamicResource VtelPresetHelp}" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="{DynamicResource VtelRatesEmpty}" IsVisible="{Binding HasNoTelemetryRates}" Classes="muted" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding TelemetryRates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="panel subtle hardware-status" Margin="0,0,0,8">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" ToolTip.Tip="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DisplayName}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Border Grid.Column="1" Classes="panel subtle" Padding="8,3" CornerRadius="12" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding TelemetryState}" Classes="edit-feedback" Classes.verified="{Binding IsTelemetryActive}" />
+                      </Border>
+                    </Grid>
+                    <WrapPanel Classes="hardware-actions" IsEnabled="{Binding $parent[ItemsControl].DataContext.CanImport}">
+                      <TextBox Text="{Binding Value, Mode=TwoWay}" Width="82" AutomationProperties.Name="{Binding Name}" KeyDown="Rate_KeyDown" />
+                      <TextBlock Text="Hz" VerticalAlignment="Center" />
+                      <Button Classes="compact" MinWidth="74" Content="{Binding TelemetryAction}" Click="ToggleRate_Click" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding StatusDetail}" IsVisible="{Binding Modified}" Classes="edit-feedback" TextWrapping="Wrap"
+                               Classes.failed="{Binding FeedbackFailed}" Classes.pending="{Binding FeedbackPending}" />
+                  </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border x:Name="ProtocolConfigurator" Grid.Column="1" Classes="panel hardware-card" VerticalAlignment="Top">
+        <StackPanel Spacing="10">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{DynamicResource VtelConfigurator}" Classes="section-title" />
+          <TextBlock Text="{DynamicResource VtelConfiguratorHelp}" Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border x:Name="TelemetryToolbar" Classes="panel hardware-status">
+          <StackPanel Spacing="8">
+            <ComboBox x:Name="TelemetrySections" AutomationProperties.Name="{DynamicResource VtelProtocolLabel}"
+                      ItemsSource="{Binding Sections}" SelectedItem="{Binding Section, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{Binding Status}" Classes="muted" TextWrapping="Wrap" MaxWidth="265" VerticalAlignment="Center" />
+            <WrapPanel Classes="hardware-actions">
+            <CheckBox x:Name="TelemetryPortSetup" VerticalAlignment="Center"
+                          Content="{DynamicResource VtelPortSetup}" />
+            <Button Classes="compact" Content="{DynamicResource VtelRefresh}" IsVisible="{Binding ShowControllerControls}"
+                    IsEnabled="{Binding CanRefresh}" Click="Refresh_Click" />
+            <Button x:Name="TelemetryApply" Classes="compact primary" Content="{Binding ApplyLabel}"
+                    IsVisible="{Binding ShowApply}" IsEnabled="{Binding CanApply}" Click="Apply_Click" />
+            <Button Classes="compact" Content="{DynamicResource VtelRevertAll}" IsVisible="{Binding CanRevert}"
+                    Click="RevertAll_Click" />
+            <Button Classes="compact" Content="{Binding DefaultsLabel}" IsVisible="{Binding CanRestoreDefaults}"
+                    Click="Defaults_Click" />
+          </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="panel subtle hardware-status" IsVisible="{Binding #TelemetryPortSetup.IsChecked}">
+          <StackPanel Spacing="3">
+            <TextBlock x:Name="TelemetryPortInstructions" Text="{Binding PortInstructions}" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding PortStatus}" IsVisible="{Binding HasPortStatus}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding OperationStatus}" Classes="edit-feedback"
+                   Classes.verified="{Binding OperationVerified}" Classes.failed="{Binding OperationFailed}"
+                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                   IsVisible="{Binding HasOperationStatus}" />
+        <TextBlock Text="{Binding DiscoveryWarning}" Classes="warning" TextWrapping="Wrap"
+                   IsVisible="{Binding HasDiscoveryWarning}" />
+
+        <StackPanel IsVisible="{Binding ShowMappings}" Spacing="6">
+          <CheckBox Content="{DynamicResource VtelCellFields}" IsVisible="{Binding IsEam}"
+                    IsChecked="{Binding ShowCells, Mode=TwoWay}" />
+          <ItemsControl x:Name="TelemetrySlotList" ItemsSource="{Binding VisibleRows}"
+                        AutomationProperties.Name="{DynamicResource VtelDestinations}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Classes="hardware-readings" Columns="{Binding $parent[UserControl].SlotColumns}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="vtel-mapping" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" MinHeight="48" CornerRadius="24" Padding="14,5"
+                        ToolTip.Tip="{Binding Assignment}"
+                        AutomationProperties.Name="{Binding PickerLabel}" Click="OpenPicker_Click">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding ShortAssignment}" Classes="muted"
+                                 FontSize="{DynamicResource VektorSmallFontSize}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding State}" Classes="edit-feedback" TextTrimming="CharacterEllipsis"
+                                 Classes.pending="{Binding FeedbackPending}" Classes.failed="{Binding FeedbackFailed}"
+                                 IsVisible="{Binding HasState}" ToolTip.Tip="{Binding State}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="›" Classes="muted" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+
+    <Grid x:Name="TelemetryPickerOverlay" IsVisible="False" Background="#66000000"
+          PointerPressed="PickerBackdrop_PointerPressed">
+      <Border x:Name="TelemetrySourcePicker" Classes="panel hardware-card" MaxWidth="620"
+              KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{Binding SelectedRow.Label}">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedRow.Label}" Classes="section-title" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SelectedRow.Parameter}" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+            </StackPanel>
+            <Button x:Name="TelemetryPickerClose" Grid.Column="1" Classes="compact" Content="×" MinWidth="36"
+                    AutomationProperties.Name="{DynamicResource VtelClosePicker}" Click="ClosePicker_Click" />
+          </Grid>
+          <Border Grid.Row="1" Classes="panel subtle hardware-status">
+            <ScrollViewer MaxHeight="115" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Spacing="3">
+                <TextBlock x:Name="TelemetryCurrentValue" Text="{Binding SelectedRow.CurrentValue}" TextWrapping="Wrap" />
+                <TextBlock x:Name="TelemetryAcceptedValues" Text="{Binding SelectedRow.AcceptedValues}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock x:Name="TelemetryFactoryValue" Text="{Binding SelectedRow.FactoryValue}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedRow.ControllerValue}" TextWrapping="Wrap"
+                           IsVisible="{Binding ShowControllerValue}" Classes="muted" />
+                <TextBlock Text="{Binding SelectedRow.State}" Classes="edit-feedback" TextWrapping="Wrap"
+                           Classes.pending="{Binding SelectedRow.FeedbackPending}" Classes.failed="{Binding SelectedRow.FeedbackFailed}"
+                           IsVisible="{Binding SelectedRow.HasState}" />
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+          <Grid Grid.Row="2" ColumnDefinitions="1.3*,*" ColumnSpacing="8">
+            <TextBox x:Name="TelemetrySourceSearch" Watermark="{DynamicResource VtelSearch}" KeyDown="SourceSearch_KeyDown"
+                     AutomationProperties.Name="{DynamicResource VtelSearch}" Text="{Binding SourceSearch, Mode=TwoWay}" />
+            <ComboBox x:Name="TelemetrySourceCategory" Grid.Column="1" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="{DynamicResource VtelSourceCategory}"
+                      ItemsSource="{Binding SourceCategories}" SelectedItem="{Binding SourceCategory, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid Grid.Row="3">
+            <ListBox x:Name="TelemetrySourceList" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     AutomationProperties.Name="{DynamicResource VtelSourceList}"
+                     ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice, Mode=TwoWay}"
+                     KeyDown="SourceList_KeyDown">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="{DynamicResource VtelNoChoices}" IsVisible="{Binding HasNoChoices}" TextWrapping="Wrap" />
+          </Grid>
+          <StackPanel Grid.Row="4" Spacing="4">
+            <ScrollViewer MaxHeight="108" IsVisible="{Binding HasSelectedChoice}" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding SelectedChoice.Detail}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding DestinationDetail}" TextWrapping="Wrap" IsVisible="{Binding HasDestinationDetail}" />
+                <TextBlock Text="{Binding SourceRequirement}" TextWrapping="Wrap" IsVisible="{Binding HasSourceRequirement}" />
+                <TextBlock Text="{Binding AssignmentWarning}" Classes="warning" TextWrapping="Wrap"
+                           IsVisible="{Binding HasAssignmentWarning}" />
+              </StackPanel>
+            </ScrollViewer>
+            <WrapPanel Classes="hardware-actions" HorizontalAlignment="Right">
+              <Button Classes="compact" Content="{DynamicResource VtelRevertSlot}" IsVisible="{Binding CanRevertSelection}" Click="RevertSlot_Click" />
+              <Button Classes="compact" Content="{DynamicResource ActionCancel}" Click="ClosePicker_Click" />
+              <Button x:Name="TelemetryAssign" Classes="compact primary" Content="{Binding AssignLabel}"
+                      IsVisible="{Binding CanChooseSource}" IsEnabled="{Binding CanAssign}" Click="Assign_Click" />
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

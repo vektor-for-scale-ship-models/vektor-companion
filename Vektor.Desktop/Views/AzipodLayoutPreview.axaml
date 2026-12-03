@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.AzipodLayoutPreview">
+  <Viewbox Stretch="Uniform">
+    <LayoutTransformControl x:Name="PreviewOrientation">
+      <Canvas Width="320" Height="168">
+        <Path Data="M 62,36 L 231,36 Q 276,36 302,84 Q 276,132 231,132 L 62,132 Q 46,132 46,115 L 46,53 Q 46,36 62,36 Z"
+              Fill="{DynamicResource VektorPanelAltBrush}" Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="2" />
+        <Line StartPoint="55,84" EndPoint="284,84" Stroke="{DynamicResource VektorGraphAccentBrush}" Opacity="0.4" StrokeDashArray="4,4" />
+        <Line StartPoint="238,57" EndPoint="238,111" Stroke="{DynamicResource VektorGraphAccentBrush}" Opacity="0.65" StrokeDashArray="4,3" />
+        <Ellipse Canvas.Left="234" Canvas.Top="53" Width="8" Height="8" Fill="{DynamicResource VektorGraphAccentBrush}" />
+        <Ellipse Canvas.Left="234" Canvas.Top="107" Width="8" Height="8" Fill="{DynamicResource VektorGraphAccentBrush}" />
+        <Ellipse Canvas.Left="73" Canvas.Top="50" Width="26" Height="26" Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="2" />
+        <Ellipse Canvas.Left="73" Canvas.Top="92" Width="26" Height="26" Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="2" />
+        <TextBlock Canvas.Left="106" Canvas.Top="53" Text="AZI1" FontWeight="SemiBold" />
+        <TextBlock Canvas.Left="106" Canvas.Top="95" Text="AZI2" FontWeight="SemiBold" />
+        <TextBlock Canvas.Left="68" Canvas.Top="12" Classes="muted" Text="{DynamicResource AzipodPort}" />
+        <TextBlock Canvas.Left="68" Canvas.Top="140" Classes="muted" Text="{DynamicResource AzipodStarboard}" />
+        <TextBlock Canvas.Left="216" Canvas.Top="140" Classes="muted" Text="{DynamicResource VesselLayoutBow}" />
+      </Canvas>
+    </LayoutTransformControl>
+  </Viewbox>
+</UserControl>

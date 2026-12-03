@@ -1,0 +1,23 @@
+{% assign reference = site.data.reference_images[include.image] %}
+{% assign local_path = reference.filename | prepend: '/assets/images/reference/' %}
+{% assign local_file = site.static_files | where: 'path', local_path | first %}
+{% if local_file %}
+  {% assign media_url = local_path | relative_url %}
+{% else %}
+  {% assign media_url = reference.preview %}
+{% endif %}
+<figure class="manual-figure reference-figure">
+  {% if reference.animated %}
+  <details{% if include.expanded %} open{% endif %} class="reference-animation" data-reference-animation data-label="{{ reference.animation_label | escape }}" data-src="{{ media_url | escape }}" data-alt="{{ reference.alt | escape }}">
+    <summary>{% if include.expanded %}Stop animation{% else %}View animation{% endif %} — {{ reference.animation_label | escape }}</summary>
+    <div class="reference-animation-media"></div>
+    <noscript><p>Open the source link below to view the animation.</p></noscript>
+  </details>
+  {% else %}
+  <img src="{{ media_url | escape }}" alt="{{ reference.alt | escape }}" width="{{ reference.width }}" height="{{ reference.height }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+  {% endif %}
+  <figcaption>
+    {{ reference.caption | escape }}
+    <span class="reference-credit">{{ reference.credit_author | default: reference.author | escape }} · <a href="{{ reference.source | escape }}" title="{{ reference.title | escape }}">Wikimedia Commons</a> · <a href="{{ reference.license_url | escape }}">{{ reference.license | escape }}</a></span>
+  </figcaption>
+</figure>

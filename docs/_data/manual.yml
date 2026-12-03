@@ -1,0 +1,121 @@
+- title: Introduction
+  description: Understand the system and how Vektor differs from conventional ArduPilot setup.
+  chapters:
+    - title: Understanding Vektor
+      url: /manual/understanding-vektor/
+- title: At the workbench
+  description: Get connected and record how your boat is set up.
+  chapters:
+    - title: Supported boards
+      url: /manual/supported-boards/
+    - title: Connect to your boat
+      url: /getting-started/
+    - title: Check your boat
+      url: /manual/meet-your-boat/
+    - title: Save your setup
+      url: /manual/save-your-setup/
+    - title: Calibrate the compass
+      url: /manual/compass-calibration/
+    - title: Calibrate the accelerometers
+      url: /manual/accelerometer-calibration/
+    - title: Connect and check a GPS receiver
+      url: /manual/gps/
+- title: At the transmitter
+  description: Choose a receiver, check your control channels, and send telemetry back to the radio.
+  chapters:
+    - title: Choose a transmitter and receiver
+      url: /manual/receivers/
+    - title: Compare receiver protocols
+      url: /manual/receiver-protocols/
+    - title: Find your sticks and switches
+      url: /manual/radio/
+    - title: Virtual RC controller
+      url: /manual/virtual-rc/
+    - title: Send telemetry to your radio
+      url: /manual/receiver-telemetry/
+    - title: Understanding control signals
+      url: /manual/control-signals/
+    - title: Choose what each control does
+      url: /manual/routing/
+    - title: Understanding physical outputs
+      url: /manual/physical-outputs/
+    - title: Triggered functions
+      url: /manual/triggered-functions/
+- title: Propulsion and manoeuvring
+  description: Understand thrust, commission your main drives, regulate shaft speed and configure auxiliary thrusters.
+  chapters:
+    - title: Understanding propulsion and manoeuvring
+      url: /manual/propulsion-fundamentals/
+    - title: Steer with azipods
+      url: /manual/azipods/
+    - title: Set up Voith Schneider drives
+      url: /manual/vsp/
+    - title: Regulate shaft RPM
+      url: /manual/rpm-governor/
+    - title: Use bow and stern thrusters
+      url: /manual/thrusters/
+- title: Scale functions
+  description: Plan, programme, connect and commission moving features on your model.
+  chapters:
+    - title: Bring scale functions to life
+      url: /manual/scale-functions/
+    - title: Time a sequence of movements
+      url: /manual/sequences/
+    - title: Coordinate several movements
+      url: /manual/sequence-timing/
+    - title: Connect sequences to your equipment
+      url: /manual/sequence-routing/
+    - title: Save and operate sequences
+      url: /manual/sequence-playback/
+    - title: Find a sequence fault
+      url: /manual/sequence-troubleshooting/
+- title: Navigation and assisted manoeuvring
+  description: Understand estimates, heading and position control, propulsion authority and safe commissioning.
+  chapters:
+    - title: Understanding vessel movement
+      url: /manual/vessel-movement/
+    - title: Navigation sensors and position estimation
+      url: /manual/navigation-sensors/
+    - title: Hold a heading or position
+      url: /manual/navigation/
+    - title: Use Heading Hold
+      url: /manual/heading-hold/
+    - title: Understand Dynamic Positioning
+      url: /manual/dynamic-positioning/
+    - title: Understand control allocation
+      url: /manual/control-allocation/
+    - title: Understand navigation readiness
+      url: /manual/navigation-readiness/
+    - title: Commission navigation assistance
+      url: /manual/navigation-commissioning/
+    - title: Tune Heading Hold and Dynamic Positioning
+      url: /manual/navigation-tuning/
+- title: On the water
+  description: Read the boat’s instruments and monitor the vessel.
+  chapters:
+    - title: Read your instruments
+      url: /manual/instruments/
+    - title: Understand telemetry
+      url: /manual/telemetry-basics/
+    - title: Monitor vessel health
+      url: /manual/vessel-health/
+- title: Back in the workshop
+  description: Diagnose faults, preserve evidence, update firmware and recover the vessel configuration.
+  chapters:
+    - title: Find a fault
+      url: /manual/faults/
+    - title: Update the controller
+      url: /manual/updates/
+    - title: Restore and recover a configuration
+      url: /manual/configuration-recovery/
+    - title: Collect diagnostic evidence
+      url: /manual/diagnostic-evidence/
+    - title: Choose the right Vektor platform
+      url: /manual/platforms/
+    - title: Use AI-assisted diagnostics
+      url: /manual/ai-assistance/
+- title: Reference
+  description: Look up unfamiliar technical terms.
+  chapters:
+    - title: Glossary
+      url: /manual/glossary/

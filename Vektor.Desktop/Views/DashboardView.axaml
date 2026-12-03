@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.DashboardView">
+  <Grid RowDefinitions="Auto,*">
+    <WrapPanel Margin="12,8,12,0">
+      <ComboBox x:Name="DashboardLayoutPicker" MinWidth="140" MaxWidth="260" Margin="0,0,8,4"
+                AutomationProperties.Name="{DynamicResource DashboardLayoutPicker}"
+                ItemsSource="{Binding LayoutSettings.DashboardLayoutChoices}"
+                SelectedItem="{Binding LayoutSettings.SelectedDashboardLayout, Mode=TwoWay}" />
+      <Button Classes="compact" Margin="0,0,0,4" Content="{DynamicResource DashboardCustomize}"
+              Click="CustomizeDashboard_Click" />
+    </WrapPanel>
+    <ScrollViewer x:Name="DashboardScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <views:DashboardSurface x:Name="DashboardSurface" Margin="12" />
+    </ScrollViewer>
+  </Grid>
+</UserControl>

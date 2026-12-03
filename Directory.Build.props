@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Vektor.Desktop' or '$(MSBuildProjectName)' == 'Vektor.Android' or '$(MSBuildProjectName)' == 'Vektor.Browser'">
+    <Product>Vektor Companion</Product>
+    <Version>0.6.0</Version>
+  </PropertyGroup>
+</Project>

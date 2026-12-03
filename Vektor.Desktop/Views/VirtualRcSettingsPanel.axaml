@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Vektor.Desktop.Views.VirtualRcSettingsPanel">
+  <Border x:Name="VirtualRcPreferencesRoot" Classes="panel" Padding="14">
+    <StackPanel Spacing="9">
+      <TextBlock Classes="section-title" Text="{DynamicResource VirtualRcTitle}" />
+      <TextBlock Classes="section-title" Text="{DynamicResource SettingsRcAppearance}" Margin="0,10,0,0" />
+      <Grid ColumnDefinitions="190,170,*" ColumnSpacing="8">
+        <TextBlock VerticalAlignment="Center" Text="{DynamicResource VirtualRcJoystickSize}" />
+        <ComboBox x:Name="VirtualRcSizeEditor" Grid.Column="1" MinHeight="30" ItemsSource="{Binding VirtualRcJoystickSizeChoices}" SelectedItem="{Binding SelectedVirtualRcJoystickSizeChoice, Mode=TwoWay}" ToolTip.Tip="{DynamicResource VirtualRcJoystickSizeHelp}" />
+      </Grid>
+      <Grid ColumnDefinitions="190,170,*" ColumnSpacing="8">
+        <TextBlock VerticalAlignment="Center" Text="{DynamicResource VirtualRcJoystickShape}" />
+        <ComboBox x:Name="VirtualRcShapeEditor" Grid.Column="1" MinHeight="30" ItemsSource="{Binding VirtualRcJoystickShapeChoices}" SelectedItem="{Binding SelectedVirtualRcJoystickShapeChoice, Mode=TwoWay}" ToolTip.Tip="{DynamicResource VirtualRcJoystickShapeHelp}" />
+      </Grid>
+      <TextBlock Classes="section-title" Text="{DynamicResource SettingsRcBehavior}" Margin="0,10,0,0" />
+      <Grid ColumnDefinitions="190,170,*" ColumnSpacing="8">
+        <TextBlock VerticalAlignment="Center" Text="{DynamicResource VirtualRcSliderDefault}" />
+        <ComboBox x:Name="VirtualRcSliderDefaultEditor" Grid.Column="1" MinHeight="30" ItemsSource="{Binding VirtualRcSliderDefaultChoices}" SelectedItem="{Binding SelectedVirtualRcSliderDefaultChoice, Mode=TwoWay}" ToolTip.Tip="{DynamicResource VirtualRcSliderDefaultHelp}" />
+      </Grid>
+      <CheckBox x:Name="VirtualRcMemoryEditor" Content="{DynamicResource VirtualRcRememberSliders}" ToolTip.Tip="{DynamicResource VirtualRcRememberSlidersHelp}" IsChecked="{Binding VirtualRcRememberSliders, Mode=TwoWay}" />
+      <CheckBox x:Name="VirtualRcCenterEditor" Content="{DynamicResource VirtualRcSelfCenter}" ToolTip.Tip="{DynamicResource VirtualRcSelfCenterHelp}" IsChecked="{Binding VirtualRcSelfCenterSticks, Mode=TwoWay}" />
+      <TextBlock Classes="section-title" Text="{DynamicResource SettingsRcTransmission}" Margin="0,10,0,0" />
+      <Grid ColumnDefinitions="190,110,Auto" ColumnSpacing="8">
+        <TextBlock VerticalAlignment="Center" Text="{DynamicResource VirtualRcRate}" />
+        <NumericUpDown x:Name="VirtualRcRateEditor" Grid.Column="1" Minimum="2" Maximum="100" Increment="1" FormatString="F0" MinHeight="30" ToolTip.Tip="{DynamicResource VirtualRcRateHelp}" Value="{Binding VirtualRcRateHz, Mode=TwoWay}" />
+        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="Hz" />
+      </Grid>
+      <CheckBox x:Name="VirtualRcFocusEditor" Content="{DynamicResource VirtualRcContinueOnFocusLoss}" ToolTip.Tip="{DynamicResource VirtualRcContinueOnFocusLossHelp}" IsChecked="{Binding VirtualRcContinueOnFocusLoss, Mode=TwoWay}" />
+      <TextBlock x:Name="AndroidVirtualRcLifecycleNotice" IsVisible="False" TextWrapping="Wrap" Text="{DynamicResource VirtualRcAndroidLifecycle}" Classes="muted" />
+    </StackPanel>
+  </Border>
+</UserControl>

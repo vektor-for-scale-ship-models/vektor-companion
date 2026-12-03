@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.FunctionRangeControl">
+  <UserControl.Styles>
+    <Style Selector="Ellipse.function-live.inside">
+      <Setter Property="Fill" Value="{DynamicResource VektorConnectedBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Margin="8,4" RowDefinitions="*,Auto">
+    <Canvas x:Name="RangeCanvas" Height="76" Background="Transparent"
+            PointerPressed="TrackPressed" PointerMoved="TrackMoved" PointerReleased="TrackReleased"
+            PointerCaptureLost="TrackCaptureLost">
+      <Border x:Name="RangeTrack" Height="9" CornerRadius="5" Background="{DynamicResource VektorBorderBrush}"
+              IsHitTestVisible="False" Canvas.Top="28" />
+      <Border x:Name="RangeFill" Height="9" CornerRadius="4" Background="{DynamicResource VektorGraphAccentBrush}"
+              IsHitTestVisible="False" Canvas.Top="28">
+        <TextBlock x:Name="HeadingRegionLabel" Text="{DynamicResource VfnHeadingHold}" HorizontalAlignment="Center"
+                   VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" IsVisible="{Binding IsNavMode}" />
+      </Border>
+      <Border x:Name="RangeFree" Height="9" CornerRadius="4" Background="{DynamicResource VektorConnectedBrush}"
+              IsHitTestVisible="False" Canvas.Top="28" IsVisible="False">
+        <TextBlock Text="{DynamicResource NavFree}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" />
+      </Border>
+      <Border x:Name="RangeDp" Height="9" CornerRadius="4" Background="{DynamicResource VektorGraphAccentBrush}"
+              IsHitTestVisible="False" Canvas.Top="28" IsVisible="False">
+        <TextBlock Text="{DynamicResource NavFullDp}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" />
+      </Border>
+      <Border x:Name="RangeLowGuard" Height="9" Background="{DynamicResource VektorWarningBrush}"
+              Opacity="0.55" IsHitTestVisible="False" Canvas.Top="28" IsVisible="False" />
+      <Border x:Name="RangeHighGuard" Height="9" Background="{DynamicResource VektorWarningBrush}"
+              Opacity="0.55" IsHitTestVisible="False" Canvas.Top="28" IsVisible="False" />
+      <Ellipse x:Name="RangeLowHandle" Width="17" Height="17" Fill="{DynamicResource VektorGraphAccentBrush}"
+               Stroke="{DynamicResource VektorPanelAltBrush}" StrokeThickness="2" IsHitTestVisible="False" />
+      <Ellipse x:Name="RangeHighHandle" Width="17" Height="17" Fill="{DynamicResource VektorGraphAccentBrush}"
+               Stroke="{DynamicResource VektorPanelAltBrush}" StrokeThickness="2" IsHitTestVisible="False" />
+      <!-- Live input is a separate slim needle; it cannot be mistaken for a range handle. -->
+      <Border x:Name="LivePulseNeedle" Width="3" Height="46" CornerRadius="1"
+              Background="{DynamicResource VektorWarningBrush}" IsHitTestVisible="False"
+              IsVisible="{Binding HasPulse}" />
+      <Ellipse x:Name="LivePulseDot" Classes="function-live" Classes.inside="{Binding IsPulseWithinRange}"
+               Width="8" Height="8" Fill="{DynamicResource VektorWarningBrush}"
+               Stroke="{DynamicResource VektorPanelAltBrush}" StrokeThickness="1" IsHitTestVisible="False"
+               IsVisible="{Binding HasPulse}" />
+      <TextBlock x:Name="LivePulseLabel" Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" FontWeight="SemiBold"
+                 Text="{Binding PulseText}" IsHitTestVisible="False" IsVisible="{Binding HasPulse}" />
+    </Canvas>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*">
+      <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="800" />
+      <TextBlock Grid.Column="1" FontSize="{DynamicResource VektorSmallFontSize}" FontWeight="SemiBold" Text="{Binding RangeLabel}" />
+      <TextBlock Grid.Column="2" Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="2200" HorizontalAlignment="Right" />
+    </Grid>
+  </Grid>
+</UserControl>

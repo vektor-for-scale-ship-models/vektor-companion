@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Vektor.Desktop.Services"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.ThrusterDetailsView">
+  <Grid x:Name="DetailsGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="12">
+    <StackPanel x:Name="StatusColumn" Spacing="12">
+      <Border Classes="panel" Padding="14,12" CornerRadius="5">
+        <StackPanel Spacing="7">
+          <TextBlock Classes="section-title" Text="{DynamicResource ThrustersLive}" />
+          <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding Output}" Foreground="{DynamicResource VektorGraphAccentBrush}" />
+          <views:ThrusterStatusRows />
+          <TextBlock Text="{Binding Endpoint}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Routes}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding FunctionGate}" Classes="muted" />
+          <Expander Header="{DynamicResource ThrDetailsHelp}">
+            <TextBlock Classes="muted" Text="{DynamicResource ThrOutputHelp}" TextWrapping="Wrap" />
+          </Expander>
+          <Expander x:Name="ThrusterDiagnostics" Header="{DynamicResource ThrReasonTitle}">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding Gate}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ReasonMask}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding Reasons}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Classes="propulsion-status active" IsVisible="{Binding IsActive}"
+                               Text="{Binding Label}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="muted" Text="{DynamicResource ThrReasonHelp}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <Border x:Name="SettingsCard" Grid.Row="1" Classes="panel" Padding="10,12" CornerRadius="5" VerticalAlignment="Top">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="section-title" Text="{DynamicResource ThrSettings}" Margin="4,0" />
+        <TextBlock Text="{DynamicResource ThrustersNoBowParameters}" IsVisible="{Binding !HasSettings}" TextWrapping="Wrap" Margin="4,0" />
+        <ItemsControl ItemsSource="{Binding Settings}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="{Binding $parent[UserControl].SettingsColumns}" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="6,5" Spacing="3" IsVisible="{Binding IsAvailable}">
+                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <NumericUpDown Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Increment="{Binding Step}"
+                                 FormatString="{Binding Format}" Value="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                 ui:ParameterHint.Parameter="{Binding Name}" />
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Units}" />
+                </Grid>
+                <TextBlock Classes="muted" FontSize="11" Text="{Binding Name}" />
+                <TextBlock IsVisible="{Binding ShowFeedback}" Text="{Binding Status}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding ConfigurationWarning}" TextWrapping="Wrap" Margin="4,0" />
+        <Expander Header="{DynamicResource ThrDetailsHelp}" Margin="4,0">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="muted" Text="{DynamicResource ThrSettingsHelp}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{DynamicResource ThrTravelHelp}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{DynamicResource ThrHeadingHelp}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

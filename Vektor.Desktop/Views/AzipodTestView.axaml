@@ -1,0 +1,239 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.AzipodTestView">
+  <Border Classes="panel" CornerRadius="5" Padding="14,12">
+    <StackPanel Spacing="10">
+      <TextBlock Classes="section-title" Text="{DynamicResource AziTestTitle}" />
+      <TextBlock IsVisible="{Binding IsOfflinePreview}" Text="{DynamicResource AziTestOfflineHelp}" TextWrapping="Wrap" />
+      <WrapPanel IsVisible="{Binding !IsOfflinePreview}" ItemSpacing="12" LineSpacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <TextBlock Classes="muted" Text="{DynamicResource AziTestSteering}" />
+          <TextBlock FontWeight="SemiBold" Text="{Binding SteeringChannel}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <TextBlock Classes="muted" Text="{DynamicResource AziTestMotor}" />
+          <TextBlock FontWeight="SemiBold" Text="{Binding MotorChannel}" />
+        </StackPanel>
+      </WrapPanel>
+      <StackPanel IsVisible="{Binding !IsOfflinePreview}" Spacing="7">
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+        <WrapPanel IsVisible="{Binding !IsOfflinePreview}" ItemSpacing="6" LineSpacing="4">
+          <Button x:Name="BeginTest" Content="{DynamicResource AziTestStart}" IsEnabled="{Binding CanStart}" Click="Start_Click" />
+          <Button x:Name="EndTest" Content="{DynamicResource AziTestEnd}" IsEnabled="{Binding CanEnd}" Click="End_Click" />
+        </WrapPanel>
+        <TextBlock Classes="warning" Text="{Binding Issue}" IsVisible="{Binding HasIssue}" TextWrapping="Wrap" />
+        <TextBlock IsVisible="{Binding HasDraftChanges}" Text="{DynamicResource AziTestDraftHelp}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding !HasSetup}">
+        <views:AzipodStatusView DataContext="{Binding Diagnostics}" />
+      </StackPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding HasSetup}">
+        <Grid x:Name="CalibrationWorkspace" ColumnDefinitions="*,1.25*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+          <Border Background="{DynamicResource VektorPanelAltBrush}" CornerRadius="6" Padding="8,12" VerticalAlignment="Stretch">
+            <StackPanel Spacing="8" VerticalAlignment="Center">
+              <Viewbox x:Name="DialScale" Height="160" Stretch="Uniform">
+                <Grid ColumnDefinitions="38,200,38">
+                  <Canvas x:Name="TravelDial" Grid.Column="1" Width="200" Height="200" Background="Transparent"
+                          PointerPressed="Dial_PointerPressed" PointerMoved="Dial_PointerMoved"
+                          PointerReleased="Dial_PointerReleased" PointerCaptureLost="Dial_PointerCaptureLost">
+                    <Ellipse Canvas.Left="27" Canvas.Top="27" Width="146" Height="146"
+                             Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="1" Opacity=".55" />
+                    <Path Data="{Binding TravelArc}" Fill="{DynamicResource VektorGraphAccentBrush}" Opacity=".18" />
+                    <Path Data="M 100,27 L 100,36 M 100,164 L 100,173 M 27,100 L 36,100 M 164,100 L 173,100"
+                          Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="1" />
+                    <TextBlock Canvas.Left="92" Canvas.Top="5" Text="0°" Classes="muted" />
+                    <TextBlock Canvas.Left="165" Canvas.Top="78" Text="+90°" Classes="muted" />
+                    <TextBlock Canvas.Left="0" Canvas.Top="78" Text="−90°" Classes="muted" />
+                    <TextBlock Canvas.Left="81" Canvas.Top="177" Text="±180°" Classes="muted" />
+                    <Canvas Width="200" Height="200" RenderTransformOrigin="50%,50%" RenderTransform="{Binding ForwardDirection}" IsVisible="{Binding ShowDirection}">
+                      <Path Data="M 100,83 L 100,38 M 94,47 L 100,38 L 106,47"
+                            Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="2" />
+                      <Border Canvas.Left="90" Canvas.Top="85" Width="20" Height="30" CornerRadius="9"
+                              Background="{DynamicResource VektorPanelAltBrush}" BorderThickness="2"
+                              BorderBrush="{DynamicResource VektorGraphAccentBrush}" />
+                    </Canvas>
+                    <Canvas Width="200" Height="200" RenderTransformOrigin="50%,50%"
+                            RenderTransform="{Binding ThrustDirection}" IsVisible="{Binding HasThrust}">
+                      <Path Data="M 100,20 L 92,32 L 97,32 L 97,52 L 103,52 L 103,32 L 108,32 Z"
+                            Fill="{DynamicResource VektorGraphAccentBrush}" />
+                    </Canvas>
+                  </Canvas>
+                  <StackPanel x:Name="VesselDirection" Grid.Column="2" Spacing="5"
+                              VerticalAlignment="Center" HorizontalAlignment="Center"
+                              AutomationProperties.Name="{DynamicResource AziTestVesselDirection}"
+                              ToolTip.Tip="{DynamicResource AziTestVesselDirection}">
+                    <Canvas Width="22" Height="55" HorizontalAlignment="Center">
+                      <Path Data="M 3,12 L 11,3 L 19,12 M 11,3 L 11,53"
+                            Stroke="{DynamicResource VektorTextBrush}" StrokeThickness="2" />
+                    </Canvas>
+                    <TextBlock HorizontalAlignment="Center" Text="{DynamicResource AziTestSweepBow}" />
+                  </StackPanel>
+                </Grid>
+              </Viewbox>
+              <StackPanel Spacing="3">
+                <TextBlock Text="{DynamicResource AziTestBody}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding BodyAngle}" HorizontalAlignment="Center" />
+                <TextBlock Text="{DynamicResource AziWidgetThrust}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Margin="0,5,0,0" />
+                <TextBlock x:Name="WidgetThrustMagnitude" FontWeight="SemiBold" Text="{Binding ThrustMagnitude}" HorizontalAlignment="Center"
+                           AutomationProperties.Name="{DynamicResource AziWidgetThrust}" />
+              </StackPanel>
+              <TextBlock Text="{DynamicResource AziStatusDraftPreview}" IsVisible="{Binding HasDraftChanges}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <views:AzipodStatusView x:Name="DiagnosticsPanel" Grid.Column="1" DataContext="{Binding Diagnostics}" IsVisible="{Binding !$parent[UserControl].DataContext.IsOfflinePreview}" />
+          <StackPanel x:Name="CalibrationControls" Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource AziTestServoRange}" />
+              <ComboBox x:Name="ServoRangeChoice" Grid.Column="1" MinWidth="120" IsEnabled="{Binding CanEditDraft}"
+                        SelectedIndex="{Binding ServoRangeIndex, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestServoRange}">
+                <ComboBoxItem Content="180°" />
+                <ComboBoxItem Content="270°" />
+                <ComboBoxItem Content="{Binding CustomTravel}" IsEnabled="False" />
+              </ComboBox>
+              <TextBlock Grid.Row="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource AziTestEsc}" />
+              <ComboBox x:Name="EscChoice" Grid.Row="1" Grid.Column="1" MinWidth="120" IsEnabled="{Binding CanEditDraft}"
+                        SelectedIndex="{Binding EscType, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestEsc}">
+                <ComboBoxItem Content="{DynamicResource AziTestForwardOnly}" />
+                <ComboBoxItem Content="{DynamicResource AziTestReversible}" />
+              </ComboBox>
+              <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource AziTestSweepCenter}" TextWrapping="Wrap" />
+              <ComboBox x:Name="SweepCenterChoice" Grid.Row="2" Grid.Column="1" MinWidth="120" IsEnabled="{Binding CanEditDraft}"
+                        SelectedIndex="{Binding SweepCenterIndex, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestSweepCenter}">
+                <ComboBoxItem Content="{DynamicResource AziTestSweepAft}" />
+                <ComboBoxItem Content="{DynamicResource AziTestSweepBow}" />
+                <ComboBoxItem Content="{DynamicResource AziTestSweepCustom}" IsEnabled="False" />
+              </ComboBox>
+            </Grid>
+            <Separator />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock FontWeight="SemiBold" Text="{DynamicResource AziTestSteeringAngle}" />
+              <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding SteeringAngleText}" />
+            </Grid>
+            <Slider x:Name="SteeringDemand" Minimum="{Binding MinimumSteeringAngle}" Maximum="{Binding MaximumSteeringAngle}"
+                    TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="{Binding CanAdjust}"
+                    AutomationProperties.Name="{DynamicResource AziTestSteeringAngle}" Value="{Binding SteeringAngle, Mode=TwoWay}" />
+            <WrapPanel HorizontalAlignment="Center" ItemSpacing="6" LineSpacing="4" IsEnabled="{Binding CanAdjust}">
+              <Button Content="−1°" Tag="-1" Click="StepServo_Click" />
+              <Button Content="{DynamicResource AziTestCenter}" Click="CenterServo_Click" />
+              <Button Content="+1°" Tag="1" Click="StepServo_Click" />
+            </WrapPanel>
+            <Separator />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock FontWeight="SemiBold" Text="{DynamicResource AziTestMotorDemand}" />
+              <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding MotorDemandText}" />
+            </Grid>
+            <StackPanel Spacing="5" IsEnabled="{Binding CanAdjust}">
+              <Slider x:Name="MotorDemand" Minimum="{Binding MinimumMotor}" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                      AutomationProperties.Name="{DynamicResource AziTestMotorDemand}" Value="{Binding Motor, Mode=TwoWay}" />
+              <WrapPanel ItemSpacing="5" LineSpacing="4">
+                <Button Content="{DynamicResource AziTestReverse}" Tag="-10" Click="Motor_Click"
+                        IsVisible="{Binding Reversible}" IsEnabled="{Binding CanReverse}" />
+                <Button Content="{DynamicResource AziTestStop}" Tag="0" Click="Motor_Click" />
+                <Button Content="{DynamicResource AziTestForward}" Tag="10" Click="Motor_Click" />
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+        <TextBlock Classes="muted" Text="{DynamicResource AziStatusCommandHelp}" IsVisible="{Binding !IsOfflinePreview}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{DynamicResource AziTestSafety}" IsVisible="{Binding !IsOfflinePreview}" TextWrapping="Wrap" />
+        <Expander IsVisible="{Binding !IsOfflinePreview}" Header="{DynamicResource AziTestObservations}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="muted" Text="{DynamicResource AziTestObservationHelp}" TextWrapping="Wrap" />
+            <TextBlock Text="{DynamicResource AziTestPositiveRotation}" />
+            <ComboBox SelectedIndex="{Binding PositiveRotation, Mode=TwoWay}"
+                      AutomationProperties.Name="{DynamicResource AziTestPositiveRotation}">
+              <ComboBoxItem Content="{DynamicResource AziTestUnchecked}" />
+              <ComboBoxItem Content="{DynamicResource AziTestClockwise}" />
+              <ComboBoxItem Content="{DynamicResource AziTestCounterclockwise}" />
+            </ComboBox>
+            <StackPanel Spacing="6" IsVisible="{Binding Reversible}">
+              <TextBlock Text="{DynamicResource AziTestNegativeRotation}" />
+              <ComboBox SelectedIndex="{Binding NegativeRotation, Mode=TwoWay}"
+                        AutomationProperties.Name="{DynamicResource AziTestNegativeRotation}">
+                <ComboBoxItem Content="{DynamicResource AziTestUnchecked}" />
+                <ComboBoxItem Content="{DynamicResource AziTestClockwise}" />
+                <ComboBoxItem Content="{DynamicResource AziTestCounterclockwise}" />
+              </ComboBox>
+            </StackPanel>
+            <TextBlock Text="{DynamicResource AziTestExpectedThrust}" TextWrapping="Wrap" />
+            <ComboBox SelectedIndex="{Binding ExpectedThrust, Mode=TwoWay}"
+                      AutomationProperties.Name="{DynamicResource AziTestExpectedThrust}">
+              <ComboBoxItem Content="{DynamicResource AziTestUnchecked}" />
+              <ComboBoxItem Content="{DynamicResource AziTestCorrect}" />
+              <ComboBoxItem Content="{DynamicResource AziTestIncorrect}" />
+            </ComboBox>
+          </StackPanel>
+        </Expander>
+        <Expander x:Name="CalibrationDraft" Header="{DynamicResource AziTestAdvanced}">
+          <Grid x:Name="AdvancedWorkspace" ColumnDefinitions="*" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="3">
+                <TextBlock Text="{DynamicResource AziTestMechanical}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding MechanicalAngle}" />
+                <TextBlock Grid.Row="1" Text="{DynamicResource AziTestBody}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BodyAngle}" />
+                <TextBlock Grid.Row="2" Text="{DynamicResource AziTestLogicalSteering}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SteeringDemandText}" />
+                <TextBlock Grid.Row="3" Text="{DynamicResource AziTestCalculatedSteering}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SteeringPwm}" />
+                <TextBlock Grid.Row="4" IsVisible="{Binding !IsOfflinePreview}" Text="{DynamicResource AziTestReportedSteering}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="4" Grid.Column="1" IsVisible="{Binding !IsOfflinePreview}" Text="{Binding ReportedSteering}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="3">
+                <TextBlock Text="{DynamicResource AziTestLogicalMotor}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding LogicalMotorPwm}" />
+                <TextBlock Grid.Row="1" Text="{DynamicResource AziTestCalculatedMotor}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MotorPwm}" />
+                <TextBlock Grid.Row="2" IsVisible="{Binding !IsOfflinePreview}" Text="{DynamicResource AziTestReportedMotor}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="2" Grid.Column="1" IsVisible="{Binding !IsOfflinePreview}" Text="{Binding ReportedMotor}" />
+              </Grid>
+              <TextBlock Classes="muted" IsVisible="{Binding !IsOfflinePreview}" Text="{DynamicResource AziTestReportedHelp}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel x:Name="AdvancedEditors" Grid.Row="1" Spacing="8">
+              <TextBlock Classes="muted" IsVisible="{Binding !IsOfflinePreview}" Text="{DynamicResource AziTestIsolation}" TextWrapping="Wrap" />
+              <StackPanel Spacing="6" IsEnabled="{Binding CanEditDraft}">
+                <Grid ColumnDefinitions="*,120" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="8">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource AzipodCal_ANG_MIN}" />
+                  <NumericUpDown Grid.Column="1" Minimum="-360" Maximum="360" FormatString="F0" Value="{Binding DraftMinimumAngle, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AzipodCal_ANG_MIN}" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource AzipodCal_ANG_MAX}" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="-360" Maximum="360" FormatString="F0" Value="{Binding DraftMaximumAngle, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AzipodCal_ANG_MAX}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,120" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="8">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource AzipodCal_OFFSET}" TextWrapping="Wrap" />
+                  <NumericUpDown Grid.Column="1" Minimum="-360" Maximum="360" FormatString="F0" Value="{Binding Offset, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AzipodCal_OFFSET}" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource AzipodCal_RATE}" TextWrapping="Wrap" />
+                  <NumericUpDown x:Name="CalibrationRate" Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="720" FormatString="F0" Value="{Binding Rate, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AzipodCal_RATE}" />
+                  <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource AzipodCal_REV_DLY}" TextWrapping="Wrap" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="5000" FormatString="F0" Value="{Binding ReversalDelay, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AzipodCal_REV_DLY}" />
+                </Grid>
+                <TextBlock FontWeight="SemiBold" Text="{DynamicResource AziTestSteeringMapping}" />
+                <Grid ColumnDefinitions="*,120" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="8">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource AziTestPwmMin}" />
+                  <NumericUpDown Grid.Column="1" Minimum="500" Maximum="2500" FormatString="F0" Value="{Binding SteeringMin, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestPwmMin}" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource AziTestPwmMax}" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="500" Maximum="2500" FormatString="F0" Value="{Binding SteeringMax, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestPwmMax}" />
+                  <CheckBox Grid.Row="2" Content="{DynamicResource AziTestInvert}" IsChecked="{Binding SteeringInvert, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock FontWeight="SemiBold" Text="{DynamicResource AziTestMotorMapping}" />
+                <Grid ColumnDefinitions="*,120" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="8">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource AziTestPwmMin}" />
+                  <NumericUpDown Grid.Column="1" Minimum="500" Maximum="2500" FormatString="F0" Value="{Binding MotorMin, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestPwmMin}" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource AziTestPwmMax}" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="500" Maximum="2500" FormatString="F0" Value="{Binding MotorMax, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource AziTestPwmMax}" />
+                  <CheckBox Grid.Row="2" Content="{DynamicResource AziTestInvert}" IsChecked="{Binding MotorInvert, Mode=TwoWay}" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Expander>
+        <StackPanel Spacing="5" IsVisible="{Binding HasDraftChanges}">
+          <TextBlock Text="{Binding DraftChanges}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DraftStatus}" TextWrapping="Wrap" />
+          <TextBlock Classes="warning" IsVisible="{Binding ChangesEsc}" Text="{DynamicResource AziTestEscSave}" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

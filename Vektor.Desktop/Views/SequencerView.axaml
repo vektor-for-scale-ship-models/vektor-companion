@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.SequencerView">
+  <UserControl.Styles>
+    <Style Selector="Border.seq-block">
+      <Setter Property="Background" Value="{DynamicResource VektorPanelAltBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorDarkBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Border.seq-block:pointerover, Border.seq-block:focus-visible, Border.seq-block.seq-selected, Border.seq-block.seq-editing">
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    </Style>
+    <Style Selector="Border.seq-block.seq-selected, Border.seq-block.seq-editing">
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.seq-block.seq-playing">
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorWarningBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.seq-curve-toggle">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="5,1" />
+    </Style>
+    <Style Selector="Button.seq-track-label">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="3,0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.seq-track-label.seq-current-track">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.seq-curve-toggle:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.seq-curve-toggle:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.seq-track-label:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.seq-track-label:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VektorInputBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    </Style>
+    <Style Selector="Button.seq-track-label:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource VektorWindowBrush}">
+    <Border Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <TextBlock Classes="page-title" Text="{DynamicResource SeqTitle}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" x:Name="SessionStatus" Classes="muted" VerticalAlignment="Center" />
+        </Grid>
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Classes="toolbar" Padding="7,3">
+      <StackPanel Spacing="3">
+        <WrapPanel>
+          <WrapPanel x:Name="Transport" />
+          <WrapPanel x:Name="DeviceTools" />
+          <Button x:Name="SetupButton" Classes="compact" AutomationProperties.Name="{DynamicResource SeqSetup}"
+                  Click="SetupClicked" VerticalAlignment="Center" Margin="0,2,8,2">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="⚙" VerticalAlignment="Center" />
+              <TextBlock Text="{DynamicResource SeqSetup}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock x:Name="ModuleStatus" Text="{DynamicResource SeqModuleInactive}" Classes="feature-state-warning"
+                     IsVisible="False" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <TextBlock x:Name="DraftStatus" Text="{DynamicResource SeqDraft}" Classes="feature-state-warning"
+                     IsVisible="False" VerticalAlignment="Center" Margin="0,0,8,0" />
+        </WrapPanel>
+        <TextBlock x:Name="PlaybackReadout" TextWrapping="Wrap" Classes="muted" />
+        <TextBlock x:Name="SessionMessage" Classes="muted" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="2" x:Name="Workspace" ColumnDefinitions="*,0,0" RowDefinitions="*,0" Margin="0,6,0,0">
+    <Border Classes="panel" Padding="0" ClipToBounds="True" x:Name="TimelinePanel">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Border Classes="toolbar">
+          <Grid x:Name="ToolbarGrid" ColumnDefinitions="185,*">
+            <Border Padding="8,4,4,4" BorderBrush="{DynamicResource VektorBorderBrush}" BorderThickness="0,0,1,0"
+                    Background="{DynamicResource VektorToolbarBrush}">
+              <WrapPanel x:Name="LaneTools" VerticalAlignment="Center" />
+            </Border>
+            <Grid Grid.Column="1" ColumnDefinitions="*,Auto" Margin="8,4">
+              <WrapPanel x:Name="TimelineTools" VerticalAlignment="Center" />
+              <Button Grid.Column="1" x:Name="DetailsButton" Content="{DynamicResource SeqDetails}" Classes="compact"
+                      IsVisible="False" VerticalAlignment="Center" Click="DetailsClicked" />
+            </Grid>
+          </Grid>
+        </Border>
+        <Grid Grid.Row="1" x:Name="RulerGrid" ColumnDefinitions="185,*" PointerPressed="ReopenDetailsFromTimeline">
+          <Border Padding="10,0" BorderThickness="0,0,1,1" BorderBrush="{DynamicResource VektorBorderBrush}"
+                  Background="{DynamicResource VektorHeaderBrush}">
+            <TextBlock Classes="section-title" Text="{DynamicResource SeqLanes}" VerticalAlignment="Center" />
+          </Border>
+          <Border Grid.Column="1" ClipToBounds="True" Background="{DynamicResource VektorHeaderBrush}"
+                  BorderBrush="{DynamicResource VektorBorderBrush}" BorderThickness="0,0,0,1">
+            <Canvas x:Name="TimeRuler" Height="34" HorizontalAlignment="Left" />
+          </Border>
+        </Grid>
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <Grid x:Name="TimelineGrid" ColumnDefinitions="185,*">
+            <StackPanel x:Name="LaneHeaders" Background="{DynamicResource VektorPanelAltBrush}" />
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                          x:Name="TimeScroll" PointerPressed="ReopenDetailsFromTimeline">
+              <StackPanel x:Name="Timeline" HorizontalAlignment="Left" />
+            </ScrollViewer>
+          </Grid>
+        </ScrollViewer>
+        <StackPanel Grid.Row="2" x:Name="EmptyTimeline" IsVisible="False" IsHitTestVisible="False"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" Spacing="4">
+          <TextBlock Text="{DynamicResource SeqNoTracks}" FontWeight="SemiBold" TextAlignment="Center" />
+          <TextBlock x:Name="EmptyTimelineHelp" Text="{DynamicResource SeqNoTracksHelp}" Classes="muted"
+                     TextAlignment="Center" TextWrapping="Wrap" MaxWidth="340" />
+        </StackPanel>
+        <Border Grid.Row="2" x:Name="GestureReadout" IsVisible="False" IsHitTestVisible="False"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Padding="10,5"
+                Background="{DynamicResource VektorPanelAltBrush}" CornerRadius="4" ZIndex="20">
+          <TextBlock x:Name="GestureText" FontWeight="SemiBold" />
+        </Border>
+        <ScrollBar Grid.Row="3" x:Name="TimeScrollbar" Margin="185,0,0,0" Orientation="Horizontal" IsVisible="False" />
+      </Grid>
+    </Border>
+    <GridSplitter Grid.Column="1" x:Name="InspectorSplitter" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  Background="{DynamicResource VektorBorderBrush}" Margin="2,0" IsVisible="False" />
+    <Border Grid.Column="2" x:Name="InspectorPanel" Classes="panel" ClipToBounds="True" IsVisible="False">
+      <Grid x:Name="InspectorContent" RowDefinitions="Auto,*">
+        <Border Classes="toolbar" Padding="12,8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="3">
+            <Button x:Name="BackToTrack" Click="BackToTrackClicked" Classes="compact" HorizontalAlignment="Left" />
+            <Border x:Name="InspectorHeading" BorderBrush="{DynamicResource VektorSelectionBorderBrush}">
+              <TextBlock x:Name="InspectorTitle" Classes="section-title" TextWrapping="Wrap"
+                         Focusable="True" IsTabStop="False" />
+            </Border>
+            <TextBlock x:Name="InspectorSubtitle" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" x:Name="CloseDetailsButton" Content="{DynamicResource SeqClose}" Classes="compact"
+                  VerticalAlignment="Top" Click="DetailsClicked" />
+        </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1" x:Name="InspectorScroll" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="12,8">
+            <StackPanel x:Name="LaneEditor" Spacing="14" />
+            <StackPanel x:Name="BlockEditor" Spacing="8" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+    </Grid>
+    <Expander Grid.Row="3" Header="{DynamicResource SeqInputs}" x:Name="InputPanel" Margin="0,6,0,0"
+              HorizontalAlignment="Stretch" IsExpanded="False">
+      <WrapPanel x:Name="Inputs" />
+    </Expander>
+  <Grid Grid.Row="2" Grid.RowSpan="2" x:Name="SetupOverlay" IsVisible="False" ZIndex="10" Background="#99000000">
+    <Border Classes="panel" Margin="16" MaxWidth="520" VerticalAlignment="Center">
+      <Grid RowDefinitions="Auto,*">
+        <Border Classes="toolbar page-header" Padding="12,7">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Text="{DynamicResource SeqSetupTitle}" Classes="page-title" TextWrapping="Wrap"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1" x:Name="CloseSetupButton" Content="{DynamicResource SeqClose}" Click="CloseSetupClicked"
+                  Classes="compact" VerticalAlignment="Top" />
+        </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1" x:Name="SetupScroll" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="12" Spacing="8">
+            <Border Classes="panel subtle" Padding="12,8">
+              <StackPanel x:Name="ActivationTools" Spacing="6" />
+            </Border>
+            <Border Classes="panel subtle" Padding="12,8">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource SeqSharedTrigger}" Classes="section-title" />
+              <StackPanel x:Name="SharedTriggerTools" Spacing="4" />
+              <TextBlock Text="{DynamicResource SeqRoutingHelp}" x:Name="RoutingHelp" TextWrapping="Wrap" Classes="muted" />
+              <Button Content="{DynamicResource SeqOpenRouter}" Click="OpenRouterClicked" HorizontalAlignment="Left"
+                      x:Name="SetupRouterButton" Classes="compact" />
+            </StackPanel>
+            </Border>
+            <Border Classes="panel subtle" Padding="12,8">
+              <StackPanel x:Name="SetupTools" Spacing="6" />
+            </Border>
+            <TextBlock Text="{DynamicResource SeqDraftHelp}" TextWrapping="Wrap" Classes="muted" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+  </Grid>
+</UserControl>

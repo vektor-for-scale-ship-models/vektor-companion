@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.SpecialistStatusHeader"
+             IsVisible="{DynamicResource VektorShowSpecialistHeaders}">
+  <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal" Margin="0,0,16,0" Spacing="5">
+      <TextBlock Classes="muted" Text="{DynamicResource SpecialistHeaderConnection}" />
+      <TextBlock FontWeight="SemiBold" Foreground="{Binding ConnectionIndicatorBrush}" Text="{Binding ConnectionStatus}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Margin="0,0,16,0" Spacing="5">
+      <TextBlock Classes="muted" Text="{DynamicResource SpecialistHeaderTelemetry}" />
+      <TextBlock Text="{Binding HeartbeatStatus}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Margin="0,0,16,0" Spacing="5">
+      <TextBlock Classes="muted" Text="{DynamicResource SpecialistHeaderEditing}" />
+      <TextBlock x:Name="EditingStatusText" Text="{Binding SpecialistEditingStatus}" FontWeight="SemiBold" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="5">
+      <TextBlock Classes="muted" Text="{DynamicResource SpecialistHeaderChanges}" />
+      <TextBlock Text="{Binding SpecialistPendingStatus}" />
+    </StackPanel>
+  </WrapPanel>
+</UserControl>

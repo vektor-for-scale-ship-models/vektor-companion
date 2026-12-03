@@ -1,0 +1,515 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Vektor.Desktop.Services"
+             xmlns:propeller="using:Vektor.Propeller.Avalonia"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.VspView">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.vsp-thrust-readout">
+      <Setter Property="Foreground" Value="Violet" />
+    </Style>
+    <Style Selector="TextBlock.vsp-thrust-readout.accent">
+      <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+        <TextBlock Grid.Column="0" Classes="page-title" Text="{DynamicResource Ui216}" />
+        <ComboBox x:Name="VspMobileCategory" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" IsVisible="False">
+          <ComboBoxItem Content="{DynamicResource VspSectionGeneral}" />
+          <ComboBoxItem Content="{DynamicResource VspSectionVsp1}" />
+          <ComboBoxItem Content="{DynamicResource VspSectionVsp2}" />
+          <ComboBoxItem Content="{DynamicResource VspSectionHeading}" />
+          <ComboBoxItem Content="{DynamicResource VspSectionRoll}" />
+        </ComboBox>
+      </Grid>
+    
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+
+    <TabControl x:Name="VspTabs" Grid.Row="1" Margin="0,5,0,0">
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionGeneral}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12">
+            <Grid x:Name="OverviewGrid" ColumnDefinitions="244,*" RowDefinitions="Auto,Auto">
+              <StackPanel x:Name="ConfigurationStack" Grid.Column="0" Spacing="10">
+                <Border Classes="panel" CornerRadius="5" Padding="14,12">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="section-title" FontSize="14" Text="{DynamicResource Ui234}" />
+                    <TextBlock Text="{Binding VspLayoutName}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" CornerRadius="5" Padding="14,12">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="section-title" FontSize="14" Text="{DynamicResource VspAdvanced}" />
+                    <CheckBox x:Name="RollStabilizationGeneralCheckbox" ui:ParameterHint.Parameter="VRS_ENABLE" Content="{DynamicResource Ui170}" IsEnabled="False" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <Border x:Name="VesselPreviewCard" Grid.Column="1" Margin="12,0,0,0"
+                      Classes="panel" CornerRadius="5" Padding="14,12" ClipToBounds="False">
+                <Grid RowDefinitions="Auto,*">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="section-title" FontSize="14" VerticalAlignment="Center"
+                               Text="{DynamicResource VspInstallationPreview}" />
+                    <Button x:Name="VesselLayoutSettingsShortcut" Grid.Column="1" Classes="compact" Width="28" Height="26"
+                            HorizontalAlignment="Right" Padding="0" Content="⚙"
+                            ToolTip.Tip="{DynamicResource VesselLayoutJumpSettings}" Click="OpenLayoutSettings_Click" />
+                  </Grid>
+                  <views:VesselPreviewControl x:Name="SharedVesselPreview" Grid.Row="1" Margin="0,9,0,0" Height="208"
+                                              VesselModel="{Binding VesselPreview}" />
+                </Grid>
+              </Border>
+            </Grid>
+
+            <Grid x:Name="PropellerCardsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+              <Border x:Name="Vsp1Card" Grid.Column="0" Margin="0,0,6,0"
+                      Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="Vsp1Title" Classes="section-title" FontSize="19" Text="{DynamicResource Ui219}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" FontWeight="SemiBold" Text="{DynamicResource Ui155}" />
+                      <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" FontWeight="SemiBold" Text="---" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid x:Name="Vsp1ContentGrid" ColumnDefinitions="*,156" RowDefinitions="Auto,Auto">
+                    <StackPanel x:Name="Vsp1GraphicStack" Grid.Column="0" Spacing="3" HorizontalAlignment="Center">
+                    <Viewbox x:Name="Vsp1Viewbox" Width="290" Height="290"
+                             HorizontalAlignment="Center" VerticalAlignment="Top" Stretch="Uniform" StretchDirection="Both">
+                      <Border Width="300" Height="300" Background="Black" CornerRadius="5" ClipToBounds="True">
+                        <Grid>
+                          <propeller:VoithSchneiderPropellerControl x:Name="Vsp1Propeller"
+                                                                     ForceScalePercent="{Binding Settings.ForceScalePercent}"
+                                                                     ShowResultantForce="{Binding Settings.ShowResultantForce}"
+                                                                     ShowMappedThrust="{Binding Settings.ShowMappedThrust}"
+                                                                     RodX="{Binding Vsp1.RodX, Mode=TwoWay}"
+                                                                     RodY="{Binding Vsp1.RodY, Mode=TwoWay}"
+                                                                     RodCenterX="{Binding Vsp1.RodCenterX, Mode=TwoWay}"
+                                                                     RodCenterY="{Binding Vsp1.RodCenterY, Mode=TwoWay}"
+                                                                     LimiterRadius="{Binding Vsp1.LimiterRadius, Mode=TwoWay}"
+                                                                     DirectionCW="{Binding Vsp1.DirectionCw, Mode=TwoWay}"
+                                                                     RollStabilizationActive="{Binding Vsp1.RollStabilizationActive}"
+                                                                     RollStabilizationAngleDegrees="{Binding Vsp1.RollStabilizationAngleDegrees}"
+                                                                     MappedThrustDirectionDegrees="{Binding Vsp1.MappedThrustDirectionDegrees}"
+                                                                     MappedThrustMagnitude="{Binding Vsp1.MappedThrustMagnitude}" />
+                          <Path Width="32" Height="30" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                Margin="0,6,0,0" Stretch="None" IsHitTestVisible="False"
+                                Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="3"
+                                StrokeLineCap="Round" StrokeJoin="Round"
+                                Data="M 16,27 L 16,3 M 6,13 L 16,3 L 26,13" />
+                          <Grid ColumnDefinitions="*,Auto" Margin="12,0,12,9" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                            <StackPanel Grid.Column="0">
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{DynamicResource Ui153}" />
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding #Vsp1Propeller.RodX}" />
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{DynamicResource Ui154}" />
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding #Vsp1Propeller.RodY}" />
+                              </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                              <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{DynamicResource Ui093}" />
+                              <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding #Vsp1Propeller.LimiterRadius}" />
+                            </StackPanel>
+                          </Grid>
+                        </Grid>
+                      </Border>
+                    </Viewbox>
+                    <!-- Four stable authority rows, with MAG/AZ always visible beside them. -->
+                    <Grid Margin="8,3,8,0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <StackPanel Spacing="0" Grid.Column="0" HorizontalAlignment="Left">
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp1.IsManualAuthorityActive}" Text="{DynamicResource VspAuthorityManual}" />
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp1.IsHeadingAuthorityActive}" Text="{DynamicResource VspAuthorityHeading}" />
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp1.IsDpAuthorityActive}" Text="{DynamicResource VspAuthorityDp}" />
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp1.IsRollAuthorityActive}" Text="{DynamicResource VspAuthorityRoll}" />
+                      <TextBlock Height="18" Classes="propulsion-status alert" Classes.active="{Binding Vsp1.IsGuardAuthorityActive}" Text="{DynamicResource VspAuthorityGuard}" />
+                      <TextBlock Height="18" Margin="0,5,0,0" Classes="propulsion-status"
+                                 Classes.active="{Binding Vsp1.HasVectorStatus}"
+                                 Text="{Binding Vsp1.VectorStatusText}" />
+                      <TextBlock Classes="muted" Text="{Binding Vsp1.AuthorityDisplay}" TextWrapping="Wrap" />
+                    </StackPanel>
+                      <StackPanel Grid.Column="1" Margin="0,2,0,0" Spacing="5" HorizontalAlignment="Right">
+                        <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Classes="vsp-thrust-readout"
+                                   Classes.accent="{Binding Settings.UseAccentThrustReadouts}"
+                                   Text="{Binding Vsp1.MappedMagnitudeText}" />
+                        <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Classes="vsp-thrust-readout"
+                                   Classes.accent="{Binding Settings.UseAccentThrustReadouts}"
+                                   Text="{Binding Vsp1.MappedAzimuthText}" />
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                    <StackPanel x:Name="Vsp1SettingsPanel" Grid.Column="1" Margin="12,0,0,0" Spacing="6">
+                      <TextBlock Classes="section-title" Text="{DynamicResource Ui221}" TextWrapping="Wrap" />
+                      <TextBlock Margin="0,5,0,0" Text="{DynamicResource Ui168}" />
+                      <NumericUpDown x:Name="Vsp1OverviewRodCenterX" Width="136" HorizontalAlignment="Left" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                     ui:ParameterHint.Parameter="VSP1_X_C"
+                                     Value="{Binding #Vsp1Propeller.RodCenterX, Mode=TwoWay}" />
+                      <TextBlock Margin="0,4,0,0" Text="{DynamicResource Ui169}" />
+                      <NumericUpDown x:Name="Vsp1OverviewRodCenterY" Width="136" HorizontalAlignment="Left" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                     ui:ParameterHint.Parameter="VSP1_Y_C"
+                                     Value="{Binding #Vsp1Propeller.RodCenterY, Mode=TwoWay}" />
+                      <TextBlock Margin="0,4,0,0" Text="{DynamicResource Ui099}" />
+                      <NumericUpDown x:Name="Vsp1OverviewLimiterRadius" Width="136" HorizontalAlignment="Left" Minimum="10" Maximum="250" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                     ui:ParameterHint.Parameter="VSP1_LIM"
+                                     Value="{Binding #Vsp1Propeller.LimiterRadius, Mode=TwoWay}" />
+                      <CheckBox x:Name="Vsp1DirectionCheckbox" ui:ParameterHint.Parameter="VSP1_DIR" IsEnabled="{Binding CanEditVehicleConfiguration}" Margin="0,6,0,0" Content="{DynamicResource Ui054}" />
+                      <Button x:Name="Vsp1AdvancedButton" Margin="0,6,0,0" Width="136" HorizontalAlignment="Left"
+                              Classes="compact" Content="{DynamicResource VspOpenSettings}" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="Vsp2Card" Grid.Column="1" Margin="6,0,0,0"
+                      Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="Vsp2Title" Classes="section-title" FontSize="19" Text="{DynamicResource Ui222}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" FontWeight="SemiBold" Text="{DynamicResource Ui155}" />
+                      <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" FontWeight="SemiBold" Text="---" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid x:Name="Vsp2ContentGrid" ColumnDefinitions="*,156" RowDefinitions="Auto,Auto">
+                    <StackPanel x:Name="Vsp2GraphicStack" Grid.Column="0" Spacing="3" HorizontalAlignment="Center">
+                    <Viewbox x:Name="Vsp2Viewbox" Width="290" Height="290"
+                             HorizontalAlignment="Center" VerticalAlignment="Top" Stretch="Uniform" StretchDirection="Both">
+                      <Border Width="300" Height="300" Background="Black" CornerRadius="5" ClipToBounds="True">
+                        <Grid>
+                          <propeller:VoithSchneiderPropellerControl x:Name="Vsp2Propeller"
+                                                                     ForceScalePercent="{Binding Settings.ForceScalePercent}"
+                                                                     ShowResultantForce="{Binding Settings.ShowResultantForce}"
+                                                                     ShowMappedThrust="{Binding Settings.ShowMappedThrust}"
+                                                                     RodX="{Binding Vsp2.RodX, Mode=TwoWay}"
+                                                                     RodY="{Binding Vsp2.RodY, Mode=TwoWay}"
+                                                                     RodCenterX="{Binding Vsp2.RodCenterX, Mode=TwoWay}"
+                                                                     RodCenterY="{Binding Vsp2.RodCenterY, Mode=TwoWay}"
+                                                                     LimiterRadius="{Binding Vsp2.LimiterRadius, Mode=TwoWay}"
+                                                                     DirectionCW="{Binding Vsp2.DirectionCw, Mode=TwoWay}"
+                                                                     RollStabilizationActive="{Binding Vsp2.RollStabilizationActive}"
+                                                                     RollStabilizationAngleDegrees="{Binding Vsp2.RollStabilizationAngleDegrees}"
+                                                                     MappedThrustDirectionDegrees="{Binding Vsp2.MappedThrustDirectionDegrees}"
+                                                                     MappedThrustMagnitude="{Binding Vsp2.MappedThrustMagnitude}" />
+                          <Path Width="32" Height="30" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                Margin="0,6,0,0" Stretch="None" IsHitTestVisible="False"
+                                Stroke="{DynamicResource VektorGraphAccentBrush}" StrokeThickness="3"
+                                StrokeLineCap="Round" StrokeJoin="Round"
+                                Data="M 16,27 L 16,3 M 6,13 L 16,3 L 26,13" />
+                          <Grid ColumnDefinitions="*,Auto" Margin="12,0,12,9" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                            <StackPanel Grid.Column="0">
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{DynamicResource Ui153}" />
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding #Vsp2Propeller.RodX}" />
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{DynamicResource Ui154}" />
+                                <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding #Vsp2Propeller.RodY}" />
+                              </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                              <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{DynamicResource Ui093}" />
+                              <TextBlock Foreground="{DynamicResource VektorGraphAccentBrush}" Text="{Binding #Vsp2Propeller.LimiterRadius}" />
+                            </StackPanel>
+                          </Grid>
+                        </Grid>
+                      </Border>
+                    </Viewbox>
+                    <!-- Four stable authority rows, with MAG/AZ always visible beside them. -->
+                    <Grid Margin="8,3,8,0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <StackPanel Spacing="0" Grid.Column="0" HorizontalAlignment="Left">
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp2.IsManualAuthorityActive}" Text="{DynamicResource VspAuthorityManual}" />
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp2.IsHeadingAuthorityActive}" Text="{DynamicResource VspAuthorityHeading}" />
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp2.IsDpAuthorityActive}" Text="{DynamicResource VspAuthorityDp}" />
+                      <TextBlock Height="18" Classes="propulsion-status" Classes.active="{Binding Vsp2.IsRollAuthorityActive}" Text="{DynamicResource VspAuthorityRoll}" />
+                      <TextBlock Height="18" Classes="propulsion-status alert" Classes.active="{Binding Vsp2.IsGuardAuthorityActive}" Text="{DynamicResource VspAuthorityGuard}" />
+                      <TextBlock Height="18" Margin="0,5,0,0" Classes="propulsion-status"
+                                 Classes.active="{Binding Vsp2.HasVectorStatus}"
+                                 Text="{Binding Vsp2.VectorStatusText}" />
+                      <TextBlock Classes="muted" Text="{Binding Vsp2.AuthorityDisplay}" TextWrapping="Wrap" />
+                    </StackPanel>
+                      <StackPanel Grid.Column="1" Margin="0,2,0,0" Spacing="5" HorizontalAlignment="Right">
+                        <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Classes="vsp-thrust-readout"
+                                   Classes.accent="{Binding Settings.UseAccentThrustReadouts}"
+                                   Text="{Binding Vsp2.MappedMagnitudeText}" />
+                        <TextBlock FontFamily="Consolas" FontWeight="SemiBold" Classes="vsp-thrust-readout"
+                                   Classes.accent="{Binding Settings.UseAccentThrustReadouts}"
+                                   Text="{Binding Vsp2.MappedAzimuthText}" />
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                    <StackPanel x:Name="Vsp2SettingsPanel" Grid.Column="1" Margin="12,0,0,0" Spacing="6">
+                      <TextBlock Classes="section-title" Text="{DynamicResource Ui224}" TextWrapping="Wrap" />
+                      <TextBlock Margin="0,5,0,0" Text="{DynamicResource Ui168}" />
+                      <NumericUpDown x:Name="Vsp2OverviewRodCenterX" Width="136" HorizontalAlignment="Left" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                     ui:ParameterHint.Parameter="VSP2_X_C"
+                                     Value="{Binding #Vsp2Propeller.RodCenterX, Mode=TwoWay}" />
+                      <TextBlock Margin="0,4,0,0" Text="{DynamicResource Ui169}" />
+                      <NumericUpDown x:Name="Vsp2OverviewRodCenterY" Width="136" HorizontalAlignment="Left" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                     ui:ParameterHint.Parameter="VSP2_Y_C"
+                                     Value="{Binding #Vsp2Propeller.RodCenterY, Mode=TwoWay}" />
+                      <TextBlock Margin="0,4,0,0" Text="{DynamicResource Ui099}" />
+                      <NumericUpDown x:Name="Vsp2OverviewLimiterRadius" Width="136" HorizontalAlignment="Left" Minimum="10" Maximum="250" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                     ui:ParameterHint.Parameter="VSP2_LIM"
+                                     Value="{Binding #Vsp2Propeller.LimiterRadius, Mode=TwoWay}" />
+                      <CheckBox x:Name="Vsp2DirectionCheckbox" ui:ParameterHint.Parameter="VSP2_DIR" IsEnabled="{Binding CanEditVehicleConfiguration}" Margin="0,6,0,0" Content="{DynamicResource Ui054}" />
+                      <Button x:Name="Vsp2AdvancedButton" Margin="0,6,0,0" Width="136" HorizontalAlignment="Left"
+                              Classes="compact" Content="{DynamicResource VspOpenSettings}" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Grid>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionVsp1}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1050" HorizontalAlignment="Left">
+            <TextBlock Classes="page-title" Text="{DynamicResource VspSectionVsp1}" />
+            <TextBlock Classes="muted" Text="{DynamicResource VspVehicleEditingUnavailable}"
+                       IsVisible="{Binding !CanEditVehicleConfiguration}" TextWrapping="Wrap" />
+            <Grid x:Name="Vsp1SectionGrid" ColumnDefinitions="*,14,*" RowDefinitions="Auto,Auto">
+              <Border x:Name="Vsp1CalibrationCard" Grid.Column="0" Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="7">
+                  <TextBlock Classes="section-title" Text="{DynamicResource VspCalibration}" />
+                  <Grid ColumnDefinitions="170,150" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Ui168}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Vsp1SectionRodCenterX" Grid.Row="0" Grid.Column="1" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                   ui:ParameterHint.Parameter="VSP1_X_C"
+                                   Value="{Binding Vsp1.RodCenterX, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui169}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Vsp1SectionRodCenterY" Grid.Row="1" Grid.Column="1" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                   ui:ParameterHint.Parameter="VSP1_Y_C"
+                                   Value="{Binding Vsp1.RodCenterY, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Ui099}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Vsp1SectionLimiterRadius" Grid.Row="2" Grid.Column="1" Minimum="10" Maximum="250" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                   ui:ParameterHint.Parameter="VSP1_LIM"
+                                   Value="{Binding Vsp1.LimiterRadius, Mode=TwoWay}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border x:Name="Vsp1RotationCard" Grid.Column="2" Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="section-title" Text="{DynamicResource VspRotation}" />
+                  <CheckBox x:Name="Vsp1SectionDirectionCheckbox" ui:ParameterHint.Parameter="VSP1_DIR" IsEnabled="{Binding CanEditVehicleConfiguration}" Content="{DynamicResource Ui054}" />
+                  <TextBlock Classes="muted" Text="VSP1_DIR · 0 = CW, 1 = CCW" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border Classes="panel" CornerRadius="5" Padding="14,12" IsVisible="{Binding Vsp1Vector.HasMode}">
+              <StackPanel Spacing="9">
+                <TextBlock Classes="section-title" Text="{DynamicResource VspVectorControlTitle}" />
+                <CheckBox ui:ParameterHint.Parameter="VSP1_VMODE" Content="{DynamicResource VspVectorModeEnable}"
+                          IsEnabled="{Binding Vsp1Vector.CanEditMode}" IsChecked="{Binding Vsp1Vector.VectorEnabled, Mode=TwoWay}" />
+                <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{Binding Vsp1Vector.ModeStatus}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding Vsp1Vector.ModeDescription}" />
+                <Grid ColumnDefinitions="190,155" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                  <TextBlock Text="{DynamicResource VspVectorDeadband}" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Column="1" ui:ParameterHint.Parameter="VSP1_VDB" Minimum="0" Maximum="250" Increment="1" FormatString="F0"
+                                 IsEnabled="{Binding Vsp1Vector.Deadband.CanEdit}" Value="{Binding Vsp1Vector.Deadband.Value, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="1" Text="{DynamicResource VspVectorSlew}" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" ui:ParameterHint.Parameter="VSP1_VSLEW" Minimum="0.01" Maximum="100" Increment="0.01" FormatString="F2"
+                                 IsEnabled="{Binding Vsp1Vector.Slew.CanEdit}" Value="{Binding Vsp1Vector.Slew.Value, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="2" Text="{DynamicResource VspVectorInstallation}" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="1" ui:ParameterHint.Parameter="VSP1_MAP_ANG" Minimum="0" Maximum="359.99" Increment="0.1" FormatString="F2"
+                                 IsEnabled="{Binding Vsp1Vector.MapAngle.CanEdit}" Value="{Binding Vsp1Vector.MapAngle.Value, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{DynamicResource VspVectorModeHelp}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <views:VspGovernorCard DataContext="{Binding Vsp1Governor}" />
+            <Border Classes="panel" Padding="14,12" CornerRadius="5" IsVisible="{Binding VspGovernor.IsAvailable}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource VspGovernorSettings}" />
+                <TextBlock Classes="muted" Text="{DynamicResource VspGovernorHelp}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{DynamicResource VspGovernorStartupHelp}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding VspGovernor.Settings}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,4" IsVisible="{Binding IsAvailable}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" FontSize="11" Text="{Binding Units}" />
+                      </StackPanel>
+                      <NumericUpDown Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                                     Increment="{Binding Step}" FormatString="{Binding Format}" ClipValueToMinMax="False"
+                                     Value="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                     ui:ParameterHint.Parameter="{Binding Name}" AutomationProperties.Name="{Binding Label}" />
+                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding ShowFeedback}" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <ContentControl x:Name="Vsp1AdditionalSettingsHost" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionVsp2}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1050" HorizontalAlignment="Left">
+            <TextBlock Classes="page-title" Text="{DynamicResource VspSectionVsp2}" />
+            <TextBlock Classes="muted" Text="{DynamicResource VspVehicleEditingUnavailable}"
+                       IsVisible="{Binding !CanEditVehicleConfiguration}" TextWrapping="Wrap" />
+            <Grid x:Name="Vsp2SectionGrid" ColumnDefinitions="*,14,*" RowDefinitions="Auto,Auto">
+              <Border x:Name="Vsp2CalibrationCard" Grid.Column="0" Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="7">
+                  <TextBlock Classes="section-title" Text="{DynamicResource VspCalibration}" />
+                  <Grid ColumnDefinitions="170,150" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Ui168}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Vsp2SectionRodCenterX" Grid.Row="0" Grid.Column="1" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                   ui:ParameterHint.Parameter="VSP2_X_C"
+                                   Value="{Binding Vsp2.RodCenterX, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui169}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Vsp2SectionRodCenterY" Grid.Row="1" Grid.Column="1" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                   ui:ParameterHint.Parameter="VSP2_Y_C"
+                                   Value="{Binding Vsp2.RodCenterY, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Ui099}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Vsp2SectionLimiterRadius" Grid.Row="2" Grid.Column="1" Minimum="10" Maximum="250" Increment="1" FormatString="F0" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                                   ui:ParameterHint.Parameter="VSP2_LIM"
+                                   Value="{Binding Vsp2.LimiterRadius, Mode=TwoWay}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border x:Name="Vsp2RotationCard" Grid.Column="2" Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="section-title" Text="{DynamicResource VspRotation}" />
+                  <CheckBox x:Name="Vsp2SectionDirectionCheckbox" ui:ParameterHint.Parameter="VSP2_DIR" IsEnabled="{Binding CanEditVehicleConfiguration}" Content="{DynamicResource Ui054}" />
+                  <TextBlock Classes="muted" Text="VSP2_DIR · 0 = CW, 1 = CCW" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border Classes="panel" CornerRadius="5" Padding="14,12" IsVisible="{Binding Vsp2Vector.HasMode}">
+              <StackPanel Spacing="9">
+                <TextBlock Classes="section-title" Text="{DynamicResource VspVectorControlTitle}" />
+                <CheckBox ui:ParameterHint.Parameter="VSP2_VMODE" Content="{DynamicResource VspVectorModeEnable}"
+                          IsEnabled="{Binding Vsp2Vector.CanEditMode}" IsChecked="{Binding Vsp2Vector.VectorEnabled, Mode=TwoWay}" />
+                <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{Binding Vsp2Vector.ModeStatus}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding Vsp2Vector.ModeDescription}" />
+                <Grid ColumnDefinitions="190,155" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                  <TextBlock Text="{DynamicResource VspVectorDeadband}" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Column="1" ui:ParameterHint.Parameter="VSP2_VDB" Minimum="0" Maximum="250" Increment="1" FormatString="F0"
+                                 IsEnabled="{Binding Vsp2Vector.Deadband.CanEdit}" Value="{Binding Vsp2Vector.Deadband.Value, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="1" Text="{DynamicResource VspVectorSlew}" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" ui:ParameterHint.Parameter="VSP2_VSLEW" Minimum="0.01" Maximum="100" Increment="0.01" FormatString="F2"
+                                 IsEnabled="{Binding Vsp2Vector.Slew.CanEdit}" Value="{Binding Vsp2Vector.Slew.Value, Mode=TwoWay}" />
+                  <TextBlock Grid.Row="2" Text="{DynamicResource VspVectorInstallation}" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="1" ui:ParameterHint.Parameter="VSP2_MAP_ANG" Minimum="0" Maximum="359.99" Increment="0.1" FormatString="F2"
+                                 IsEnabled="{Binding Vsp2Vector.MapAngle.CanEdit}" Value="{Binding Vsp2Vector.MapAngle.Value, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{DynamicResource VspVectorModeHelp}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <views:VspGovernorCard DataContext="{Binding Vsp2Governor}" />
+            <Border Classes="panel" Padding="14,12" CornerRadius="5" IsVisible="{Binding VspGovernor.IsAvailable}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource VspGovernorSettings}" />
+                <TextBlock Classes="muted" Text="{DynamicResource VspGovernorHelp}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{DynamicResource VspGovernorStartupHelp}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding VspGovernor.Settings}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,4" IsVisible="{Binding IsAvailable}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" FontSize="11" Text="{Binding Units}" />
+                      </StackPanel>
+                      <NumericUpDown Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                                     Increment="{Binding Step}" FormatString="{Binding Format}" ClipValueToMinMax="False"
+                                     Value="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                     ui:ParameterHint.Parameter="{Binding Name}" AutomationProperties.Name="{Binding Label}" />
+                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding ShowFeedback}" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <ContentControl x:Name="Vsp2AdditionalSettingsHost" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionHeading}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1050" HorizontalAlignment="Left">
+            <TextBlock Classes="page-title" Text="{DynamicResource VspSectionHeading}" />
+            <views:HeadingHoldCard />
+            <Border Classes="panel" Padding="12" IsVisible="{Binding VspAllocatorSettings.IsAvailable}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource VspAllocatorSettingsTitle}" />
+                <TextBlock Classes="muted" Text="{DynamicResource VspAllocatorSettingsHelp}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding VspAllocatorSettings.Settings}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,4" IsVisible="{Binding IsAvailable}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" FontSize="11" Text="{Binding Name}" />
+                        <TextBlock Classes="muted" FontSize="11" Text="{Binding Units}" />
+                      </StackPanel>
+                      <NumericUpDown Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                                     Increment="{Binding Step}" FormatString="{Binding Format}" ClipValueToMinMax="False"
+                                     Value="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                     ui:ParameterHint.Parameter="{Binding Name}" AutomationProperties.Name="{Binding Label}" />
+                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding ShowFeedback}" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionRoll}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1050" HorizontalAlignment="Left">
+            <TextBlock Classes="page-title" Text="{DynamicResource Ui170}" />
+            <TextBlock Classes="muted" Text="{DynamicResource VspVehicleEditingUnavailable}"
+                       IsVisible="{Binding !CanEditVehicleConfiguration}" TextWrapping="Wrap" />
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="section-title" Text="{DynamicResource VspRollControl}" />
+                <CheckBox x:Name="RollStabilizationEnabledCheckbox" ui:ParameterHint.Parameter="VRS_ENABLE" Content="{DynamicResource VspRollEnable}" IsEnabled="False" />
+                <TextBlock Classes="muted" Text="VRS_ENABLE" />
+                <TextBlock Classes="muted" Text="{DynamicResource VspVectorRollHelp}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Grid x:Name="RollAnglesGrid" ColumnDefinitions="*,14,*" RowDefinitions="Auto,Auto">
+              <Border x:Name="RollVsp1Card" Grid.Column="0" Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="section-title" Text="{DynamicResource Ui219}" />
+                  <TextBlock Text="{DynamicResource VspRollAngle}" Classes="muted" />
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource VektorGraphAccentBrush}"
+                               Text="{Binding Vsp1.RollStabilizationAngleDegrees}" />
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource VektorGraphAccentBrush}" Text="°" />
+                  </StackPanel>
+                  <TextBlock Text="VSP1_RS_ANG" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+                </StackPanel>
+              </Border>
+              <Border x:Name="RollVsp2Card" Grid.Column="2" Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="section-title" Text="{DynamicResource Ui222}" />
+                  <TextBlock Text="{DynamicResource VspRollAngle}" Classes="muted" />
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource VektorGraphAccentBrush}"
+                               Text="{Binding Vsp2.RollStabilizationAngleDegrees}" />
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource VektorGraphAccentBrush}" Text="°" />
+                  </StackPanel>
+                  <TextBlock Text="VSP2_RS_ANG" Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.HeadingHoldCard">
+  <StackPanel Spacing="10">
+    <views:NavigationStatusCard />
+    <Border Classes="panel subtle" Padding="10" IsVisible="{Binding Navigation.IsSupported}">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="section-title" Text="{DynamicResource VspHeadingHold}" />
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+          <TextBlock Grid.Row="0" Classes="muted" Text="{DynamicResource NavActualHeading}" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Navigation.ActualHeading}" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource NavTargetHeading}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Navigation.TargetHeading}" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="2" Classes="muted" Text="{DynamicResource NavHeadingError}" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Navigation.HeadingError}" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="3" Classes="muted" Text="{DynamicResource NavYaw}" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Navigation.Yaw}" TextWrapping="Wrap" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

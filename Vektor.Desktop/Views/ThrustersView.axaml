@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Vektor.Desktop.Services"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.ThrustersView">
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="toolbar page-header">
+      <StackPanel Spacing="3">
+        <TextBlock Classes="page-title" Text="{DynamicResource ThrustersTitle}" />
+        <ComboBox x:Name="ThrustersMobileCategory" IsVisible="False">
+          <ComboBoxItem Content="{DynamicResource VspSectionGeneral}" />
+          <ComboBoxItem Content="{DynamicResource ThrustersBow}" />
+          <ComboBoxItem Content="{DynamicResource ThrustersStern}" />
+        </ComboBox>
+        <views:SpecialistStatusHeader />
+      </StackPanel>
+    </Border>
+    <TabControl x:Name="ThrustersTabs" Grid.Row="1" Margin="0,5,0,0">
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionGeneral}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1440">
+            <TextBlock Classes="page-title" Text="{DynamicResource ThrustersOverview}" />
+            <TextBlock Text="{DynamicResource ThrOverviewHelp}" TextWrapping="Wrap" />
+            <Grid x:Name="ThrustersOverviewGrid" ColumnDefinitions="*,14,*" RowDefinitions="Auto,Auto">
+              <Border x:Name="BowOverviewCard" Classes="panel" Padding="14,12" CornerRadius="5">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="section-title" Text="{DynamicResource ThrustersBow}" />
+                  <TextBlock FontSize="24" Text="{Binding BowThruster.Output}" />
+                  <views:ThrusterStatusRows DataContext="{Binding BowThruster}" />
+                </StackPanel>
+              </Border>
+              <Border x:Name="SternOverviewCard" Grid.Column="2" Classes="panel" Padding="14,12" CornerRadius="5">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="section-title" Text="{DynamicResource ThrustersStern}" />
+                  <TextBlock FontSize="24" Text="{Binding SternThruster.Output}" />
+                  <views:ThrusterStatusRows DataContext="{Binding SternThruster}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border Classes="panel" Padding="14,12" CornerRadius="5">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource ThrustersTelemetry}" />
+                <TextBlock Text="{DynamicResource ThrTelemetryHelp}" TextWrapping="Wrap" />
+                <NumericUpDown ui:ParameterHint.Parameter="THR_TEL_HZ" Width="145" HorizontalAlignment="Left"
+                               Minimum="0" Maximum="50" Increment="1" FormatString="F0"
+                               IsEnabled="{Binding CanEditThrusterTelemetry}" Value="{Binding ThrusterTelemetryRateHz, Mode=TwoWay}" />
+                <TextBlock Text="{Binding ThrusterTelemetryFeedback}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Navigation.ReportedState}" />
+                <TextBlock Text="{Binding Navigation.Reasons}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="muted" Text="{DynamicResource ThrInterlockHelp}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{DynamicResource ThrGateHelp}" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource ThrustersBow}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1440">
+            <TextBlock Classes="page-title" Text="{DynamicResource ThrustersBow}" />
+            <views:ThrusterDetailsView DataContext="{Binding BowThruster}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Classes="hardware-tab" Header="{DynamicResource ThrustersStern}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="12" MaxWidth="1440">
+            <TextBlock Classes="page-title" Text="{DynamicResource ThrustersStern}" />
+            <views:ThrusterDetailsView DataContext="{Binding SternThruster}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

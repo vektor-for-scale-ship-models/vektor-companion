@@ -1,0 +1,157 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Vektor.Desktop.Services"
+             xmlns:views="using:Vektor.Desktop.Views"
+             x:Class="Vektor.Desktop.Views.AzipodView">
+  <UserControl.Resources>
+    <DataTemplate x:Key="AzipodCalibrationTemplate">
+      <StackPanel Spacing="8" IsVisible="{Binding HasSettings}">
+        <TextBlock Classes="muted" IsVisible="{Binding IsOfflinePreview}"
+                   Text="{DynamicResource AzipodCalibrationOffline}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" IsVisible="{Binding !IsOfflinePreview}"
+                   Text="{DynamicResource AzipodCalibrationReboot}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{DynamicResource AzipodCalibrationHelp}" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding DisplayedSettings}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="*,150" RowDefinitions="Auto,Auto" ColumnSpacing="8"
+                    Margin="0,3" IsVisible="{Binding IsAvailable}">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="11" Text="{Binding Name}" />
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                               Increment="{Binding Step}" FormatString="{Binding Format}"
+                               Value="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                               ui:ParameterHint.Parameter="{Binding Name}" AutomationProperties.Name="{Binding Label}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding ShowFeedback}"
+                           Text="{Binding Status}" TextWrapping="Wrap" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Classes="toolbar page-header">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="page-title" Text="{DynamicResource AzipodTitle}" />
+          <views:SpecialistStatusHeader />
+        </StackPanel>
+        <Button x:Name="StopAzipodMotor" Grid.Column="1" VerticalAlignment="Center" DataContext="{Binding SelectedAzipodTest}"
+                Content="{DynamicResource AziTestStop}" IsVisible="{Binding IsActive, FallbackValue=False}"
+                Click="StopMotor_Click" />
+        <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" DataContext="{Binding SelectedAzipodTest}"
+                   IsVisible="{Binding HasSetup, FallbackValue=False}" ItemSpacing="6" LineSpacing="4">
+          <Button x:Name="ApplyCalibrationDraft" Content="{Binding DraftAction}" IsEnabled="{Binding CanApply}" Click="SaveDraft_Click" />
+          <Button Content="{DynamicResource AziTestDiscard}" IsEnabled="{Binding CanDiscard}" Click="DiscardDraft_Click" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding DraftStatus}" IsVisible="{Binding HasDraftChanges}" TextWrapping="Wrap" MaxWidth="{Binding $parent[WrapPanel].Bounds.Width}" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+
+    <TabControl x:Name="AzipodSections" Grid.Row="1" Margin="0,5,0,0">
+      <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionGeneral}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="12" Spacing="12">
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="7">
+                <TextBlock Classes="section-title" Text="{DynamicResource AzipodAftPreview}" />
+                <views:AzipodLayoutPreview Height="210" />
+                <Grid x:Name="OverviewStatusGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                  <views:AzipodStatusView DataContext="{Binding Azi1Test.Diagnostics}" />
+                  <views:AzipodStatusView x:Name="OverviewStarboardStatus" Grid.Column="1" DataContext="{Binding Azi2Test.Diagnostics}" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{DynamicResource AzipodLayoutDetail}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="7">
+                <TextBlock Classes="section-title" Text="{DynamicResource AzipodFirmwareStatus}" />
+                <TextBlock Text="{Binding AzipodFirmwareDetail}" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding SupportsAziCalibration}" Classes="muted"
+                           Text="{DynamicResource AzipodRoutingHelp}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource AzipodPortTitle}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="12" MaxWidth="1280" Spacing="12">
+            <views:AzipodTestView x:Name="Azi1TestPanel" DataContext="{Binding Azi1Test}" IsVisible="{Binding IsVisible}" />
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource AzipodPortTitle}" />
+                <TextBlock Text="{DynamicResource AzipodLogicalInputs}" FontWeight="SemiBold" />
+                <TextBlock FontFamily="Consolas" Text="AZI1.X_IN   AZI1.Y_IN" />
+                <TextBlock Text="{DynamicResource AzipodLogicalOutputs}" FontWeight="SemiBold" />
+                <TextBlock FontFamily="Consolas" Text="AZI1.AZ_OUT   AZI1.MOT_OUT" />
+              </StackPanel>
+            </Border>
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource AzipodConfiguration}" />
+                <ContentControl Content="{Binding Azi1Calibration}" ContentTemplate="{StaticResource AzipodCalibrationTemplate}" />
+                <CheckBox IsVisible="{Binding HasAzi1Enable}" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                          IsChecked="{Binding Azi1ReservedEnabled, Mode=TwoWay}"
+                          Content="{DynamicResource AzipodReservedEnable}" ui:ParameterHint.Parameter="AZI1_ENABLE" />
+                <TextBlock Classes="muted" IsVisible="{Binding HasAzi1Enable}" Text="{Binding Azi1EnableStatus}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding !Azi1Calibration.HasSettings}">
+                  <TextBlock Classes="muted" IsVisible="{Binding !HasAzi1Enable}"
+                             Text="{DynamicResource AzipodParameterUnavailable}" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource AzipodStarboardTitle}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="12" MaxWidth="1280" Spacing="12">
+            <views:AzipodTestView x:Name="Azi2TestPanel" DataContext="{Binding Azi2Test}" IsVisible="{Binding IsVisible}" />
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource AzipodStarboardTitle}" />
+                <TextBlock Text="{DynamicResource AzipodLogicalInputs}" FontWeight="SemiBold" />
+                <TextBlock FontFamily="Consolas" Text="AZI2.X_IN   AZI2.Y_IN" />
+                <TextBlock Text="{DynamicResource AzipodLogicalOutputs}" FontWeight="SemiBold" />
+                <TextBlock FontFamily="Consolas" Text="AZI2.AZ_OUT   AZI2.MOT_OUT" />
+              </StackPanel>
+            </Border>
+            <Border Classes="panel" CornerRadius="5" Padding="14,12">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section-title" Text="{DynamicResource AzipodConfiguration}" />
+                <ContentControl Content="{Binding Azi2Calibration}" ContentTemplate="{StaticResource AzipodCalibrationTemplate}" />
+                <CheckBox IsVisible="{Binding HasAzi2Enable}" IsEnabled="{Binding CanEditVehicleConfiguration}"
+                          IsChecked="{Binding Azi2ReservedEnabled, Mode=TwoWay}"
+                          Content="{DynamicResource AzipodReservedEnable}" ui:ParameterHint.Parameter="AZI2_ENABLE" />
+                <TextBlock Classes="muted" IsVisible="{Binding HasAzi2Enable}" Text="{Binding Azi2EnableStatus}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding !Azi2Calibration.HasSettings}">
+                  <TextBlock Classes="muted" IsVisible="{Binding !HasAzi2Enable}"
+                             Text="{DynamicResource AzipodParameterUnavailable}" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Classes="hardware-tab" Header="{DynamicResource AzipodDemo}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="12" Spacing="12">
+            <TextBlock Classes="warning" Text="{DynamicResource AzipodDemoHelp}" TextWrapping="Wrap" />
+            <Grid x:Name="DemoGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+              <views:AzipodDemoUnitView x:Name="Azi1Demo" />
+              <views:AzipodDemoUnitView x:Name="Azi2Demo" Grid.Column="1" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

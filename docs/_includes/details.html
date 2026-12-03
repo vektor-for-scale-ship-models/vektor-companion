@@ -1,0 +1,6 @@
+<details class="article-details"{% if include.open == true %} open{% endif %}>
+  <summary>{{ include.title | escape }}</summary>
+  <div class="details-body">
+    {{ include.body | markdownify }}
+  </div>
+</details>

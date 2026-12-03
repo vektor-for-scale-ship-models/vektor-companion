@@ -1,0 +1,407 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource VektorWindowBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource VektorBaseFontSize}" />
+    <Setter Property="FontFamily" Value="{DynamicResource VektorUiFontFamily}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+  </Style>
+
+  <Style Selector="UserControl">
+    <Setter Property="FontSize" Value="{DynamicResource VektorBaseFontSize}" />
+    <Setter Property="FontFamily" Value="{DynamicResource VektorUiFontFamily}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+  </Style>
+
+  <Style Selector="TextBlock.propulsion-status">
+    <Setter Property="MinHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+    <Setter Property="Opacity" Value="0.65" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.propulsion-status.active">
+    <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.propulsion-status.alert.active">
+    <Setter Property="Foreground" Value="{DynamicResource VektorErrorBrush}" />
+  </Style>
+
+  <!-- Touch-first host styling. Android gets these automatically; desktop can
+       opt in with VEKTOR_TOUCH_UI=1 to exercise the same layout. -->
+  <Style Selector="Window.touch-ui Button">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+  <Style Selector="Window.touch-ui Button.compact">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="9,5" />
+  </Style>
+  <Style Selector="Window.touch-ui ComboBox">
+    <Setter Property="MinHeight" Value="40" />
+  </Style>
+  <Style Selector="Window.touch-ui ComboBoxItem">
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="Window.touch-ui TextBox:not(#PART_TextBox)">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="7,5" />
+  </Style>
+  <Style Selector="Window.touch-ui CheckBox">
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="Window.touch-ui ListBoxItem">
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="Window.touch-ui TabItem">
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+  <Style Selector="TabItem.touch-nav-item">
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="4,7" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Shared operational state labels: actual operation, warning, draft, idle. -->
+  <Style Selector="TextBlock.feature-state-active">
+    <Setter Property="Foreground" Value="{DynamicResource VektorConnectedBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{DynamicResource VektorFeatureFontSize}" />
+  </Style>
+  <Style Selector="TextBlock.feature-state-warning">
+    <Setter Property="Foreground" Value="{DynamicResource VektorWarningBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{DynamicResource VektorFeatureFontSize}" />
+  </Style>
+  <Style Selector="TextBlock.feature-state-draft">
+    <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource VektorSmallFontSize}" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorControlHeight}" />
+    <Setter Property="Padding" Value="9,3" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorDarkBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="Button.compact">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+
+  <Style Selector="Button.route-endpoint">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="4,1" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorControlHeight}" />
+    <Setter Property="Padding" Value="5,2" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource VektorInputBrush}" />
+  </Style>
+
+  <Style Selector="TextBox.compact">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Height" Value="{DynamicResource VektorCompactControlHeight}" />
+    <Setter Property="Padding" Value="5,1" />
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorControlHeight}" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="NumericUpDown">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorControlHeight}" />
+  </Style>
+
+  <Style Selector="AutoCompleteBox">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorControlHeight}" />
+    <Setter Property="MinWidth" Value="120" />
+  </Style>
+
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="{DynamicResource VektorBaseFontSize}" />
+    <Setter Property="Padding" Value="12,6" />
+  </Style>
+
+  <Style Selector="TabControl.touch-mobile-tabs > TabStrip">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="TabControl.main-tabs > TabStrip > TabItem">
+    <Setter Property="MinWidth" Value="105" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Settings uses a compact horizontal secondary navigation. Keep it visually
+       subordinate to the app rail while giving selected and hover states a clear
+       accent-aware treatment. -->
+  <Style Selector="TabItem.settings-tab">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="Margin" Value="0,0,2,0" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="TabItem.settings-tab /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="TabItem.settings-tab:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+  </Style>
+  <Style Selector="TabItem.settings-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelAltBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+  </Style>
+  <Style Selector="TabItem.settings-tab:selected">
+    <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TabItem.settings-tab:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="TabItem.settings-tab:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+  </Style>
+
+
+  <!-- Hardware categories use the same compact accent-aware secondary navigation
+       as Settings so active and hover states are visually consistent. -->
+  <Style Selector="TabItem.hardware-tab">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="Margin" Value="0,0,2,0" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="TabItem.hardware-tab /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="TabItem.hardware-tab:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+  </Style>
+  <Style Selector="TabItem.hardware-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelAltBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+  </Style>
+  <Style Selector="TabItem.hardware-tab:selected">
+    <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TabItem.hardware-tab:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="TabItem.hardware-tab:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+  </Style>
+
+  <Style Selector="Border.toolbar">
+    <Setter Property="Background" Value="{DynamicResource VektorToolbarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.page-header">
+    <Setter Property="Padding" Value="{DynamicResource VektorPageHeaderPadding}" />
+  </Style>
+  <Style Selector="Border.toolbar.bottom">
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+
+  <Style Selector="Border.statusbar">
+    <Setter Property="Background" Value="{DynamicResource VektorToolbarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="Border.panel.subtle">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelAltBrush}" />
+  </Style>
+
+  <Style Selector="Border.node">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorDarkBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="1" />
+  </Style>
+
+  <Style Selector="Border.node-header">
+    <Setter Property="Background" Value="{DynamicResource VektorHeaderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="6,3" />
+  </Style>
+
+  <Style Selector="TextBlock.page-title">
+    <Setter Property="FontSize" Value="{DynamicResource VektorPageTitleFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TextBlock.section-title">
+    <Setter Property="FontSize" Value="{DynamicResource VektorSectionTitleFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+  </Style>
+
+  <!-- Shared row focus and verified/pending/error presentation for technical editors. -->
+  <Style Selector="DataGrid.operator-table DataGridRow:selected">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+  </Style>
+  <Style Selector="TextBlock.edit-feedback">
+    <Setter Property="Foreground" Value="{DynamicResource VektorMutedTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.edit-feedback.verified">
+    <Setter Property="Foreground" Value="{DynamicResource VektorConnectedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.edit-feedback.pending">
+    <Setter Property="Foreground" Value="{DynamicResource VektorWarningBrush}" />
+  </Style>
+  <Style Selector="TextBlock.edit-feedback.failed">
+    <Setter Property="Foreground" Value="{DynamicResource VektorErrorBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TextBlock.warning">
+    <Setter Property="Foreground" Value="{DynamicResource VektorWarningBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{DynamicResource VektorErrorBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="NumericUpDown.pwm-editor">
+    <Setter Property="MinHeight" Value="{DynamicResource VektorPwmEditorHeight}" />
+    <Setter Property="Height" Value="{DynamicResource VektorPwmEditorHeight}" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <!-- SimpleTheme gives PART_TextBox a local 4px margin on each side. Its
+       content must therefore be 18px tall to fit a 26px PWM editor exactly. -->
+  <Style Selector="NumericUpDown.pwm-editor /template/ TextBox#PART_TextBox">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="{DynamicResource VektorPwmEditorInnerHeight}" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+  </Style>
+
+  <!-- SimpleTheme defaults DataGrid rows and progress-bar tracks to blue.
+       Use a uniform neutral row surface (RowBackground is supported by
+       Avalonia 11.3 DataGrid; AlternatingRowBackground is not), and reserve
+       the configured accent for indicators and selection states. -->
+  <Style Selector="ProgressBar">
+    <Setter Property="Background" Value="{DynamicResource VektorHeaderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorGraphAccentBrush}" />
+  </Style>
+  <Style Selector="DataGrid">
+    <Setter Property="Background" Value="{DynamicResource VektorPanelBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+    <Setter Property="RowBackground" Value="{DynamicResource VektorPanelBrush}" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="GridLinesVisibility" Value="All" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="RowHeight" Value="{DynamicResource VektorDataGridRowHeight}" />
+    <Setter Property="ColumnHeaderHeight" Value="{DynamicResource VektorDataGridHeaderHeight}" />
+    <Setter Property="CanUserResizeColumns" Value="True" />
+    <Setter Property="CanUserSortColumns" Value="True" />
+  </Style>
+  <!-- A DataGrid selection is painted by a template rectangle, not solely by
+       DataGridRow.Background. Replace its original hardcoded blue fill as well. -->
+  <Style Selector="Window.touch-ui DataGrid">
+    <Setter Property="RowHeight" Value="42" />
+    <Setter Property="ColumnHeaderHeight" Value="40" />
+  </Style>
+  <Style Selector="Window.touch-ui TabItem.settings-tab">
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Padding" Value="12,7" />
+  </Style>
+  <Style Selector="Window.touch-ui TabItem.hardware-tab">
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Padding" Value="12,7" />
+  </Style>
+  <Style Selector="Window.touch-ui NumericUpDown.pwm-editor">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Height" Value="38" />
+  </Style>
+  <Style Selector="Window.touch-ui NumericUpDown.pwm-editor /template/ TextBox#PART_TextBox">
+    <Setter Property="Height" Value="30" />
+  </Style>
+
+  <Style Selector="DataGridRow /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource VektorSelectionBrush}" />
+  </Style>
+  <Style Selector="DataGridRow:selected">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VektorTextBrush}" />
+  </Style>
+
+  <!-- SimpleTheme also paints selected tab *presenters* with the original blue.
+       Override all of its selected states to follow the current accent. -->
+  <Style Selector="TabItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="TabItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+  </Style>
+  <Style Selector="TabItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+  </Style>
+  <Style Selector="TabItem:selected:focus:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VektorSelectionBrush}" />
+  </Style>
+
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource VektorHeaderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,1" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+</Styles>

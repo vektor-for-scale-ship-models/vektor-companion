@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType Condition="'$(IsAndroidHostBuild)' != 'true' and '$(IsBrowserHostBuild)' != 'true'">WinExe</OutputType>
+    <OutputType Condition="'$(IsBrowserHostBuild)' == 'true'">Library</OutputType>
+    <OutputType Condition="'$(IsAndroidHostBuild)' == 'true'">Library</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <RootNamespace>Vektor.Desktop</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsBrowserHostBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);VEKTOR_BROWSER_HOST</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsAndroidHostBuild)' != 'true' and '$(IsBrowserHostBuild)' != 'true'">
+    <DefineConstants>$(DefineConstants);VEKTOR_DESKTOP_HOST</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Detached monitor windows are a desktop-only feature. The Android host references
+       this project for shared UI/core code, but these sources are physically excluded
+       from that compilation. -->
+  <ItemGroup Condition="'$(IsAndroidHostBuild)' == 'true'">
+    <Compile Remove="Program.cs" />
+    <Compile Remove="Windows\**\*.cs" />
+  </ItemGroup>
+
+
+  <!-- Browser host retains shared AXAML, models, MAVLink parser and UI, but excludes native
+       desktop/window and SQLite/Mapsui components. DP uses the browser online map host. -->
+  <ItemGroup Condition="'$(IsBrowserHostBuild)' == 'true'">
+    <Compile Remove="Program.cs;Windows\**\*.cs;Views\DpView.axaml.cs;Views\DpNavigationOverlay.cs;Views\CacheAreaDialog.cs;Views\ManageCacheDialog.cs;Services\MapTileService.cs;Services\SavedMapAreaService.cs;Services\ImportedMapService.cs;Services\CachedTileSource.cs" />
+    <AvaloniaXaml Remove="Views/DpView.axaml" />
+    <AvaloniaXaml Include="..\Vektor.Browser\SharedStubs\DpView.axaml" Link="Views\DpView.axaml" />
+    <Compile Include="..\Vektor.Browser\SharedStubs\DpView.cs" Link="Views\DpView.Browser.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.11" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.11" Condition="'$(IsBrowserHostBuild)' != 'true'" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.11" Condition="'$(IsBrowserHostBuild)' != 'true'" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.11" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.11" />
+    <PackageReference Include="NodifyAvalonia" Version="6.6.0" />
+    <PackageReference Include="Mapsui.Avalonia" Version="5.1.0" Condition="'$(IsBrowserHostBuild)' != 'true'" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.9" Condition="'$(IsBrowserHostBuild)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vektor.Propeller.Avalonia\Vektor.Propeller.Avalonia.csproj" />
+    <ProjectReference Include="..\Vektor.DroneCan\Vektor.DroneCan.csproj" />
+    <EmbeddedResource Include="Assets\MavlinkDefinitions\*.xml" LogicalName="Vektor.MavlinkDefinitions.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <EmbeddedResource Include="Localization/en.json" />
+    <EmbeddedResource Include="Localization/de.json" />
+    <EmbeddedResource Include="Commissioning\Vessels\*.json" LogicalName="Vektor.Desktop.Commissioning.Vessels.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Metadata\VektorParameterMetadata.json" LogicalName="Vektor.Desktop.Metadata.VektorParameterMetadata.json" />
+    <EmbeddedResource Include="Metadata\ArduPilotLibraryParameterMetadata.json" LogicalName="Vektor.Desktop.Metadata.ArduPilotLibraryParameterMetadata.json" />
+    <EmbeddedResource Include="Metadata/VektorTelemetryCatalog.json" LogicalName="Vektor.Desktop.Metadata.VektorTelemetryCatalog.json" />
+  </ItemGroup>
+</Project>

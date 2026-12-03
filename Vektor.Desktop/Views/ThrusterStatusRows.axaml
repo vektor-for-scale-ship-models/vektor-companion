@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.ThrusterStatusRows">
+  <StackPanel>
+    <TextBlock Classes="propulsion-status" Classes.active="{Binding IsManual}"
+               Text="{DynamicResource VspAuthorityManual}" />
+    <TextBlock Classes="propulsion-status" Classes.active="{Binding IsHeadingAssist}"
+               Text="{DynamicResource VspAuthorityHeading}" />
+    <TextBlock Margin="0,5,0,0" Classes="propulsion-status" Classes.active="{Binding HasKnownState}"
+               Classes.alert="{Binding IsStateAlert}" Text="{Binding StatusText}" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.FirmwareView">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="10" MaxWidth="720" HorizontalAlignment="Left">
+      <Border Classes="panel" Padding="12">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="section-title" Text="{DynamicResource FirmwareUsbDfu}" />
+          <TextBlock Text="{DynamicResource FirmwareEnterDfu}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DeviceStatus}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                    IsEnabled="{Binding CanChoose}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="{DynamicResource FirmwareDevice}"
+                    PlaceholderText="{DynamicResource FirmwareDevice}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="panel" Padding="12">
+        <StackPanel Spacing="8">
+          <Button Content="{DynamicResource FirmwareLoad}" IsEnabled="{Binding CanChoose}" Click="LoadFirmware_Click" />
+          <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" />
+          <CheckBox Content="{DynamicResource FirmwareConfirmBoard}" IsChecked="{Binding Confirmed, Mode=TwoWay}"
+                    IsEnabled="{Binding CanConfirm}" />
+          <Button Classes="primary" Content="{DynamicResource FirmwareFlash}" IsEnabled="{Binding CanFlash}"
+                  Click="FlashFirmware_Click" />
+          <ProgressBar IsVisible="{Binding IsFlashing}" Value="{Binding Percent}" Maximum="100"
+                       AutomationProperties.Name="{DynamicResource FirmwareProgress}" />
+          <TextBlock Text="{Binding OperationStatus}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

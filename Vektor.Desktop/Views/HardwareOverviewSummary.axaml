@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.HardwareOverviewSummary">
+  <!-- Reusable read-only status cards, with independent narrow layout. -->
+<Grid x:Name="OverviewSummaryGrid" ColumnDefinitions="2*,1.15*,1.2*,2*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+              <Border Grid.Column="0" Classes="panel" Padding="11,9">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="muted" Text="{DynamicResource HardwareDevice}" />
+                  <TextBlock Text="{Binding Device}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource VektorSmallFontSize}" Text="{Binding Identity}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="panel" Padding="11,9">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="muted" Text="Firmware" />
+                  <TextBlock Text="{Binding Firmware}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="panel" Padding="11,9">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="muted" Text="MAVLink" />
+                  <TextBlock Text="{Binding Protocol}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="3" Classes="panel" Padding="11,9">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="muted" Text="{DynamicResource HardwareOverallHealth}" />
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <TextBlock Text="●" Foreground="{Binding OverviewHealthBrush}" FontSize="15" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding OverviewHealth}" Foreground="{Binding OverviewHealthBrush}"
+                               FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </Grid>
+</UserControl>
