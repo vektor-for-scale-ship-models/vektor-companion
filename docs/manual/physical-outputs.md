@@ -12,6 +12,8 @@ The last step in many Vektor signal paths is a PWM output. This is where a logic
 
 Vektor provides up to 32 logical PWM destinations, named `PWM1` through `PWM32`. This is the address space of the Router. It is not necessarily the number of connectors available on your controller.
 
+Controller boards typically provide up to 16 onboard PWM outputs, depending on the board. If your model needs more PWM outputs than the board provides, you may need a compatible CAN bus PWM expander.
+
 A physical PWM port is a connector you can wire to equipment. Check the board's connector markings and the physical port count in **Hardware → PWM Outputs**. When the controller reports the count, Vektor labels ports beyond it as logical. Otherwise use the board's connector documentation to identify physical ports.
 
 {% capture note %}
