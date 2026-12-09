@@ -31,7 +31,14 @@ A drive display may show a normalized demand, a calculated angle or a commanded 
 | Voith Schneider propeller (VSP) | Changes the cyclic pitch of blades using two control axes, while a rotor turns | Rod centres, travel limit, rotation, vector mapping, shaft speed |
 | Tunnel thruster | Produces a transverse force through the hull | Stop pulse, neutral interval, travel, direction and optional heading geometry |
 
-The main propulsion family is selected by the vessel configuration. Tunnel thrusters are separate components and are not another main propulsion layout. Do not select a layout simply because its drawing resembles the hull: identify the actual equipment first. The installation preview in Settings is a presentation aid, not the physical geometry used by navigation.
+Choosing the **Propulsion type** under **Vessel → Layout** is the Vektor equivalent of changing the frame type in ArduPilot. It tells the controller which main propulsion system to use. Tunnel thrusters are separate components and are not another main propulsion layout. Do not select a layout simply because its drawing resembles the hull: identify the actual equipment first. The installation preview in Settings is a presentation aid, not the physical geometry used by navigation.
+
+{% capture callout %}
+The propulsion layout tells the controller which drives are installed and how they are arranged. Heading hold and dynamic positioning (DP) rely on that arrangement to command the drives. If the selected layout and the model differ, a correction can push or turn the vessel in the wrong direction.
+
+**Before enabling heading hold or DP, check that each drive moves as shown in the configurator.** Follow the safe commissioning steps below and compare the indicated movement with the model, including the direction and travel of VSP rods and the direction and angle of azipod rotation. In **Hardware → PWM Outputs**, set the PWM limits to keep each actuator within its safe travel and use **Inverted** if a channel moves in the opposite direction. Recheck the movement after each adjustment. See [Understanding physical outputs]({{ '/manual/physical-outputs/' | relative_url }}).
+{% endcapture %}
+{% include admonition.html type="caution" title="Match the propulsion layout and drive movement to the model" body=callout %}
 
 {% include reference-figure.html image="union-sapphire" %}
 
