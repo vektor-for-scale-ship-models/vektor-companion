@@ -87,6 +87,8 @@ public sealed partial class SequencerView : UserControl
     public SequencerView()
     {
         InitializeComponent();
+        TimedActionPanel.FunctionsRequested += () => FunctionsRequested?.Invoke();
+        TimedActionPanel.RouterRequested += () => RouterRequested?.Invoke();
         TimeRuler.RenderTransform = _rulerPan;
         Focusable = true;
         KeyDown += (_, e) =>
@@ -135,6 +137,7 @@ public sealed partial class SequencerView : UserControl
     }
 
     internal event Action? RouterRequested;
+    internal event Action? FunctionsRequested;
     private void OpenRouterClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (SetupOverlay.IsVisible) CloseSetup();
@@ -229,6 +232,7 @@ public sealed partial class SequencerView : UserControl
             _block = -1;
         }
         _model = model;
+        TimedActionPanel.DataContext = model?.TimedAction;
         _liveSlots.Clear();
         _shownDocument = null;
         _inputLanguage = null;

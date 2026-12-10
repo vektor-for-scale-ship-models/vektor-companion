@@ -9,6 +9,7 @@ public static class VektorFunctionProtocol
     public const int MinimumPulse = 800;
     public const int MaximumPulse = 2200;
     public const int NavMode = 7;
+    public const int StartSequence = 8;
     public const int NavGuard = 50;
     public static bool IsNavigationSelector(int type) => type is 5 or 6 or NavMode;
     public static bool IsRcSource(int source) => source is >= 1 and <= 18;

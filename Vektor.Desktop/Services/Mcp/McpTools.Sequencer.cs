@@ -146,6 +146,9 @@ internal sealed partial class McpTools
             sequence.TelemetryStale, sequence.DocumentMatchesDevice,
             playback = sequence.IsConnected && sequence.TelemetryStale ? null : new { sequence.Powered, sequence.AnyRunning, sequence.SharedRunning },
             timing = SequenceTiming(sequence.Document),
+            timedAction = new { sequence.TimedAction.IsSupported, sequence.TimedAction.IsBusy,
+                sequence.TimedAction.IsDirty, draft = sequence.TimedAction.Draft,
+                note = "Separate timed PWM action. Runtime execution is not reported by lane snapshots. Stage SEQ_PWM/IDLE/VALUE/MS/START through parameter tools for UI review." },
             note = "This is the local editor draft, not a fresh device read. Input 0 uses firmware trigger routing; nonzero inputs are offline preview inputs. Trigger wiring is edited separately in Router. Stale device playback is unknown."
         };
     }

@@ -48,11 +48,11 @@ Set the low and high RPM targets so the low value is positive and the high value
 
 The fast and slow throttle slew rates are in microseconds per second, not RPM per second. They determine how quickly the controller changes the electrical command. The approach distance is an RPM error at which the slow rate applies. The documented control increases the rate towards the fast rate as the error grows and reduces it towards zero near the deadband. Fast must be at least slow, and the approach distance must exceed the deadband.
 
-Set the startup throttle limit with regard to the installed ESC and drive. It is the highest logical motor pulse the startup process may use while waiting for the first shaft reading, not a guarantee of safe physical power. Final PWM mapping still applies.
+Set the startup pulse with regard to the installed ESC and drive. Vektor2 1.1.2 applies this pulse immediately while waiting for the first shaft reading. Set the startup timeout between 0.1 and 60 seconds where supported; its default is 10 seconds. Final PWM mapping still applies.
 
 ## Startup and fault recovery
 
-A stationary rotor cannot initially supply useful speed feedback. When a valid demand requests RPM hold, the documented startup logic ramps towards the startup limit while waiting for the shaft reading. Once feedback is available, the governor can regulate speed. If no reading arrives after ten seconds at the startup limit, it stops and inhibits further motion until the demand returns to 1480 µs or below. Feedback loss during regulation also causes a fault stop.
+A stationary rotor cannot initially supply useful speed feedback. When a valid demand requests RPM hold, Vektor2 1.1.2 applies the fixed startup pulse while waiting for the shaft reading. Once feedback is available, the governor regulates speed with its slew limits. If no reading arrives within the configured startup timeout, it stops and inhibits further motion until the demand returns to 1480 µs or below. Older firmware may use a startup ramp and fixed ten-second timeout. Feedback loss during regulation also causes a fault stop.
 
 {% capture callout %}
 If the governor remains in Starting or enters Fault stop, investigate whether the rotor is actually turning, whether the sensor is reporting valid feedback, whether the routes are correct and whether the stop and startup pulses match the ESC. Repeatedly rearming without correcting the cause can stress the equipment.

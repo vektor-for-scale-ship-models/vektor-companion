@@ -8,6 +8,8 @@ namespace Vektor.Desktop.ViewModels;
 internal sealed partial class SequencerViewModel
 {
     private SequencerDeviceService? _device;
+    public TimedActionViewModel TimedAction { get; } = new();
+    public Func<Task>? RefreshParameterDiscovery { get; set; }
     private SequencerCapabilities _deviceCapabilities = SequencerCapabilities.Light;
     private SequencerFrame? _frame;
     private long _lastFrame;
@@ -65,6 +67,7 @@ internal sealed partial class SequencerViewModel
     public void AttachDevice(SequencerDeviceService device)
     {
         _device = device;
+        TimedAction.Attach(device);
         device.FrameReceived += frame =>
         {
             var session = _session;
@@ -85,6 +88,7 @@ internal sealed partial class SequencerViewModel
     public void SetConnection(bool connected)
     {
         ++_session; IsConnected = connected; IsSupported = false; _loaded = false;
+        TimedAction.Reset();
         IsBusy = false; _frame = null; _baseRevision = 0; _device?.Reset();
         _committedValues = null;
         _previewPowered = false; _shared = null; _independent.Clear(); _elapsed.Clear(); _completed.Clear(); _timer.Stop();
@@ -93,6 +97,7 @@ internal sealed partial class SequencerViewModel
     public void AcceptSnapshot(IReadOnlyList<ReceivedParameter> snapshot)
     {
         if (!IsConnected) return;
+        TimedAction.AcceptSnapshot(snapshot);
         var values = snapshot.ToDictionary(p => p.Name, p => p.Value, StringComparer.Ordinal);
         int Read(string name, int fallback = 0) => values.TryGetValue(name, out var n) && double.IsFinite(n) && n == Math.Truncate(n) ? (int)n : fallback;
         var schema = Read("SEQ_SCHEMA");
@@ -148,8 +153,7 @@ internal sealed partial class SequencerViewModel
         {
             _ = DeviceActionAsync(async () =>
             {
-                await _device!.ActivateAsync(enabled);
-                _activated = enabled;
+                await ActivateDeviceAsync(enabled);
                 Feedback?.Invoke($"SEQ_ENABLE = {(enabled ? 1 : 0)} · {SequencerText.Get("Verified")}", AppNotificationSeverity.Success);
                 _ = UpdateStatusAsync();
                 if (!_loaded) _loaded = true;
@@ -193,11 +197,18 @@ internal sealed partial class SequencerViewModel
     private async Task StartDeviceAsync(int? lane, bool start = true)
     {
         var revision = await SaveToDeviceAsync();
-        await _device!.ActivateAsync(true); _activated = true;
-        await _device.ControlAsync(1, 0, revision);
+        await ActivateDeviceAsync(true);
+        await _device!.ControlAsync(1, 0, revision);
         if (start) await _device.ControlAsync(lane.HasValue && Document.Lanes[lane.Value].Independent ? 5 : 3,
             lane.HasValue && Document.Lanes[lane.Value].Independent ? lane.Value + 1 : 0, revision);
         _ = UpdateStatusAsync();
+    }
+    private async Task ActivateDeviceAsync(bool enabled)
+    {
+        var changed = _activated != enabled;
+        await _device!.ActivateAsync(enabled);
+        _activated = enabled;
+        if (changed && RefreshParameterDiscovery != null) await RefreshParameterDiscovery();
     }
     public void RequestStatus() => _ = DeviceActionAsync(async () => { await _device!.StatusAsync(); });
     public void StopAll()
@@ -205,7 +216,7 @@ internal sealed partial class SequencerViewModel
         if (IsConnected) { _ = DeviceActionAsync(() => _device!.ControlAsync(7, 0, 0)); return; }
         StopShared(); foreach (var lane in _independent.Keys.ToArray()) StopLane(lane);
     }
-    public void NotifyPermissionsChanged() => PlaybackChanged?.Invoke();
+    public void NotifyPermissionsChanged() { TimedAction.Notify(); PlaybackChanged?.Invoke(); }
     public void ReportError(string message) { Message = message; Feedback?.Invoke(message, AppNotificationSeverity.Error); FrameChanged?.Invoke(); }
     public void Dispose() { _freshness.Stop(); _timer.Stop(); _device?.Dispose(); }
     public void ReceiveParameter(ReceivedParameter parameter)

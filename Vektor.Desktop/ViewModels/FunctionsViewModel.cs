@@ -108,6 +108,7 @@ public sealed class FunctionsViewModel : ViewModelBase
     public int ConfiguredCount => Slots.Count(slot => slot.IsConfigured);
     public string Message { get => _message; private set => SetField(ref _message, value); }
     public bool IsSupported { get => _supported; private set { if (SetField(ref _supported, value)) UpdateEditorState(); } }
+    public bool SupportsStartSequence { get; private set; }
     public bool IsBusy { get => _busy; private set { if (SetField(ref _busy, value)) UpdateEditorState(); } }
 
     public bool CanEdit => _editingAllowed && IsSupported && !IsBusy;
@@ -212,6 +213,7 @@ public sealed class FunctionsViewModel : ViewModelBase
         _sending = false;
         _telemetryPending = _telemetryInFlight = false;
         var byName = parameters.ToDictionary(p => p.Name, StringComparer.Ordinal);
+        SupportsStartSequence = TimedActionSettings.ParameterNames.All(byName.ContainsKey);
         var complete = byName.ContainsKey("VFN_TEL_HZ") &&
             Enumerable.Range(1, 10).All(n => new[] { "ENABLE", "TYPE", "MODE", "LOW", "HIGH" }
                 .All(field => byName.ContainsKey(VektorFunctionProtocol.Parameter(n, field))));
@@ -262,6 +264,7 @@ public sealed class FunctionsViewModel : ViewModelBase
         _sending = false;
         _vehicle.Clear();
         IsSupported = false;
+        SupportsStartSequence = false;
         IsBusy = false;
         _vrsAt = _headingAt = default;
         _telemetryPending = _telemetryInFlight = false;
@@ -557,6 +560,11 @@ public sealed class FunctionsViewModel : ViewModelBase
                     VektorFunctionProtocol.IsNavigationSelector(other.Type)))
                 return "VfnNavConflict";
         }
+        else if (next.Type == VektorFunctionProtocol.StartSequence)
+        {
+            if (!SupportsStartSequence) return "FunctionsActionUnsupported";
+            if (next.Mode != 0) return "VfnInvalidConfiguration";
+        }
         else if (next.Type is < 0 or > 2) return "FunctionsActionUnsupported";
 
         return next.Mode is < 0 or > 1 || next.Enable is < 0 or > 1 ||
@@ -714,6 +722,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         {
             "RollStabilization" => "FunctionsActionRoll",
             "HeadingHold" => "FunctionsActionHeading",
+            "StartSequence" => "FunctionsActionSequence",
             "NavMode" => "VfnNavMode",
             "RetiredNavMode" => "VfnNavRetired",
             "Unsupported" => "FunctionsActionUnsupported",
@@ -771,6 +780,11 @@ public sealed class FunctionSlotViewModel : ViewModelBase
                 _high = 1700;
                 _enableEdited = _modeEdited = _lowEdited = _highEdited = true;
             }
+            if (Action == "StartSequence")
+            {
+                _mode = "Level";
+                _modeEdited = true;
+            }
             ConfigurationChanged(false);
         }
     }
@@ -786,16 +800,20 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     {
         get
         {
-            if (_actionChoices is not null && _choicesIncludeRetired == IsRetiredNavMode) return _actionChoices;
+            if (_actionChoices is not null && _choicesIncludeRetired == IsRetiredNavMode &&
+                _choicesIncludeSequence == _owner.SupportsStartSequence) return _actionChoices;
             _choicesIncludeRetired = IsRetiredNavMode;
+            _choicesIncludeSequence = _owner.SupportsStartSequence;
             return _actionChoices = CreateActionChoices();
         }
     }
+    private bool _choicesIncludeSequence;
     private IReadOnlyList<FunctionChoice> CreateActionChoices() =>
     [
         new("None", UiLanguage.ResourceText("FunctionsActionNone")),
         new("RollStabilization", UiLanguage.ResourceText("FunctionsActionRoll")),
         new("HeadingHold", UiLanguage.ResourceText("FunctionsActionHeading")),
+        .. (_owner.SupportsStartSequence ? new[] { new FunctionChoice("StartSequence", UiLanguage.ResourceText("FunctionsActionSequence")) } : []),
         .. NavModeChoices
     ];
     private IEnumerable<FunctionChoice> NavModeChoices
@@ -816,7 +834,10 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     }
     private IReadOnlyList<FunctionChoice>? _levelChoices;
     private IReadOnlyList<FunctionChoice>? _triggerChoices;
-    public IReadOnlyList<FunctionChoice> TriggerChoices => IsNavMode && Mode == "Level"
+    private IReadOnlyList<FunctionChoice>? _sequenceChoices;
+    public IReadOnlyList<FunctionChoice> TriggerChoices => IsStartSequence
+        ? _sequenceChoices ??= [new("Level", UiLanguage.ResourceText("FunctionsSequenceEntry"))]
+        : IsNavMode && Mode == "Level"
         ? _levelChoices ??= [new("Level", UiLanguage.ResourceText("FunctionsLevel"))]
         : _triggerChoices ??= [new("Level", UiLanguage.ResourceText("FunctionsLevel")), new("Toggle", UiLanguage.ResourceText("FunctionsToggle"))];
     public FunctionChoice SelectedTriggerChoice
@@ -825,6 +846,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         set { if (!_refreshingChoices && value is not null) Mode = value.Id; }
     }
     public bool IsNavMode => Action == "NavMode";
+    public bool IsStartSequence => Action == "StartSequence";
     public bool IsRetiredNavMode => Action == "RetiredNavMode";
     public string RangeTitle => UiLanguage.ResourceText(IsNavMode ? "VfnNavThresholds" : "FunctionsRange");
     public string LowLabel => UiLanguage.ResourceText(IsNavMode ? "VfnNavLow" : "FunctionsFrom");
@@ -891,7 +913,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     public string RangeLabel => $"{Low:F0}–{High:F0} µs";
     public double RangeLeftPercent => (double)(Low - 800) / 14;
     public double RangeWidthPercent => (double)(High - Low) / 14;
-    public bool IsConfigured => Enabled && (Action is "RollStabilization" or "HeadingHold" or "NavMode");
+    public bool IsConfigured => Enabled && (Action is "RollStabilization" or "HeadingHold" or "NavMode" or "StartSequence");
     public FunctionConfiguration Configuration => new(Number,
         _enableEdited ? (Enabled ? 1 : 0) : _loaded.Enable,
         _actionEdited ? ActionCode : _loaded.Type,
@@ -902,13 +924,14 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     private int ActionCode => Action switch
     {
         "None" => 0, "RollStabilization" => 1, "HeadingHold" => 2,
-        "NavMode" => VektorFunctionProtocol.NavMode, _ => _loaded.Type
+        "NavMode" => VektorFunctionProtocol.NavMode, "StartSequence" => VektorFunctionProtocol.StartSequence, _ => _loaded.Type
     };
 
     private static string ActionName(int type) => type switch
     {
         0 => "None", 1 => "RollStabilization", 2 => "HeadingHold",
-        VektorFunctionProtocol.NavMode => "NavMode", 5 or 6 => "RetiredNavMode", _ => "Unsupported"
+        VektorFunctionProtocol.NavMode => "NavMode", VektorFunctionProtocol.StartSequence => "StartSequence",
+        5 or 6 => "RetiredNavMode", _ => "Unsupported"
     };
 
     internal void Load(FunctionConfiguration config)
@@ -1242,6 +1265,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         NotifySyncState();
         OnPropertyChanged(nameof(RangeLabel));
         OnPropertyChanged(nameof(IsNavMode));
+        OnPropertyChanged(nameof(IsStartSequence));
         OnPropertyChanged(nameof(IsRetiredNavMode));
         OnPropertyChanged(nameof(ActionChoices));
         NotifyRangeLabels();
@@ -1281,6 +1305,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         {
             _choicesLanguage = UiLanguage.Current;
             _actionChoices = _levelChoices = _triggerChoices = null;
+            _sequenceChoices = null;
         }
         NotifyRangeLabels();
         _refreshingChoices = true;

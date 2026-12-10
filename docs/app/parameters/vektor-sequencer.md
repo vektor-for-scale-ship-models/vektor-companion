@@ -16,10 +16,15 @@ Square brackets identify repeated indices, for example `PWM[1–32]_MIN` covers 
 
 Lane indices refer to storage slots, not the visual order of named tracks. Capability fields are not editable tuning settings.
 
-226 catalog entries in this group.
+231 catalog entries in this group.
 
 | Parameter or family | Description | Catalog default and constraints |
 | --- | --- | --- |
+| `SEQ_PWM` | One-based unused physical PWM output for the timed action; 0 unselected. | Default: 0; Range: 0 32 |
+| `SEQ_IDLE` | Timed-action idle pulse before and after playback. | Default: 1500; Unit: us; Range: 1000 2000 |
+| `SEQ_VALUE` | Timed-action active pulse. | Default: 1700; Unit: us; Range: 1000 2000 |
+| `SEQ_MS` | Timed-action duration. | Default: 1000; Unit: ms; Range: 100 60000 |
+| `SEQ_START` | Timed-action start mode, independent of lane activation. | Default: 0; Values: 0 Disabled, 1 Function, 2 Autostart at boot |
 | `SEQ[1–16]_AUTOSTART` | Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start. | Default: not supplied |
 | `SEQ[1–16]_CLOCK` | Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0. | Default: not supplied |
 | `SEQ[1–16]_EDGE` | Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0. | Default: not supplied |

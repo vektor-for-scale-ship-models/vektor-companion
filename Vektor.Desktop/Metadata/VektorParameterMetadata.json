@@ -4,6 +4,78 @@
   "generatedFrom": "Vektor firmware source: application parameter registrations and control code",
   "parameters": [
     {
+      "name": "SEQ_PWM",
+      "displayName": "Sequence output",
+      "description": "PWM output number for the timed action. Choose an output with no other route assigned.",
+      "default": "0",
+      "units": "",
+      "range": "0 32",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
+    },
+    {
+      "name": "SEQ_IDLE",
+      "displayName": "Sequence idle value",
+      "description": "PWM value before the action starts and after it finishes or stops.",
+      "default": "1500",
+      "units": "us",
+      "range": "1000 2000",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
+    },
+    {
+      "name": "SEQ_VALUE",
+      "displayName": "Sequence active value",
+      "description": "PWM value while the timed action is running.",
+      "default": "1700",
+      "units": "us",
+      "range": "1000 2000",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
+    },
+    {
+      "name": "SEQ_MS",
+      "displayName": "Sequence duration",
+      "description": "Time to hold the active value before returning to idle.",
+      "default": "1000",
+      "units": "ms",
+      "range": "100 60000",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
+    },
+    {
+      "name": "SEQ_START",
+      "displayName": "Sequence start",
+      "description": "Function starts from a routed Start Sequence function. Autostart runs once at boot.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "0:Disabled,1:Function,2:Autostart",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
+    },
+    {
+      "name": "VRPM_START_TMO",
+      "displayName": "VSP RPM governor startup timeout",
+      "description": "Seconds to hold the startup pulse while waiting for shaft RPM. At timeout the drive sends 1000 us until the pot is lowered to 1480 us or below.",
+      "default": "10",
+      "units": "s",
+      "range": "0.1 60",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "Logic.cpp"
+    },
+    {
       "name": "AZI_CONF",
       "displayName": "Azipod vessel layout",
       "description": "Selects the boot-latched AZI layout. AFT has two stern pods, AZI1 port and AZI2 starboard. Reboot after changing this value.",
@@ -23758,7 +23830,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -23818,7 +23890,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -23878,7 +23950,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -23938,7 +24010,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -23998,7 +24070,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24058,7 +24130,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24118,7 +24190,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24178,7 +24250,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24238,7 +24310,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24298,7 +24370,7 @@
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24954,7 +25026,7 @@
     {
       "name": "VRPM_SLEW_FAST",
       "displayName": "VSP RPM governor fast slew rate",
-      "description": "Throttle pulse change in microseconds per second during startup and at RPM errors twice NEAR_RPM or larger. Must be at least SLEW_SLOW.",
+      "description": "Throttle pulse change in microseconds per second during regulation at RPM errors twice NEAR_RPM or larger. Must be at least SLEW_SLOW.",
       "default": "30",
       "units": "",
       "range": "1 100",
@@ -24977,8 +25049,8 @@
     },
     {
       "name": "VRPM_START_MAX",
-      "displayName": "VSP RPM governor startup pulse limit",
-      "description": "Highest throttle pulse allowed while waiting for the first shaft RPM reading. After ten seconds at the limit without a reading, the drive stops until the pot is lowered to 1480 us or below.",
+      "displayName": "VSP RPM governor startup pulse",
+      "description": "Fixed startup pulse applied immediately while waiting for shaft RPM. Held for up to VRPM_START_TMO seconds; timeout stops the drive until RPM_IN is lowered to 1480 us or below.",
       "default": "1200",
       "units": "us",
       "range": "1001 1500",

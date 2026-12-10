@@ -10,6 +10,8 @@ namespace Vektor.Desktop.Views;
 
 public sealed partial class FunctionsView : UserControl
 {
+    internal event Action? SequenceRequested;
+    private void Sequence_Click(object? sender, RoutedEventArgs e) => SequenceRequested?.Invoke();
     private const double DividerWidth = 7;
     private readonly ApplicationSettingsStore _store = new();
     private double _listRatio;

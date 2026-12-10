@@ -19,17 +19,18 @@ Disconnect propulsion power or remove propellers where practicable before changi
 | `VRPM_RPM_LOW` | 0 RPM | Shaft RPM target at 1500 µs. Set a positive value within the operating range of both shafts. Zero leaves the target range unconfigured. Catalog range: 0 to 60000 RPM. |
 | `VRPM_RPM_HIGH` | 0 RPM | Shaft RPM target at 2000 µs. Set a value at least as high as RPM_LOW. Catalog range: 0 to 60000 RPM. |
 | `VRPM_DB` | 2 RPM | RPM tolerance above and below the target. Each governor holds its output pulse within this tolerance. Catalog range: 0 to 1000 RPM. |
-| `VRPM_SLEW_FAST` | 30 µs/s | Throttle pulse change in microseconds per second during startup and at RPM errors twice NEAR_RPM or larger. Must be at least SLEW_SLOW. Catalog range: 1 to 100. |
+| `VRPM_SLEW_FAST` | 30 µs/s | Throttle pulse change in microseconds per second during regulation at RPM errors twice NEAR_RPM or larger. Must be at least SLEW_SLOW. Catalog range: 1 to 100. |
 | `VRPM_SLEW_SLOW` | 10 µs/s | Throttle pulse change in microseconds per second at NEAR_RPM error. The rate decreases linearly to zero at the edge of the deadband. Catalog range: 1 to 100. |
 | `VRPM_NEAR_RPM` | 50 RPM | Absolute RPM error at which the slow slew rate applies. Must be greater than DB. The rate increases linearly to SLEW_FAST at twice this error. Catalog range: 1 to 60000 RPM. |
-| `VRPM_START_MAX` | 1200 µs | Highest throttle pulse allowed while waiting for the first shaft RPM reading. After ten seconds at the limit without a reading, the drive stops until the pot is lowered to 1480 µs or below. Catalog range: 1001 to 1500 µs. |
+| `VRPM_START_MAX` | 1200 µs | Fixed startup pulse applied immediately while waiting for the first shaft RPM reading. Timeout stops the drive until RPM_IN is lowered to 1480 µs or below. Catalog range: 1001 to 1500 µs. |
+| `VRPM_START_TMO` | 10 s | Maximum startup wait without RPM feedback, 0.1–60 s. Available when advertised by firmware. |
 | `VRPM_TEL_HZ` | 0 Hz | Rate for shaft RPM, magnet detection and VSP governor status. Zero disables transmission. Catalog range: 0 to 50 Hz. |
 
 The current validator requires a positive low target and high at least as large as low for configured regulation, fast slew at least slow, approach distance greater than deadband, and an integer startup limit of 1001–1500 µs. Zero targets are the unconfigured state. Parameter values must be discovered on the controller; default zero does not create a working governor. The bounds above describe software settings, not physical shaft ratings.
 
 ## RPM demand and motor startup
 
-When disabled, RPM_IN is the passthrough control. When enabled, input at or below 1480 µs stops the motor at logical 1000 µs; 1481–1500 selects RPM_LOW; 1500–2000 interpolates between RPM_LOW and RPM_HIGH. The final physical PWM mapping is separate. Startup ramps at the fast slew towards START_MAX while waiting for speed feedback. Ten seconds at the limit without feedback, or feedback loss while regulating, causes a fault stop and requires lowering RPM_IN to 1480 µs or below to rearm. Missing routing or an unavailable sensor also stops the drive.
+When disabled, RPM_IN is the passthrough control. When enabled, input at or below 1480 µs stops the motor at logical 1000 µs; 1481–1500 selects RPM_LOW; 1500–2000 interpolates between RPM_LOW and RPM_HIGH. The final physical PWM mapping is separate. Vektor2 1.1.2 immediately applies START_MAX and holds it while waiting for speed feedback for up to START_TMO seconds (default 10). Feedback hands over to slew-limited regulation. Timeout or feedback loss while regulating causes a fault stop and requires lowering RPM_IN to 1480 µs or below to rearm. Older firmware may use a startup ramp and fixed timeout; unavailable timeout controls remain disabled. Missing routing or an unavailable sensor also stops the drive.
 
 {% capture advanced %}
 The deadband defines a region around target speed where the throttle pulse is held. At absolute error NEAR_RPM, the slow rate applies. Between the deadband edge and NEAR_RPM the rate decreases towards zero as the error shrinks; between NEAR_RPM and twice that distance the rate increases linearly towards SLEW_FAST. Beyond twice NEAR_RPM the fast rate applies. These are throttle pulse changes per second, not changes in target RPM or guaranteed shaft acceleration.

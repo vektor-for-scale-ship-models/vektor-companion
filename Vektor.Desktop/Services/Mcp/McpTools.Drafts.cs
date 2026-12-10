@@ -121,7 +121,8 @@ internal sealed partial class McpTools
             {
                 functions = model.Functions.PendingCount, pwm = model.PwmParameters.PendingWriteCount,
                 propulsion = model.VspParameters.PendingWriteCount, serial = model.Hardware.SerialManager.PendingWriteCount,
-                receiverTelemetry = model.Hardware.Telemetry.PendingWriteCount
+                receiverTelemetry = model.Hardware.Telemetry.PendingWriteCount,
+                timedAction = new { model.Sequencer.TimedAction.IsDirty, model.Sequencer.TimedAction.IsBusy }
             },
             model.PendingChangesSummary,
             note = "Parameter, route and receiver telemetry drafts are detailed here. Other editors are counts only and may include automatic or in-flight writes. Review each editor in the UI."
