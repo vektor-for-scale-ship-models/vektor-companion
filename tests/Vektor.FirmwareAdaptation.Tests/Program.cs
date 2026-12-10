@@ -12,6 +12,7 @@ using Vektor.Desktop.Views;
 AppBuilder.Configure<Application>().UseHeadless(new AvaloniaHeadlessPlatformOptions()).SetupWithoutStarting();
 UiLanguage.Apply("en");
 var checks = 0;
+checks += Task.Run(CompanionReleaseChecks.RunAsync).GetAwaiter().GetResult();
 void Check(bool condition, string message)
 {
     if (!condition) throw new Exception(message);

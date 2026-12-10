@@ -23,6 +23,7 @@ public sealed partial class MainView : UserControl
     private SettingsViewModel? _boundSettings;
     private AndroidVirtualRcOverlay? _androidRcOverlay;
     private IntroTour? _introTour;
+    private readonly CancellationTokenSource _releaseCheckCancellation = new();
 
     internal async Task ReviewShipPresetAsync(string presetId)
     {
@@ -227,6 +228,31 @@ public sealed partial class MainView : UserControl
         SizeChanged += (_, _) => UpdateMfdShell();
         Tabs.SizeChanged += (_, _) => UpdateNavigationSizing();
         Loaded += ShowFirstRunIntroTour;
+        Loaded += CheckCompanionRelease;
+    }
+
+    private async void CheckCompanionRelease(object? sender, RoutedEventArgs e)
+    {
+        Loaded -= CheckCompanionRelease;
+        if (Design.IsDesignMode) return;
+        using var client = new System.Net.Http.HttpClient();
+        var release = await CompanionReleaseChecker.CheckAsync(client, AppInfo.Version, _releaseCheckCancellation.Token);
+        if (_releaseCheckCancellation.IsCancellationRequested || release is null || DataContext is not MainWindowViewModel model) return;
+        model.Notifications.Publish(string.Format(UiLanguage.ResourceText("CompanionUpdateAvailable"), release.Version),
+            persistent: true, important: true, releaseUri: release.Url);
+    }
+
+    private async void ViewRelease_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: AppNotificationViewModel { ReleaseUri: { } uri } } ||
+            TopLevel.GetTopLevel(this) is not { } topLevel) return;
+        try
+        {
+            if (await topLevel.Launcher.LaunchUriAsync(uri)) return;
+        }
+        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
+        if (DataContext is MainWindowViewModel model)
+            model.Notifications.Publish(string.Format(UiLanguage.ResourceText("CompanionReleaseOpenFailed"), uri));
     }
 
     private void ShowFirstRunIntroTour(object? sender, RoutedEventArgs e)
@@ -823,6 +849,7 @@ public sealed partial class MainView : UserControl
 
     protected override async void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
+        _releaseCheckCancellation.Cancel();
         _pendingReviewTimer?.Stop();
         UiLanguage.Changed -= OnLanguageChanged;
         try

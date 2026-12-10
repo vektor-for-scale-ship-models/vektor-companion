@@ -1,4 +1,7 @@
 {
+  "CompanionUpdateAvailable": "Vektor Companion {0} is available.",
+  "CompanionViewRelease": "View release and downloads",
+  "CompanionReleaseOpenFailed": "Open this release in your browser: {0}",
   "SeqTimedPending": "1 timed-action edit",
   "FunctionsSequenceEntry": "On entry (mode 0)",
   "SeqTimedOutputFree": "Selected output has no confirmed or draft route assignment.",

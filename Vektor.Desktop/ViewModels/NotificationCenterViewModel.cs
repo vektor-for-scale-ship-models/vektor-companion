@@ -32,6 +32,8 @@ public sealed class AppNotificationViewModel : ViewModelBase
     public required DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? ExpiresAt { get; set; }
     public string? Key { get; init; }
+    public Uri? ReleaseUri { get; init; }
+    public bool HasReleaseUri => ReleaseUri is not null;
     public bool IsImportant { get; init; }
     public bool IsPersistent => ExpiresAt is null;
     public string SeverityLabel => Severity.ToString();
@@ -109,7 +111,8 @@ public sealed class NotificationCenterViewModel
         set => Mode = value ? AppNotificationMode.All : AppNotificationMode.Off;
     }
 
-    public void Publish(string message, AppNotificationSeverity severity = AppNotificationSeverity.Info, bool persistent = false, bool important = false)
+    public void Publish(string message, AppNotificationSeverity severity = AppNotificationSeverity.Info, bool persistent = false, bool important = false,
+        Uri? releaseUri = null)
     {
         if (!ShouldShow(severity, important) || string.IsNullOrWhiteSpace(message)) return;
         var now = DateTimeOffset.UtcNow;
@@ -123,6 +126,7 @@ public sealed class NotificationCenterViewModel
         Items.Insert(0, new AppNotificationViewModel
         {
             Message = message,
+            ReleaseUri = releaseUri,
             Severity = severity,
             CreatedAt = now,
             ExpiresAt = persistent || (PersistImportant && (important || severity is AppNotificationSeverity.Warning or AppNotificationSeverity.Error)) ? null : now + lifetime,

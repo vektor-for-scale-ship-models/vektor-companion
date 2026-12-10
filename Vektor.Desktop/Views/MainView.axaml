@@ -153,6 +153,8 @@
               <StackPanel Grid.Column="1" Spacing="4">
                 <TextBlock FontSize="{DynamicResource VektorSmallFontSize}" FontWeight="SemiBold" Classes="muted" Text="{Binding SeverityLabel}" />
                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                <Button Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding HasReleaseUri}"
+                        Content="{DynamicResource CompanionViewRelease}" Click="ViewRelease_Click" />
                 <ProgressBar MinHeight="4" Height="4" Margin="0,2,0,0"
                              IsVisible="{Binding IsProgressVisible}"
                              IsIndeterminate="{Binding IsProgressIndeterminate}"

@@ -1,4 +1,7 @@
 {
+  "CompanionUpdateAvailable": "Vektor Companion {0} ist verfügbar.",
+  "CompanionViewRelease": "Version und Downloads ansehen",
+  "CompanionReleaseOpenFailed": "Diese Version im Browser öffnen: {0}",
   "SeqTimedPending": "1 Änderung der zeitgesteuerten Aktion",
   "FunctionsSequenceEntry": "Beim Eintritt (Modus 0)",
   "SeqTimedOutputFree": "Dem gewählten Ausgang ist keine bestätigte Route und kein Routing-Entwurf zugewiesen.",
