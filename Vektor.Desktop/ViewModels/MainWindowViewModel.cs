@@ -111,6 +111,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         };
         Routing = new RoutingViewModel(_signals);
         Sequencer = new SequencerViewModel(new ApplicationSettingsStore());
+        Sequencer.TimedAction.CanEditConfiguration = () => CanEditVehicleConfiguration;
+        Sequencer.TimedAction.Router = () => Routing;
+        Sequencer.RefreshParameterDiscovery = RefreshSequencerParameterDiscoveryAsync;
+        Routing.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName is nameof(RoutingViewModel.HasVehicleSnapshot) or nameof(RoutingViewModel.PhysicalPwmCount))
+                Sequencer.TimedAction.Notify();
+        };
+        foreach (var route in Routing.Routes)
+            route.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName is "Source" or "Destination" or "Modified") Sequencer.TimedAction.Notify();
+            };
         Sequencer.AttachDevice(new SequencerDeviceService(_connection, _parameterService, _appSettings.NextSequencerOperationToken));
         Routing.SetSequencer(Sequencer);
         Sequencer.Feedback += (message, severity) => Notifications.Publish(message, severity,
@@ -302,6 +315,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         Hardware.Telemetry.RefreshRequested = RefreshTelemetryAsync;
         Hardware.RebootRequested = RebootVehicleAsync;
         Hardware.SerialStateChanged += UpdatePendingChanges;
+        Sequencer.TimedAction.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName is nameof(TimedActionViewModel.IsDirty) or nameof(TimedActionViewModel.IsBusy))
+                UpdatePendingChanges();
+        };
         Hardware.Telemetry.StateChanged += () =>
         {
             UpdatePendingChanges();
@@ -858,7 +876,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         var serialCount = Hardware.SerialManager.PendingWriteCount;
         var telemetryCount = Hardware.Telemetry.PendingWriteCount;
         var functionCount = Functions.PendingCount;
-        PendingChangesCount = routeCount + pwmCount + vspCount + parameterCount + serialCount + functionCount + telemetryCount;
+        var timedActionCount = Sequencer.TimedAction.IsDirty || Sequencer.TimedAction.IsBusy ? 1 : 0;
+        PendingChangesCount = routeCount + pwmCount + vspCount + parameterCount + serialCount + functionCount + telemetryCount + timedActionCount;
 
         var parts = new List<string>(5);
         if (routeCount > 0) parts.Add($"{routeCount} route change{(routeCount == 1 ? "" : "s")}");
@@ -868,6 +887,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         if (parameterCount > 0) parts.Add($"{parameterCount} parameter edit{(parameterCount == 1 ? "" : "s")}");
         if (serialCount > 0) parts.Add($"{serialCount} serial edit{(serialCount == 1 ? "" : "s")}");
         if (telemetryCount > 0) parts.Add(VektorTelemetryCatalog.Text("VtelPendingCount", telemetryCount));
+        if (timedActionCount > 0) parts.Add(UiLanguage.ResourceText("SeqTimedPending"));
         PendingChangesSummary = parts.Count == 0 ? "No pending changes" : "Pending: " + string.Join(" · ", parts);
     }
 
@@ -1849,7 +1869,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         {
             var snapshot = await ReadRouteParametersAsync();
             if (!IsCurrentVehicleSession(generation)) return;
-            Sequencer.AcceptSnapshot(snapshot);
+            // Route-only reads are not a sequencer capability snapshot.
             Routing.AcceptVehicleSnapshot(snapshot);
             Message = $"Routes loaded from vehicle · {Routing.RouteCount} active";
         }

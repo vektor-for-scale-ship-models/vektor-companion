@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vektor.Desktop.Views.TimedActionView">
+  <Expander Header="{DynamicResource SeqTimedTitle}" HorizontalAlignment="Stretch">
+    <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="8" Margin="6">
+        <TextBlock Text="{DynamicResource SeqTimedHelp}" TextWrapping="Wrap" Classes="muted" />
+        <TextBlock Text="{DynamicResource SeqTimedUnsupported}" IsVisible="{Binding !IsSupported}" TextWrapping="Wrap" />
+        <WrapPanel IsEnabled="{Binding CanEdit}">
+          <StackPanel Margin="0,0,12,6">
+            <TextBlock Text="{DynamicResource SeqTimedPwm}" />
+            <NumericUpDown Value="{Binding Pwm, Mode=TwoWay}" Minimum="0" Maximum="32" Increment="1" FormatString="F0" Width="120" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,6">
+            <TextBlock Text="{DynamicResource SeqTimedIdle}" />
+            <NumericUpDown Value="{Binding Idle, Mode=TwoWay}" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" Width="120" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,6">
+            <TextBlock Text="{DynamicResource SeqTimedValue}" />
+            <NumericUpDown Value="{Binding Value, Mode=TwoWay}" Minimum="1000" Maximum="2000" Increment="1" FormatString="F0" Width="120" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,6">
+            <TextBlock Text="{DynamicResource SeqTimedDuration}" />
+            <NumericUpDown Value="{Binding DurationMs, Mode=TwoWay}" Minimum="100" Maximum="60000" Increment="100" FormatString="F0" Width="140" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,6">
+            <TextBlock Text="{DynamicResource SeqTimedStart}" />
+            <ComboBox SelectedIndex="{Binding Start, Mode=TwoWay}" MinWidth="160">
+              <ComboBoxItem Content="{DynamicResource SeqTimedDisabled}" />
+              <ComboBoxItem Content="{DynamicResource SeqTimedFunction}" />
+              <ComboBoxItem Content="{DynamicResource SeqTimedAutostart}" />
+            </ComboBox>
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Text="{Binding OutputStatus}" TextWrapping="Wrap" Classes="muted" IsVisible="{Binding IsSupported}" />
+        <WrapPanel>
+          <Button Content="{DynamicResource SeqReadDevice}" Click="ReadClicked" IsEnabled="{Binding CanRead}" Margin="0,0,8,0" />
+          <Button Content="{DynamicResource SeqApplyDevice}" Click="SaveClicked" IsEnabled="{Binding CanSave}" Margin="0,0,8,0" />
+          <Button Content="{DynamicResource FunctionsTitle}" Click="FunctionsClicked" />
+          <Button Content="{DynamicResource SeqTimedRouter}" Click="RouterClicked" Margin="8,0,0,0" />
+        </WrapPanel>
+        <TextBlock Text="{DynamicResource SeqTimedDraft}" IsVisible="{Binding IsDirty}" Classes="muted" />
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+  </Expander>
+</UserControl>

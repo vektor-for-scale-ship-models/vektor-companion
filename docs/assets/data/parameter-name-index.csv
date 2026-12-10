@@ -3104,16 +3104,21 @@ SEQ_EDGE_LAT,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-s
 SEQ_ENABLE,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_HIGH,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_HZ_TEL,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
+SEQ_IDLE,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_LANES,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_LOW,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
+SEQ_MS,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_MS_MAX,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_MS_MIN,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_OUTPUTS,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_PER_LANE,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
+SEQ_PWM,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_SCHEMA,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
+SEQ_START,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_STORE,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_TEL_MAX,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_TYPES,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
+SEQ_VALUE,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SEQ_VER,Vektor-specific,/app/parameters/vektor-sequencer/,module-and-lane-settings,operational
 SERIAL0_BAUD,Inherited ArduPilot,/app/parameters/ardupilot-communication/,serial-ports,library reference
 SERIAL0_PROTOCOL,Inherited ArduPilot,/app/parameters/ardupilot-communication/,serial-ports,library reference
@@ -3923,6 +3928,7 @@ VRPM_RPM_LOW,Vektor-specific,/app/parameters/vektor-propulsion/,rpm-governor,ope
 VRPM_SLEW_FAST,Vektor-specific,/app/parameters/vektor-propulsion/,rpm-governor,operational
 VRPM_SLEW_SLOW,Vektor-specific,/app/parameters/vektor-propulsion/,rpm-governor,operational
 VRPM_START_MAX,Vektor-specific,/app/parameters/vektor-propulsion/,rpm-governor,operational
+VRPM_START_TMO,Vektor-specific,/app/parameters/vektor-propulsion/,rpm-governor,operational
 VRPM_TEL_HZ,Vektor-specific,/app/parameters/vektor-propulsion/,rpm-governor,operational
 VRS_D,Vektor-specific,/app/parameters/vektor-propulsion/,roll-stabilization,operational
 VRS_DB,Vektor-specific,/app/parameters/vektor-propulsion/,roll-stabilization,operational

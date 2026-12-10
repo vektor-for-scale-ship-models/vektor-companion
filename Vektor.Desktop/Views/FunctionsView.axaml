@@ -81,6 +81,10 @@
                         Content="{DynamicResource FunctionsEnable}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
             </Grid>
             <Border Height="1" Background="{DynamicResource VektorBorderBrush}" />
+            <StackPanel IsVisible="{Binding IsStartSequence}" Spacing="6">
+              <TextBlock Text="{DynamicResource FunctionsSequenceHelp}" TextWrapping="Wrap" Classes="muted" />
+              <Button Content="{DynamicResource SeqTimedTitle}" Click="Sequence_Click" />
+            </StackPanel>
 
             <Grid x:Name="FunctionFieldsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
                   ColumnSpacing="12" RowSpacing="10">

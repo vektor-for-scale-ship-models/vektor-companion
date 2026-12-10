@@ -74,7 +74,7 @@ Rod travel, vector mode and installation geometry are separate from physical PWM
 
 Check for `VRPM_ENABLE` on the connected controller. With the governor enabled, use the drive's live status to confirm it is regulating. See [RPM governor]({{ '/app/propulsion-rpm/' | relative_url }}).
 
-9 catalog entries in this group.
+10 catalog entries in this group.
 
 | Parameter or family | Description | Catalog default and constraints |
 | --- | --- | --- |
@@ -83,9 +83,10 @@ Check for `VRPM_ENABLE` on the connected controller. With the governor enabled, 
 | `VRPM_NEAR_RPM` | Absolute RPM error at which the slow slew rate applies. Must be greater than DB. The rate increases linearly to SLEW_FAST at twice this error. | Default: 50; Unit: RPM; Range: 1 60000 |
 | `VRPM_RPM_HIGH` | Shaft RPM target at 2000 us. Set a value at least as high as RPM_LOW. | Default: 0; Unit: RPM; Range: 0 60000 |
 | `VRPM_RPM_LOW` | Shaft RPM target at 1500 us. Set a positive value within the operating range of both shafts. Zero leaves the target range unconfigured. | Default: 0; Unit: RPM; Range: 0 60000 |
-| `VRPM_SLEW_FAST` | Throttle pulse change in microseconds per second during startup and at RPM errors twice NEAR_RPM or larger. Must be at least SLEW_SLOW. | Default: 30; Range: 1 100 |
+| `VRPM_SLEW_FAST` | Throttle pulse change in microseconds per second during regulation at RPM errors twice NEAR_RPM or larger. Must be at least SLEW_SLOW. | Default: 30; Range: 1 100 |
 | `VRPM_SLEW_SLOW` | Throttle pulse change in microseconds per second at NEAR_RPM error. The rate decreases linearly to zero at the edge of the deadband. | Default: 10; Range: 1 100 |
-| `VRPM_START_MAX` | Highest throttle pulse allowed while waiting for the first shaft RPM reading. After ten seconds at the limit without a reading, the drive stops until the pot is lowered to 1480 us or below. | Default: 1200; Unit: us; Range: 1001 1500 |
+| `VRPM_START_MAX` | Fixed startup pulse applied immediately while waiting for shaft RPM; held for up to VRPM_START_TMO seconds. Timeout requires lowering RPM_IN to 1480 us or below to rearm. | Default: 1200; Unit: us; Range: 1001 1500 |
+| `VRPM_START_TMO` | Maximum wait for startup RPM feedback. | Default: 10; Unit: s; Range: 0.1 60 |
 | `VRPM_TEL_HZ` | Rate for shaft RPM, magnet detection and VSP governor status. Zero disables transmission. | Default: 0; Unit: Hz; Range: 0 50 |
 
 ## Tunnel thrusters

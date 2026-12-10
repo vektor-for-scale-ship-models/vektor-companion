@@ -7,19 +7,19 @@ public sealed class VspGovernorViewModel : ViewModelBase
 {
     internal static readonly string[] ParameterNames =
         ["VRPM_ENABLE", "VRPM_RPM_LOW", "VRPM_RPM_HIGH", "VRPM_DB", "VRPM_SLEW_FAST",
-         "VRPM_SLEW_SLOW", "VRPM_NEAR_RPM", "VRPM_START_MAX", "VRPM_TEL_HZ"];
+         "VRPM_SLEW_SLOW", "VRPM_NEAR_RPM", "VRPM_START_MAX", "VRPM_TEL_HZ", "VRPM_START_TMO"];
     public IReadOnlyList<VspNumericSetting> Settings { get; }
     public bool IsAvailable => Settings.Any(s => s.IsAvailable);
 
     public VspGovernorViewModel(VspLiveParametersViewModel parameters, Func<bool> canEdit)
     {
         string[] labels = ["Enable RPM governor (0/1)", "Target at 1500 µs", "Target at 2000 µs", "RPM deadband (±)",
-            "Fast throttle slew", "Slow throttle slew", "Slow approach distance", "Startup throttle limit", "RPM telemetry rate (0 = off)"];
-        decimal[] minima = [0, 0, 0, 0, 1, 1, 1, 1001, 0];
-        decimal[] maxima = [1, 60000, 60000, 1000, 100, 100, 60000, 1500, 50];
+            "Fast throttle slew", "Slow throttle slew", "Slow approach distance", "Startup pulse", "RPM telemetry rate (0 = off)", "Startup timeout"];
+        decimal[] minima = [0, 0, 0, 0, 1, 1, 1, 1001, 0, .1m];
+        decimal[] maxima = [1, 60000, 60000, 1000, 100, 100, 60000, 1500, 50, 60];
         Settings = ParameterNames.Select((name, i) => new VspNumericSetting(parameters, name, labels[i],
-            minima[i], maxima[i], i is >= 1 and <= 6 ? .1m : 1, i is >= 1 and <= 6 ? "F1" : "F0",
-            i is 1 or 2 or 3 or 6 ? "RPM" : i is 4 or 5 ? "µs/s" : i == 7 ? "µs" : i == 8 ? "Hz" : "", canEdit)).ToArray();
+            minima[i], maxima[i], i is >= 1 and <= 6 or 9 ? .1m : 1, i is >= 1 and <= 6 or 9 ? "F1" : "F0",
+            i is 1 or 2 or 3 or 6 ? "RPM" : i is 4 or 5 ? "µs/s" : i == 7 ? "µs" : i == 8 ? "Hz" : i == 9 ? "s" : "", canEdit)).ToArray();
         parameters.ValuesChanged += Refresh;
         UiLanguage.Changed += (_, _) => { foreach (var setting in Settings) setting.RefreshLanguage(); };
         Refresh();
@@ -40,6 +40,7 @@ public sealed class VspGovernorViewModel : ViewModelBase
         "VRPM_NEAR_RPM" => value is >= 1 and <= 60000,
         "VRPM_START_MAX" => value is >= 1001 and <= 1500 && value == Math.Truncate(value),
         "VRPM_TEL_HZ" => value <= 50 && value == Math.Truncate(value),
+        "VRPM_START_TMO" => value is >= 0.1 and <= 60,
         _ => false
     });
 }

@@ -46,6 +46,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Vektor.FirmwareAdaptation.Tests" />
     <ProjectReference Include="..\Vektor.Propeller.Avalonia\Vektor.Propeller.Avalonia.csproj" />
     <ProjectReference Include="..\Vektor.DroneCan\Vektor.DroneCan.csproj" />
     <EmbeddedResource Include="Assets\MavlinkDefinitions\*.xml" LogicalName="Vektor.MavlinkDefinitions.%(Filename)%(Extension)" />

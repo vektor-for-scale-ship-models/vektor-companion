@@ -23,6 +23,8 @@ A function does not provide an arbitrary programmable output or a general-purpos
 
 ## How a switch becomes a request
 
+On firmware advertising timed-action settings, **Start Sequence** starts one timed PWM action configured in Sequencer. It requires mode 0 but fires on entry into the range, rather than continuously while matched. A valid sample outside the range must precede entry. A held switch or booting inside the range does not start another run. Use the **Timed PWM action** link in the function editor to configure the output and duration. Advanced lane sequences use their own trigger routing. See [timed-action setup]({{ '/app/sequencer-device/' | relative_url }}).
+
 Consider a two-position switch that reports approximately 1000 µs in one position and 2000 µs in the other. The function can evaluate whether the input lies in a selected activation range. An example interval of 1700–2100 µs would include the high position, but not the low position. The interval boundaries are inclusive for ordinary actions. The values are illustrative; measure your own radio's actual pulse widths.
 
 The **Trigger mode** determines how the matching input is interpreted:

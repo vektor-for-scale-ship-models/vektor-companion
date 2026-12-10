@@ -56,6 +56,9 @@ public sealed partial class MainView : UserControl
 
         var sequencerPage = this.FindControl<SequencerView>("SequencerPage")!;
         sequencerPage.RouterRequested += OpenSequencerRouter;
+        sequencerPage.FunctionsRequested += () => Tabs.SelectedItem = this.FindControl<TabItem>("FunctionsTab");
+        this.FindControl<FunctionsView>("FunctionsPage")!.SequenceRequested += () =>
+            Tabs.SelectedItem = this.FindControl<TabItem>("SequencerTab");
         this.FindControl<RoutingView>("RoutingPage")!.SequencerLaneRequested += lane =>
         {
             Tabs.SelectedItem = this.FindControl<TabItem>("SequencerTab");

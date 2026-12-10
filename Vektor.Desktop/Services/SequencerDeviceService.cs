@@ -89,6 +89,50 @@ internal sealed class SequencerDeviceService : IDisposable
         }
         finally { _operation.Release(); }
     }
+    private async Task<TimedActionSettings> ReadTimedActionCoreAsync()
+    {
+        var values = new int[5];
+        for (var i = 0; i < values.Length; i++)
+        {
+            Ensure(false);
+            var value = (await _parameters.ReadAsync(TimedActionSettings.ParameterNames[i])).Value;
+            if (!double.IsFinite(value) || value != Math.Truncate(value) || value is < 0 or > 60000)
+                throw new InvalidDataException("Invalid timed action parameter readback.");
+            values[i] = (int)value;
+        }
+        return new(values[0], values[1], values[2], values[3], values[4]);
+    }
+    public async Task<TimedActionSettings> ReadTimedActionAsync()
+    {
+        await EnterAsync();
+        try { return await ReadTimedActionCoreAsync(); }
+        finally { _operation.Release(); }
+    }
+    public async Task<TimedActionSettings> SaveTimedActionAsync(TimedActionSettings desired, TimedActionSettings expected)
+    {
+        desired.Validate();
+        await EnterAsync();
+        var writing = false;
+        try
+        {
+            if (await ReadTimedActionCoreAsync() != expected)
+                throw new IOException("Timed action changed on the controller. Read again before saving.");
+            // Prevent a function edge from starting partially updated settings.
+            writing = true;
+            await WriteValueAsync("SEQ_START", 0);
+            for (var i = 0; i < 4; i++)
+                await WriteValueAsync(TimedActionSettings.ParameterNames[i], desired.Values[i]);
+            await WriteValueAsync("SEQ_START", desired.Start);
+            var confirmed = await ReadTimedActionCoreAsync();
+            if (confirmed != desired) throw new IOException("Timed action readback differs. Read again before operating.");
+            return confirmed;
+        }
+        catch (Exception error) when (writing && error is not OperationCanceledException)
+        {
+            throw new IOException("Timed-action save failed; settings may be partially written. Read again before operating. " + error.Message, error);
+        }
+        finally { _operation.Release(); }
+    }
     public async Task ControlAsync(int action, int lane, uint expectedRevision)
     {
         await EnterAsync();
@@ -168,6 +212,9 @@ internal sealed class SequencerDeviceService : IDisposable
                 if (newBlock || !_parameters.TryGet(pair.Key, out var current) || current.Value != pair.Value)
                     await WriteValueAsync(pair.Key, pair.Value);
             }
+            // Parameter ACKs confirm individual writes; the engine must also accept
+            // the complete effective document before the editor reports it saved.
+            await StatusCoreAsync(frame => frame.Revision == revision && (frame.State & 4) != 0);
             return (canonical, revision);
         }
         catch (Exception error) when (error is not OperationCanceledException)

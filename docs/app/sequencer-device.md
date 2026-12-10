@@ -8,6 +8,24 @@ This reference describes the device side of the [Sequencer workspace]({{ '/app/s
 
 ## Firmware compatibility and capacity
 
+### Timed PWM action (Vektor2 1.1.2)
+
+The **Timed PWM action** panel provides a single output pulse independently of the advanced lane programme and `SEQ_ENABLE`. It appears as available only when all five parameters below are advertised. Configuration must be unlocked to save.
+
+| Parameter | Meaning | Default |
+| --- | --- | --- |
+| `SEQ_PWM` | One-based unused physical PWM output; 0 means unselected | 0 |
+| `SEQ_IDLE` | Value before and after the action, 1000–2000 µs | 1500 |
+| `SEQ_VALUE` | Active value, 1000–2000 µs | 1700 |
+| `SEQ_MS` | Active duration, 100–60000 ms | 1000 |
+| `SEQ_START` | 0 Disabled, 1 Function, 2 Autostart at boot | 0 |
+
+Choose an output with no confirmed route or pending routing assignment. Output discovery must establish that it exists. Save checks current settings against the last readback, disables the action, writes its settings, enables the selected mode last, and reads all five values back. A failed save can leave the action disabled or partially configured; read again before operating. Autostart runs once at the next boot, not when selected in the editor.
+
+For Function mode, configure a free Functions slot as **Start Sequence** (type 8), mode 0, enabled, and route an RC input to `FUNCn.IN`. The action fires once on entry into its inclusive input window after a valid sample outside it. Holding the switch, or booting/recovering inside the window, does not create another start. Return outside and enter again to retrigger. This function starts the simple timed action; advanced lanes use their own trigger routes.
+
+Lane `VS_*` telemetry does not report this action's runtime state. Inspect actual PWM and controller status messages for unavailable outputs and route conflicts. On this firmware, Stop All and playback power off also stop a running timed action, but do not disable its function or future boot start. Turning advanced lane activation off does not disable the timed action. Set `SEQ_START=0` to disable it.
+
 The app checks for `SEQ_VER = 2`, `SEQ_SCHEMA = 3` and the lane, block, action and output limits listed below. The controller reports these values. If the editor reports an unsupported controller, compare the first seven values with the table.
 
 | Parameter | Reported value or app requirement |
@@ -106,7 +124,7 @@ Only slots supported by the active controller should be used. Binary values are 
 
 At connection the app reuses the downloaded parameter snapshot, tries to reconstruct a valid document and retains existing dirty local changes. Read device explicitly obtains status, checks the cached sequence fields against the reported content revision and requests individual fields by name if the cache cannot establish the matching document. It then requests status again and requires the device revision to match the reconstructed document and the configuration-valid flag. A successful read replaces the local draft. If configuration changes during the read or is invalid, the read fails rather than deliberately replacing the local draft with an inconsistent configuration.
 
-Save to device canonicalizes and validates the document, writes changed parameters and confirms each returned value. The new base revision is calculated from the intended document. A later status frame can reveal a mismatch. Individual parameter confirmations are not an atomic transaction or a physical test of an actuator. The sequence document does not contain its Router connections or runtime playback state. The master enable is separately written when activation is requested.
+Save to device canonicalizes and validates the document, writes changed parameters and confirms each returned value. It then requires a complete firmware snapshot with the intended revision and configuration-valid flag before reporting success. Individual parameter confirmations are not an atomic transaction or a physical test of an actuator. The sequence document does not contain its Router connections, timed PWM action or runtime playback state. The master enable is separately written when activation is requested.
 
 Connected Start first saves, writes `SEQ_ENABLE = 1`, requests playback power on with the expected revision, and then requests shared or independent start. Playback power on uses the same first three steps without the final manual start. Device operations queue; a subsequent error does not undo the preceding steps. New local edits during a save are retained. Keep equipment isolated during configuration and use deliberate, supervised playback only after checking both configuration and wiring.
 
