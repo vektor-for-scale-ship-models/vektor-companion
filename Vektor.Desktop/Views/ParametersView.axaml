@@ -170,7 +170,7 @@
               <DataGridCheckBoxColumn Header="{DynamicResource ParameterImportApplyColumn}" Binding="{Binding Apply}" Width="74" />
               <DataGridTextColumn Header="{DynamicResource Ui126}" Binding="{Binding Name}" Width="210" IsReadOnly="True" />
               <DataGridTextColumn Header="{DynamicResource ParameterImportCurrentColumn}" Binding="{Binding CurrentValue}" Width="135" IsReadOnly="True" />
-              <DataGridTextColumn Header="JSON" Binding="{Binding FileValue}" Width="135" IsReadOnly="True" />
+              <DataGridTextColumn Header="{DynamicResource ParameterImportFileColumn}" Binding="{Binding FileValue}" Width="135" IsReadOnly="True" />
               <DataGridTextColumn Header="{DynamicResource ParameterImportDifferenceColumn}" Binding="{Binding Difference}" Width="110" IsReadOnly="True" />
               <DataGridTextColumn Header="{DynamicResource ParameterMetadataWarningColumn}" Binding="{Binding MetadataWarning}" Width="260" IsReadOnly="True" />
             </DataGrid.Columns>
@@ -183,7 +183,7 @@
           <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" Margin="0,14,0,0">
             <TextBlock x:Name="ParameterImportOverlayHelp" Grid.Column="0" Classes="muted"
                        VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
-            <Button Grid.Column="1" Classes="compact" MinWidth="90" Content="{DynamicResource ActionCancel}"
+            <Button x:Name="ParameterImportCancelButton" Grid.Column="1" Classes="compact" MinWidth="90" Content="{DynamicResource ActionCancel}"
                     Click="ParameterImportCancel_Click" />
             <Button x:Name="ParameterImportApplyButton" Grid.Column="2" Margin="8,0,0,0" Classes="compact primary"
                     MinWidth="120" Content="{DynamicResource ParameterImportApplySelected}"

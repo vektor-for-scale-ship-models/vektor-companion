@@ -77,7 +77,6 @@
         </WrapPanel>
         <TextBlock x:Name="PlaybackReadout" TextWrapping="Wrap" Classes="muted" />
         <TextBlock x:Name="SessionMessage" Classes="muted" TextWrapping="Wrap" />
-        <views:TimedActionView x:Name="TimedActionPanel" />
       </StackPanel>
     </Border>
     <Grid Grid.Row="2" x:Name="Workspace" ColumnDefinitions="*,0,0" RowDefinitions="*,0" Margin="0,6,0,0">

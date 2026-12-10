@@ -57,6 +57,7 @@
     <EmbeddedResource Include="Localization/en.json" />
     <EmbeddedResource Include="Localization/de.json" />
     <EmbeddedResource Include="Commissioning\Vessels\*.json" LogicalName="Vektor.Desktop.Commissioning.Vessels.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Commissioning\Ships\*.param" LogicalName="Vektor.Desktop.Commissioning.Ships.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Metadata\VektorParameterMetadata.json" LogicalName="Vektor.Desktop.Metadata.VektorParameterMetadata.json" />
     <EmbeddedResource Include="Metadata\ArduPilotLibraryParameterMetadata.json" LogicalName="Vektor.Desktop.Metadata.ArduPilotLibraryParameterMetadata.json" />
     <EmbeddedResource Include="Metadata/VektorTelemetryCatalog.json" LogicalName="Vektor.Desktop.Metadata.VektorTelemetryCatalog.json" />
