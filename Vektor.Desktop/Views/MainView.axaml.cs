@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
@@ -23,9 +24,33 @@ public sealed partial class MainView : UserControl
     private AndroidVirtualRcOverlay? _androidRcOverlay;
     private IntroTour? _introTour;
 
+    internal async Task ReviewShipPresetAsync(string presetId)
+    {
+        // This view loads XAML manually, so resolve the child from the namescope
+        // rather than using the uninitialized generated ParametersPage field.
+        var parametersPage = this.FindControl<ParametersView>("ParametersPage");
+        if (parametersPage is null) return;
+        if (parametersPage.DataContext is not ParametersViewModel) return;
+        var host = this.FindControl<Grid>("ShipPresetOverlayHost")!;
+        if (host.IsVisible) return;
+        host.IsVisible = true;
+        bool applied;
+        try { applied = await parametersPage.ReviewShipPresetAsync(presetId, host); }
+        finally { host.IsVisible = false; }
+        if (applied && DataContext is MainWindowViewModel)
+        {
+            Tabs.SelectedItem = this.FindControl<TabItem>("StartTab");
+            this.FindControl<StartView>("StartPage")!.ContinueCommissioning();
+        }
+    }
+
     public MainView()
     {
         InitializeComponent();
+        // Hidden TabItem content does not inherit DataContext until realized.
+        // Preset review must also work before Parameters has ever been opened.
+        this.FindControl<ParametersView>("ParametersPage")!.Bind(DataContextProperty,
+            new Binding("DataContext.Parameters") { Source = this });
         _propulsionTab = this.FindControl<TabItem>("PropulsionTab")!;
         _propulsionSections = this.FindControl<TabControl>("PropulsionSections")!;
         _mainDrivesSection = this.FindControl<TabItem>("MainDrivesSection")!;
@@ -56,7 +81,6 @@ public sealed partial class MainView : UserControl
 
         var sequencerPage = this.FindControl<SequencerView>("SequencerPage")!;
         sequencerPage.RouterRequested += OpenSequencerRouter;
-        sequencerPage.FunctionsRequested += () => Tabs.SelectedItem = this.FindControl<TabItem>("FunctionsTab");
         this.FindControl<FunctionsView>("FunctionsPage")!.SequenceRequested += () =>
             Tabs.SelectedItem = this.FindControl<TabItem>("SequencerTab");
         this.FindControl<RoutingView>("RoutingPage")!.SequencerLaneRequested += lane =>

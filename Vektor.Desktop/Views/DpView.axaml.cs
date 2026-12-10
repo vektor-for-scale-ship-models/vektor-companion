@@ -139,7 +139,7 @@ public sealed partial class DpView : UserControl
             if (_initialViewportApplied || map.Navigator.Viewport is not { Width: > 0, Height: > 0 }) return;
             _initialViewportApplied = true;
             var saved = _store.LoadRememberMapPosition() ? _store.LoadMapPosition() : null;
-            var (defaultX, defaultY) = SphericalMercator.FromLonLat(14.42, 50.08);
+            var (defaultX, defaultY) = SphericalMercator.FromLonLat(0, 0);
             ChangeMapViewport(() => map.Navigator.CenterOnAndZoomTo(saved is { } position
                     ? new MPoint(position.X, position.Y)
                     : new MPoint(defaultX, defaultY),

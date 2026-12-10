@@ -4,7 +4,7 @@
 const KEY = 'vektor.browser.map.position.v1';
 const MAX_LAT = 85.05112878;
 let overlay = null;
-let state = { lat: 50.08, lon: 14.42, zoom: 11 };
+let state = { lat: 0, lon: 0, zoom: 11 };
 let vessel = null, target = null, targetRadius = NaN;
 let vesselHeading = NaN, targetHeading = NaN, crossTrack = null, crossTrackMetres = NaN;
 let viewport, tiles, coordinates, navigation, centerVessel, crossTrackToggle, crossTrackReadout;

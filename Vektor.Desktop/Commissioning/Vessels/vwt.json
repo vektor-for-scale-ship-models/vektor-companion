@@ -29,8 +29,8 @@
         "de": "RC-Empfänger"
       },
       "detail": {
-        "en": "Connect the receiver to the serial port configured as RC Input. In this baseline preset RC1/RC2 are the two VSP control axes and RC3 is the shared RPM command.",
-        "de": "Den Empfänger an den seriellen Port anschließen, der als RC-Eingang konfiguriert ist. In dieser Basisvorlage sind RC1/RC2 die beiden VSP-Steuerachsen und RC3 der gemeinsame Drehzahlbefehl."
+        "en": "Connect the receiver to the serial port configured as RC Input. RC1/RC2 feed VSP1.IN1/IN2; RC3/RC4 feed VSP2.IN1/IN2.",
+        "de": "Den Empfänger an den seriellen Port anschließen, der als RC-Eingang konfiguriert ist. RC1/RC2 speisen VSP1.IN1/IN2; RC3/RC4 speisen VSP2.IN1/IN2."
       }
     },
     {
@@ -80,7 +80,7 @@
       }
     },
     {
-      "source": "RC1",
+      "source": "RC3",
       "destination": "VSP2.IN1",
       "note": {
         "en": "VSP2 control axis 1",
@@ -88,7 +88,7 @@
       }
     },
     {
-      "source": "RC2",
+      "source": "RC4",
       "destination": "VSP2.IN2",
       "note": {
         "en": "VSP2 control axis 2",

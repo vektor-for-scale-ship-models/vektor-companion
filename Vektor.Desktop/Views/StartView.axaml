@@ -2,6 +2,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:Vektor.Desktop.Views"
              x:Class="Vektor.Desktop.Views.StartView">
+  <UserControl.Styles>
+    <Style Selector="Button.ship-tile">
+      <Setter Property="Background" Value="{DynamicResource VektorPanelAltBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.ship-tile:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    </Style>
+    <Style Selector="Button.ship-tile:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource VektorSelectionBorderBrush}" />
+    </Style>
+  </UserControl.Styles>
   <Grid RowDefinitions="Auto,*">
     <Border Grid.Row="0" Classes="toolbar page-header">
       <Grid ColumnDefinitions="Auto,*,Auto">
@@ -15,6 +31,43 @@
       <StackPanel Margin="4,6,8,12" Spacing="9" MaxWidth="1180" HorizontalAlignment="Stretch">
         <Border Classes="panel" Padding="12">
           <StackPanel Spacing="8">
+            <TextBlock Classes="section-title" Text="{DynamicResource VesselKnownShipsHeading}" />
+            <WrapPanel x:Name="VesselTiles" Orientation="Horizontal">
+              <Button x:Name="FromScratchTile" Classes="ship-tile" Width="240" Height="126" Padding="14" Margin="0,0,10,10"
+                      Click="FromScratch_Click" AutomationProperties.Name="{DynamicResource VesselFromScratchTitle}">
+                <Grid RowDefinitions="Auto,*,Auto">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Text="{DynamicResource VesselFromScratchTitle}" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Classes="muted" Text="{DynamicResource VesselFromScratchSubtitle}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="2" HorizontalAlignment="Right" Text="+" FontSize="22" />
+                </Grid>
+              </Button>
+              <Button x:Name="VeloxApexTile" Classes="ship-tile" Width="240" Height="126" Padding="14" Margin="0,0,10,10"
+                      IsVisible="{Binding Settings.ShowVspPage}"
+                      CommandParameter="velox-apex" Click="UseShipPreset_Click" AutomationProperties.Name="VELOX / APEX">
+                <Grid RowDefinitions="Auto,Auto,*">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Text="VELOX / APEX" />
+                  <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource VesselVeloxApexType}" TextWrapping="Wrap" />
+                  <Image Grid.Row="2" Source="avares://Vektor.Desktop/Assets/VwtShip.png" Height="46" MaxWidth="170"
+                         Stretch="Uniform" Margin="0,4,24,0" IsHitTestVisible="False" />
+                  <TextBlock Grid.Row="2" HorizontalAlignment="Right" Text="→" FontSize="22" />
+                </Grid>
+              </Button>
+              <Button x:Name="EddaFloraTile" Classes="ship-tile" Width="240" Height="126" Padding="14" Margin="0,0,10,10"
+                      IsVisible="{Binding Settings.ShowVspPage}"
+                      CommandParameter="edda-flora" Click="UseShipPreset_Click" AutomationProperties.Name="Edda Flora">
+                <Grid RowDefinitions="Auto,Auto,*">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Text="Edda Flora" />
+                  <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource VesselEddaFloraType}" TextWrapping="Wrap" />
+                  <Image Grid.Row="2" Source="avares://Vektor.Desktop/Assets/AftShip.png" Height="46" MaxWidth="170"
+                         Stretch="Uniform" Margin="0,4,24,0" IsHitTestVisible="False" />
+                  <TextBlock Grid.Row="2" HorizontalAlignment="Right" Text="→" FontSize="22" />
+                </Grid>
+              </Button>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border x:Name="LayoutPanel" Classes="panel" Padding="12" IsVisible="False">
+          <StackPanel Spacing="8">
             <TextBlock Classes="section-title" Text="{DynamicResource VesselLayoutHeading}" />
             <TextBlock IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}"
                        FontWeight="SemiBold" Text="{Binding Routing.Commissioning.SelectedVessel.DisplayName}" />
@@ -24,13 +77,6 @@
             <TextBlock IsVisible="{Binding PropulsionRebootRequired}" Classes="warning"
                        Text="{DynamicResource PropulsionRebootRequired}" TextWrapping="Wrap" />
             <StackPanel x:Name="LayoutActions" Spacing="8">
-              <Grid IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}">
-                <views:VesselPreviewControl x:Name="SavedVspPreview" Height="180"
-                                            IsVisible="{Binding !Routing.Commissioning.SelectedVessel.IsAzipod}"
-                                            VesselModel="{Binding VesselPreview}" />
-                <views:AzipodLayoutPreview x:Name="SavedAziPreview" Height="180"
-                                           IsVisible="{Binding Routing.Commissioning.SelectedVessel.IsAzipod}" />
-              </Grid>
               <Button x:Name="ChooseLayoutButton" Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding !Routing.Commissioning.HasSelectedVessel}"
                       Content="{DynamicResource VesselLayoutChoose}" Click="ChangeLayout_Click" />
               <Button x:Name="ChangeLayoutButton" Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}"
@@ -72,7 +118,9 @@
 
         <Button Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding !Settings.ShowCommissioningTool}"
                 Content="{DynamicResource VesselShowCommissioning}" Click="ShowCommissioning_Click" />
-        <StackPanel IsVisible="{Binding Settings.ShowCommissioningTool}" Spacing="9">
+        <Expander x:Name="CommissioningDetails" Header="{DynamicResource CommissioningTab}"
+                  IsVisible="{Binding Settings.ShowCommissioningTool}" IsExpanded="False" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="9">
           <Border Classes="panel" Padding="12" IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}">
             <StackPanel Spacing="9">
                 <StackPanel Spacing="3">
@@ -117,9 +165,15 @@
                       <TextBlock Text="{Binding Routing.Commissioning.PresetStatus}" TextWrapping="Wrap" />
                       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource CommissioningPresetSafetyNote}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Classes="compact" VerticalAlignment="Center"
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                    <Button Classes="compact"
                             Content="{DynamicResource CommissioningReplaceRoutes}"
                             IsEnabled="{Binding Routing.CanEdit}" Click="LoadCommissioningPreset_Click" />
+                    <Button x:Name="ApplyCommissioningRoutesButton" Classes="compact primary"
+                            Content="{DynamicResource RoutingApplyChanges}"
+                            IsVisible="{Binding Routing.HasModifiedRoutes}" IsEnabled="{Binding Routing.CanApply}"
+                            Click="ApplyCommissioningRoutes_Click" />
+                    </StackPanel>
                   </Grid>
                 </Border>
             </StackPanel>
@@ -237,6 +291,7 @@
           <TextBlock Margin="2,2,0,0" Classes="muted" TextWrapping="Wrap"
                      IsVisible="{Binding Routing.Commissioning.HasSelectedVessel}" Text="{DynamicResource CommissioningBaseNote}" />
         </StackPanel>
+        </Expander>
       </StackPanel>
     </ScrollViewer>
   </Grid>

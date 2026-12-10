@@ -201,5 +201,7 @@
     </Border>
     <views:VesselLayoutEditorView x:Name="VesselLayoutOverlay" Grid.RowSpan="4"
                                   ZIndex="110" IsVisible="False" />
+    <Grid x:Name="ShipPresetOverlayHost" Grid.RowSpan="4" ZIndex="200"
+          Background="Transparent" IsVisible="False" />
   </Grid>
 </UserControl>

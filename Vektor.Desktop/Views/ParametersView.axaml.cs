@@ -476,6 +476,58 @@ public sealed partial class ParametersView : UserControl
         }
     }
 
+    internal async Task<bool> ReviewShipPresetAsync(string presetId, Panel? overlayHost = null)
+    {
+        if (DataContext is not ParametersViewModel model) return false;
+        // Host the existing comparison popup over the commissioning page without
+        // activating Parameters. Its controls retain their original namescope
+        // and handlers; restore the popup afterward for ordinary file imports.
+        var overlay = this.FindControl<Grid>("ParameterImportOverlay")!;
+        var originalParent = overlay.Parent as Panel;
+        if (overlayHost is not null && originalParent is not null)
+        {
+            originalParent.Children.Remove(overlay);
+            overlayHost.Children.Add(overlay);
+        }
+        try
+        {
+            using var stream = typeof(ParametersView).Assembly.GetManifestResourceStream(
+                $"Vektor.Desktop.Commissioning.Ships.{presetId}.param")
+                ?? throw new InvalidOperationException($"Missing ship preset: {presetId}");
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            var entries = ParseTextParameters(await reader.ReadToEndAsync());
+            var preview = model.PrepareImport(entries);
+            var shipName = presetId switch { "velox-apex" => "VELOX / APEX", "edda-flora" => "Edda Flora", _ => presetId };
+            var selected = await ConfirmJsonImportAsync($"{presetId}.param", preview, model, shipName, entries);
+            if (selected is null || selected.Count == 0) return false;
+            // Only validated changes are writable, even if an unavailable or
+            // already-matching preview row was manually checked.
+            var writable = preview.Changes.Select(entry => entry.Name).ToHashSet(StringComparer.Ordinal);
+            selected = selected.Where(entry => writable.Contains(entry.Name)).ToArray();
+            if (selected.Count == 0) return false;
+            var allowOverride = preview.MetadataWarnings.Any(warning => selected.Any(
+                entry => string.Equals(entry.Name, warning.Name, StringComparison.OrdinalIgnoreCase)));
+            var result = await model.ApplyImportAsync(selected, allowMetadataOverride: allowOverride);
+            PublishStatus($"{presetId} · {result.AppliedCount} applied · {preview.UnchangedCount} unchanged · {preview.SkippedCount} skipped · {result.FailedCount} failed"
+                + (result.FailedCount > 0 ? $" · {string.Join("; ", result.Failures)}" : string.Empty));
+            return result.FailedCount == 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
+        {
+            PublishStatus($"Ship preset failed: {error.Message}");
+            return false;
+        }
+        finally
+        {
+            if (overlayHost is not null && originalParent is not null)
+            {
+                overlay.IsVisible = false;
+                overlayHost.Children.Remove(overlay);
+                originalParent.Children.Add(overlay);
+            }
+        }
+    }
+
     private async void SaveFile_Click(object? sender, RoutedEventArgs e) => await ExportParameterFileAsync(asJson: false);
 
     private async void ExportJsonFile_Click(object? sender, RoutedEventArgs e) => await ExportParameterFileAsync(asJson: true);
@@ -671,23 +723,27 @@ public sealed partial class ParametersView : UserControl
     }
 
     private async Task<IReadOnlyList<ParameterImportEntry>?> ConfirmJsonImportAsync(
-        string fileName, ParameterImportPreview preview, ParametersViewModel model)
+        string fileName, ParameterImportPreview preview, ParametersViewModel model,
+        string? shipName = null, IReadOnlyList<ParameterImportEntry>? presetEntries = null)
     {
         var warningsByName = preview.MetadataWarnings
             .GroupBy(warning => warning.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Last().Message, StringComparer.OrdinalIgnoreCase);
-        var rows = preview.Changes.Select(change =>
+        var changedNames = preview.Changes.Select(entry => entry.Name).ToHashSet(StringComparer.Ordinal);
+        var rows = (presetEntries ?? preview.Changes).Select(change =>
         {
             model.TryGetConfirmedValue(change.Name, out var current);
             warningsByName.TryGetValue(change.Name, out var metadataWarning);
             return new JsonComparisonRow
             {
-                Apply = string.IsNullOrEmpty(metadataWarning),
+                Apply = changedNames.Contains(change.Name) && string.IsNullOrEmpty(metadataWarning),
                 Name = change.Name,
                 CurrentValue = string.IsNullOrEmpty(current) ? "—" : current,
                 FileValue = change.Value,
                 Difference = DifferenceText(current, change.Value),
-                MetadataWarning = metadataWarning ?? string.Empty
+                MetadataWarning = metadataWarning ?? (shipName is null ? string.Empty :
+                    preview.Skipped.FirstOrDefault(reason => reason.StartsWith(change.Name + ":", StringComparison.Ordinal))
+                    ?? (changedNames.Contains(change.Name) ? string.Empty : UiLanguage.ResourceText("ShipPresetAlreadyMatches")))
             };
         }).ToArray();
 
@@ -706,6 +762,25 @@ public sealed partial class ParametersView : UserControl
         this.FindControl<DataGrid>("ParameterImportCompareGrid")!.IsVisible = true;
         this.FindControl<ScrollViewer>("ParameterImportDetailsScroller")!.IsVisible = false;
         this.FindControl<Button>("ParameterImportApplyButton")!.Content = UiLanguage.Text("Apply selected");
+        this.FindControl<Button>("ParameterImportApplyButton")!.IsEnabled = true;
+        if (shipName is not null)
+        {
+            this.FindControl<TextBlock>("ParameterImportOverlayTitle")!.Text = string.Format(
+                UiLanguage.ResourceText("ShipPresetReviewTitle"), shipName);
+            this.FindControl<TextBlock>("ParameterImportOverlaySummary")!.Text = string.Format(
+                UiLanguage.ResourceText("ShipPresetReviewSummary"), preview.FileEntryCount, preview.ChangeCount,
+                preview.UnchangedCount, preview.SkippedCount);
+            this.FindControl<TextBlock>("ParameterImportOverlayHelp")!.Text = !model.CanImport
+                ? UiLanguage.ResourceText("ShipPresetConnectToApply")
+                : preview.ChangeCount == 0
+                    ? UiLanguage.ResourceText(preview.SkippedCount == 0 ? "ShipPresetAllMatch" : "ShipPresetNoChanges")
+                    : UiLanguage.ResourceText("ShipPresetApplyHelp");
+            var applyButton = this.FindControl<Button>("ParameterImportApplyButton")!;
+            applyButton.Content = UiLanguage.ResourceText("ShipPresetApply");
+            if (preview.ChangeCount > 0)
+                applyButton.Bind(IsEnabledProperty, new Binding(nameof(ParametersViewModel.CanImport)) { Source = model });
+            else applyButton.IsEnabled = false;
+        }
         this.FindControl<Grid>("ParameterImportOverlay")!.IsVisible = true;
 
         return await _jsonImportCompletion.Task;
@@ -765,6 +840,7 @@ public sealed partial class ParametersView : UserControl
         this.FindControl<Button>("ParameterImportApplyButton")!.Content = preview.MetadataWarningCount > 0
             ? $"{UiLanguage.Text("Apply incl. overrides")} ({preview.ChangeCount})"
             : $"{UiLanguage.Text("Apply selected")} ({preview.ChangeCount})";
+        this.FindControl<Button>("ParameterImportApplyButton")!.IsEnabled = true;
         this.FindControl<Grid>("ParameterImportOverlay")!.IsVisible = true;
 
         return await _plainImportCompletion.Task;

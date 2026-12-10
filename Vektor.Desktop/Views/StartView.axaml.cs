@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Vektor.Desktop.Localization;
 using Vektor.Desktop.Models;
 using Vektor.Desktop.ViewModels;
@@ -17,6 +18,7 @@ public sealed partial class StartView : UserControl
         if (LayoutChooser.IsVisible) return;
         if (DataContext is not MainWindowViewModel viewModel) return;
         _layoutSession = viewModel.VesselLayoutSession;
+        LayoutPanel.IsVisible = true;
         LayoutChooser.IsVisible = true;
         LayoutActions.IsVisible = false;
         LayoutError.IsVisible = false;
@@ -35,6 +37,25 @@ public sealed partial class StartView : UserControl
     }
 
     private void ChangeLayout_Click(object? sender, RoutedEventArgs e) => OpenLayoutSelection();
+
+    private void FromScratch_Click(object? sender, RoutedEventArgs e)
+    {
+        OpenLayoutSelection();
+        if (!LayoutChooser.IsVisible) return;
+        LayoutChoice.SelectedItem = null;
+        FamilyLayouts.IsVisible = false;
+        ApplyLayoutButton.IsEnabled = false;
+        VspTypeButton.Classes.Remove("primary");
+        AziTypeButton.Classes.Remove("primary");
+        (VspTypeButton.IsVisible ? VspTypeButton : AziTypeButton).Focus();
+    }
+
+    private async void UseShipPreset_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { CommandParameter: string presetId } &&
+            this.FindAncestorOfType<MainView>() is { } shell)
+            await shell.ReviewShipPresetAsync(presetId);
+    }
 
     private void VspType_Click(object? sender, RoutedEventArgs e) => ShowFamilyLayouts(PropulsionFamily.Vsp);
     private void AziType_Click(object? sender, RoutedEventArgs e) => ShowFamilyLayouts(PropulsionFamily.Azi);
@@ -86,6 +107,7 @@ public sealed partial class StartView : UserControl
             await viewModel.ApplyVesselSelectionAsync(choice, _layoutSession);
             if (choice.Id == "aft") viewModel.Settings.AftBowThrusterInstalled = AftBowThruster.IsChecked == true;
             CloseLayoutSelection();
+            ContinueCommissioning();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
             InvalidOperationException or TimeoutException or OperationCanceledException)
@@ -106,20 +128,35 @@ public sealed partial class StartView : UserControl
     private void CloseLayoutSelection()
     {
         LayoutChooser.IsVisible = false;
+        LayoutPanel.IsVisible = false;
         LayoutActions.IsVisible = true;
-        (ChangeLayoutButton.IsVisible ? ChangeLayoutButton : ChooseLayoutButton).Focus();
+        FromScratchTile.Focus();
     }
 
     private void ShowCommissioning_Click(object? sender, RoutedEventArgs e)
+        => ContinueCommissioning();
+
+    internal void ContinueCommissioning()
     {
         if (DataContext is MainWindowViewModel viewModel)
+        {
             viewModel.Settings.ShowCommissioningTool = true;
+            CommissioningDetails.IsExpanded = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => CommissioningDetails.BringIntoView(),
+                Avalonia.Threading.DispatcherPriority.Loaded);
+        }
     }
 
     private void LoadCommissioningPreset_Click(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainWindowViewModel viewModel)
             viewModel.Routing.LoadCommissioningPresetIntoRouter(replaceExisting: true);
+    }
+
+    private async void ApplyCommissioningRoutes_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel viewModel && viewModel.Routing.CanApply)
+            await viewModel.Routing.ApplyChangesAsync();
     }
 
     private void FinishCommissioning_Click(object? sender, RoutedEventArgs e)

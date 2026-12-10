@@ -1,0 +1,114 @@
+# Edda Flora - AFT geometry and initial DP setup, version 1.
+# Coordinates in metres relative to the vessel reference center.
+# X forward, Y starboard; rotation viewed from above.
+# Measured geometry and rotation are confirmed. Remaining values are firmware
+# defaults or explicitly identified trial assumptions, not a commissioned tune.
+# Review mapping, physical PWM calibration, routes, sensor health and rotor
+# readiness before testing. Import leaves the requested navigation mode Free.
+# Firmware support is checked against the connected parameter snapshot.
+
+# Confirmed installation.
+MAIN_PROP_TYPE,0
+VSP_CONF,1
+VNAV_VSP1_X,-0.5
+VNAV_VSP1_Y,-0.05
+VNAV_VSP2_X,-0.5
+VNAV_VSP2_Y,0.05
+VSP1_DIR,1
+VSP2_DIR,0
+# Bow capacity at heading maximum: trial 1 relative unit, assuming full
+# bow capacity of 1 in the same scale as each VSP and HDG_MAX=1.
+VNAV_VSP_BOW_F,1
+
+# Vector setup. MAP_ANG=0 assumes each local forward axis points toward the bow.
+# Centers, travel, neutral deadband and slew are bundled firmware defaults;
+# they still need physical verification on the installed mechanisms.
+VSP1_VMODE,1
+VSP2_VMODE,1
+VSP1_MAP_ANG,0
+VSP2_MAP_ANG,0
+VSP1_THR_ANG,0
+VSP2_THR_ANG,0
+VSP1_X_C,1500
+VSP1_Y_C,1500
+VSP2_X_C,1500
+VSP2_Y_C,1500
+VSP1_LIM,25
+VSP2_LIM,25
+VSP1_VDB,30
+VSP2_VDB,30
+VSP1_VSLEW,2
+VSP2_VSLEW,2
+
+# Trial equal-capacity model: each drive is 1 relative force unit, NOT 1 newton.
+# Allocation limits use the same force units; yaw uses force-units * metres.
+# Full surge capacity: both VSPs. Full sway capacity: both VSPs plus bow.
+# Full yaw envelope: 2*sqrt(0.5^2+0.05^2) + 0.4*1, rounded up.
+# Shared translation/yaw demands can still saturate; verify on the vessel.
+VNAV_VSP1_F,1
+VNAV_VSP2_F,1
+VNAV_AL_MAX_SRG,2
+VNAV_AL_MAX_SWAY,3
+VNAV_AL_MAX_YAW,1.404988
+
+# Navigation paths configured, with Free requested and capture commands reset.
+VNAV_ENABLE,1
+VNAV_HDG_ENABLE,1
+VNAV_DP_ENABLE,1
+VNAV_VSP_EN,1
+VNAV_MODE,0
+VNAV_MAN_OVR,1
+VNAV_HDG_CAPTURE,0
+VNAV_DP_CAP_HDG,0
+VNAV_DP_CAP_POS,0
+
+# Initial trial settings from the bundled navigation-tuning guide, NOT firmware
+# defaults. Adjust deadband/radius to observed sensor variation before testing.
+VNAV_HDG_KP,0.005
+VNAV_HDG_KD,0.005
+VNAV_HDG_DBAND,3
+VNAV_HDG_MAX_YAW,100
+VNAV_DP_RADIUS,3
+VNAV_DP_POS_KP,0.05
+VNAV_DP_MAX_SPD,0.1
+VNAV_DP_VEL_KP,0.2
+VNAV_DP_ACC_LIM,0.4
+VNAV_DP_VEL_FILT,0
+
+# Governor firmware defaults. Zero RPM targets intentionally remain unconfigured;
+# they cannot be inferred from geometry. Configure actual shaft targets and RPM
+# routes, then commission the governor as required by firmware rotor readiness.
+VRPM_ENABLE,0
+VRPM_RPM_LOW,0
+VRPM_RPM_HIGH,0
+VRPM_DB,2
+VRPM_NEAR_RPM,50
+VRPM_SLEW_FAST,30
+VRPM_SLEW_SLOW,10
+VRPM_START_MAX,1200
+VRPM_START_TMO,10
+
+# Keep optional roll assistance inactive for the initial DP baseline.
+VRS_ENABLE,0
+
+# Diagnostic rates only; these do not change control-loop frequency.
+DP_TEL_HZ,2
+VSP_TEL_HZ,5
+VRPM_TEL_HZ,5
+
+# Bow position is confirmed: 40 cm forward. DST uses centimetres, unlike VSP X/Y.
+# Bow uses full manual/heading travel; remaining calibration values are defaults.
+# Verify neutral and output direction. Capacity and heading sign are assumptions.
+THR_BOW_DST,40
+THR_BOW_ENABLE,1
+THR_BOW_HDG_EN,1
+THR_BOW_MID,1500
+THR_BOW_DB,30
+THR_BOW_MAX,1
+THR_BOW_HDG_MAX,1
+THR_BOW_HDG_SIGN,1
+THR_BOW_SLEW,2
+# No stern thruster is specified for this installation.
+THR_STN_ENABLE,0
+THR_STN_HDG_EN,0
+THR_TEL_HZ,5

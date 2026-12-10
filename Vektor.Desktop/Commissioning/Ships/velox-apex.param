@@ -1,0 +1,96 @@
+# VELOX / APEX - VWT geometry and initial DP setup, version 1.
+# Coordinates in metres relative to the vessel reference center.
+# X forward, Y starboard; rotation viewed from above.
+# Measured geometry and rotation are confirmed. Remaining values are firmware
+# defaults or explicitly identified trial assumptions, not a commissioned tune.
+# Review mapping, physical PWM calibration, routes, sensor health and rotor
+# readiness before testing. Import leaves the requested navigation mode Free.
+# Firmware support is checked against the connected parameter snapshot.
+
+# Confirmed installation.
+MAIN_PROP_TYPE,0
+VSP_CONF,2
+VNAV_VSP1_X,0.091
+VNAV_VSP1_Y,-0.054
+VNAV_VSP2_X,0.091
+VNAV_VSP2_Y,0.054
+VSP1_DIR,1
+VSP2_DIR,0
+# VWT excludes bow participation in coordinated VSP allocation.
+VNAV_VSP_BOW_F,0
+
+# Vector setup. MAP_ANG=0 assumes each local forward axis points toward the bow.
+# Centers, travel, neutral deadband and slew are bundled firmware defaults;
+# they still need physical verification on the installed mechanisms.
+VSP1_VMODE,1
+VSP2_VMODE,1
+VSP1_MAP_ANG,0
+VSP2_MAP_ANG,0
+VSP1_THR_ANG,0
+VSP2_THR_ANG,0
+VSP1_X_C,1500
+VSP1_Y_C,1500
+VSP2_X_C,1500
+VSP2_Y_C,1500
+VSP1_LIM,25
+VSP2_LIM,25
+VSP1_VDB,30
+VSP2_VDB,30
+VSP1_VSLEW,2
+VSP2_VSLEW,2
+
+# Trial equal-capacity model: each drive is 1 relative force unit, NOT 1 newton.
+# Allocation limits use the same force units; yaw uses force-units * metres.
+# Full configured surge/sway capacity: sum of both drive capacities.
+# Full yaw envelope: 2*sqrt(0.091^2+0.054^2), rounded up.
+# Shared translation/yaw demands can still saturate; verify on the vessel.
+VNAV_VSP1_F,1
+VNAV_VSP2_F,1
+VNAV_AL_MAX_SRG,2
+VNAV_AL_MAX_SWAY,2
+VNAV_AL_MAX_YAW,0.211632
+
+# Navigation paths configured, with Free requested and capture commands reset.
+VNAV_ENABLE,1
+VNAV_HDG_ENABLE,1
+VNAV_DP_ENABLE,1
+VNAV_VSP_EN,1
+VNAV_MODE,0
+VNAV_MAN_OVR,1
+VNAV_HDG_CAPTURE,0
+VNAV_DP_CAP_HDG,0
+VNAV_DP_CAP_POS,0
+
+# Initial trial settings from the bundled navigation-tuning guide, NOT firmware
+# defaults. Adjust deadband/radius to observed sensor variation before testing.
+VNAV_HDG_KP,0.005
+VNAV_HDG_KD,0.005
+VNAV_HDG_DBAND,3
+VNAV_HDG_MAX_YAW,100
+VNAV_DP_RADIUS,3
+VNAV_DP_POS_KP,0.05
+VNAV_DP_MAX_SPD,0.1
+VNAV_DP_VEL_KP,0.2
+VNAV_DP_ACC_LIM,0.4
+VNAV_DP_VEL_FILT,0
+
+# Governor firmware defaults. Zero RPM targets intentionally remain unconfigured;
+# they cannot be inferred from geometry. Configure actual shaft targets and RPM
+# routes, then commission the governor as required by firmware rotor readiness.
+VRPM_ENABLE,0
+VRPM_RPM_LOW,0
+VRPM_RPM_HIGH,0
+VRPM_DB,2
+VRPM_NEAR_RPM,50
+VRPM_SLEW_FAST,30
+VRPM_SLEW_SLOW,10
+VRPM_START_MAX,1200
+VRPM_START_TMO,10
+
+# Keep optional roll assistance inactive for the initial DP baseline.
+VRS_ENABLE,0
+
+# Diagnostic rates only; these do not change control-loop frequency.
+DP_TEL_HZ,2
+VSP_TEL_HZ,5
+VRPM_TEL_HZ,5
