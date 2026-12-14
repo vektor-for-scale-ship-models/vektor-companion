@@ -24,6 +24,21 @@ void Invalid(TimedActionSettings settings)
     catch (InvalidDataException) { checks++; }
 }
 ReceivedParameter Parameter(string name, double value) => new(name, value, (float)value, 0, 0, MavlinkParamType.Real32, default);
+// FTP capabilities arrive after the heartbeat; discovery must clear the pending status.
+var storageConnection = new MavlinkConnection();
+using (var storage = new StorageBrowserViewModel(new MavlinkFtpClient(storageConnection)))
+{
+    storage.UpdateVehicleSupport(true, 0);
+    Check(!storage.CanBrowse && storage.Status.Contains("not been advertised"), "Storage claimed missing firmware before capabilities arrived");
+    storage.UpdateVehicleSupport(true, MavlinkFtpClient.CapabilityFlag);
+    Check(storage.CanBrowse && storage.Status == "MAVLink FTP explorer is ready.", "FTP discovery retained unavailable status");
+    storage.ReportClientError("Directory read failed.");
+    storage.UpdateVehicleSupport(true, MavlinkFtpClient.CapabilityFlag);
+    Check(storage.Status == "Directory read failed.", "Repeated capabilities overwrote storage operation status");
+    storage.UpdateVehicleSupport(false, 0);
+    Check(!storage.CanBrowse && storage.Entries.Count == 0 && storage.Status == "Storage disconnected.", "Disconnect retained storage availability");
+}
+storageConnection.DisposeAsync().AsTask().GetAwaiter().GetResult();
 // OMNI+ wire IDs, fixed-axis geometry and illustrative commissioning scale.
 var omni = OmniGeometry.Barge();
 Check(OmniGeometry.Valid(omni), "OMNI barge draft invalid");

@@ -565,6 +565,13 @@ public sealed partial class HardwareView : UserControl
     }
 
 
+    private async void Storage_Loaded(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is { } model) await model.Storage.ActivateAsync();
+    }
+
+    private void Storage_Unloaded(object? sender, RoutedEventArgs e) => _viewModel?.Storage.Deactivate();
+
     private async void StorageRefresh_Click(object? sender, RoutedEventArgs e)
     {
         if (_viewModel is { } model) await model.Storage.RefreshAsync();

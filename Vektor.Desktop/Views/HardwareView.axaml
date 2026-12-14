@@ -877,7 +877,8 @@
         </Grid>
       </TabItem>
       <TabItem Classes="hardware-tab" Header="{DynamicResource HardwareStorage}">
-        <Grid Classes="hardware-content" RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <Grid Classes="hardware-content" RowDefinitions="Auto,Auto,*,Auto,Auto"
+              Loaded="Storage_Loaded" Unloaded="Storage_Unloaded">
           <Border Grid.Row="0" Classes="panel hardware-card">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="3">
