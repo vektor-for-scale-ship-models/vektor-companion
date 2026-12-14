@@ -4,6 +4,9 @@ description: Understand device storage, playback controls, boot start and connec
 permalink: /manual/sequence-playback/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 To run a programme on the controller, save it in Sequencer and apply its trigger and output routes in Routing. The controller then evaluates playback and routed triggers independently of the app preview.
 
 ## Check the connected firmware

@@ -179,6 +179,7 @@ public sealed partial class MainWindowViewModel
             foreach (var text in statusTexts)
             {
                 Hardware.Receive(text);
+                Sequencer.ReceiveStatusText(text);
                 ReceivePropulsionBootStatus(text.Text);
                 RegisterPhysicalPwmCountFromStatus(text.Text);
             }

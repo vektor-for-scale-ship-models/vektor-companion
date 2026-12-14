@@ -63,6 +63,10 @@
                 <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="muted" Text="{DynamicResource VfnClickToCommit}" />
               </Grid>
               <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
+              <StackPanel IsVisible="{Binding HasSequenceSuggestion}" Spacing="4">
+                <TextBlock Text="{Binding SequenceSuggestion}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Button Content="{DynamicResource SeqUseSuggested}" IsEnabled="{Binding CanUseSequenceSuggestion}" Click="UseSuggestedSequence_Click" HorizontalAlignment="Left" />
+              </StackPanel>
               <TextBlock Classes="muted" Text="{Binding EffectiveStatus}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel DataContext="{Binding Selected}" IsEnabled="{Binding $parent[Border].DataContext.CanEdit}">
@@ -86,6 +90,10 @@
               <Button Content="{DynamicResource SeqTimedTitle}" Click="Sequence_Click" />
             </StackPanel>
 
+            <StackPanel IsVisible="{Binding IsSequenceSwitch}" Spacing="4">
+              <Button Content="{DynamicResource SeqOpenTrack}" Click="Sequence_Click" HorizontalAlignment="Left" />
+              <TextBlock Text="{DynamicResource SeqSwitchThresholds}" TextWrapping="Wrap" Classes="muted" />
+            </StackPanel>
             <Grid x:Name="FunctionFieldsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
                   ColumnSpacing="12" RowSpacing="10">
               <StackPanel x:Name="FunctionActionField" Spacing="5">
@@ -96,7 +104,7 @@
                 <TextBlock Text="{DynamicResource FunctionsName}" />
                 <TextBox Text="{Binding CustomName, Mode=TwoWay}" MaxLength="32" />
               </StackPanel>
-              <StackPanel x:Name="FunctionModeField" Grid.Row="1" Spacing="5">
+              <StackPanel x:Name="FunctionModeField" Grid.Row="1" Spacing="5" IsVisible="{Binding HasEditableRange}">
                 <TextBlock Text="{DynamicResource FunctionsMode}" />
                 <ComboBox ItemsSource="{Binding TriggerChoices}" SelectedItem="{Binding SelectedTriggerChoice, Mode=TwoWay}" />
               </StackPanel>
@@ -119,8 +127,9 @@
                   <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding PulseText}"
                              IsVisible="{Binding HasPulse}" VerticalAlignment="Center" />
                 </Grid>
-                <views:FunctionRangeControl Height="110" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <views:FunctionRangeControl Height="110" IsVisible="{Binding HasEditableRange}" />
+                <TextBlock IsVisible="{Binding IsSequenceSwitch}" Text="{Binding SequenceSwitchState}" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasEditableRange}">
                   <StackPanel Spacing="4">
                     <TextBlock Classes="muted" FontSize="{DynamicResource VektorFeatureFontSize}" Text="{Binding LowLabel}" />
                     <NumericUpDown Minimum="800" Maximum="2200" Increment="10" FormatString="F0"

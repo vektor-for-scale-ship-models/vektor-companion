@@ -48,7 +48,7 @@ public sealed partial class MainWindowViewModel
 
             if (request.Desired.Enable == 1)
             {
-                if (!await ConfirmVehicleFunctionInputRouteAsync(request.Number, requireRc: navMode))
+                if (!await ConfirmVehicleFunctionInputRouteAsync(request.Number, requireRc: navMode || VektorFunctionProtocol.IsSequenceSwitch(request.Desired.Type)))
                     return new FunctionSyncResult(false, actualBefore,
                         $"F{request.Number}: cannot enable because its input route is missing or changed on the vehicle. Assign/refresh the input first.");
                 CheckSession();
@@ -103,7 +103,7 @@ public sealed partial class MainWindowViewModel
 
                 if (request.Desired.Enable == 1)
                 {
-                    if (!await ConfirmVehicleFunctionInputRouteAsync(request.Number, requireRc: navMode))
+                    if (!await ConfirmVehicleFunctionInputRouteAsync(request.Number, requireRc: navMode || VektorFunctionProtocol.IsSequenceSwitch(request.Desired.Type)))
                         throw new IOException($"F{request.Number}: input route is no longer confirmed; function remains disabled.");
                     if (navMode && await NavModeAssignmentErrorAsync(request.Number, generation) is { } enableError)
                         throw new IOException(UiLanguage.ResourceText(enableError));
@@ -272,7 +272,7 @@ public sealed partial class MainWindowViewModel
 
             var desiredHasInput = desired.Source != 0 && desired.Destination == 200 + number;
             var navMode = beforeFunction.Type == VektorFunctionProtocol.NavMode;
-            if (navMode && desiredHasInput && !VektorFunctionProtocol.IsRcSource(desired.Source))
+            if ((navMode || VektorFunctionProtocol.IsSequenceSwitch(beforeFunction.Type)) && desiredHasInput && !VektorFunctionProtocol.IsRcSource(desired.Source))
                 throw new InvalidOperationException(UiLanguage.ResourceText("VfnNavRouteRequired"));
             var restoreEnable = desiredHasInput && beforeFunction.Enable == 1;
             if (navMode && restoreEnable && Functions.ConfigurationError(beforeFunction, beforeFunction) is { } routeError)
@@ -302,7 +302,7 @@ public sealed partial class MainWindowViewModel
 
                 if (restoreEnable)
                 {
-                    if (!RouteReadbackHasFunctionInput(routeByName, number, requireRc: navMode))
+                    if (!RouteReadbackHasFunctionInput(routeByName, number, requireRc: navMode || VektorFunctionProtocol.IsSequenceSwitch(beforeFunction.Type)))
                         throw new IOException($"F{number}: function input routing is missing or ambiguous after write; function remains disabled.");
                     if (navMode && await NavModeAssignmentErrorAsync(number, generation) is { } enableError)
                         throw new IOException(UiLanguage.ResourceText(enableError));

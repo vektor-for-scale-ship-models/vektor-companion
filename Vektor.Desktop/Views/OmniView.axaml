@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Vektor.Desktop.Views" x:Class="Vektor.Desktop.Views.OmniView">
+  <Grid>
+    <!-- Same specialist-page skeleton as VspView: fixed header, General tab,
+         configuration column and installation preview, then drive cards. -->
+    <Grid x:Name="Overview" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" Classes="toolbar page-header">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="page-title" Text="{DynamicResource OmniTitle}" />
+          <views:SpecialistStatusHeader />
+        </StackPanel>
+      </Border>
+      <TabControl Grid.Row="1" Margin="0,5,0,0">
+        <TabItem Classes="hardware-tab" Header="{DynamicResource VspSectionGeneral}">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12" Spacing="12">
+              <Grid RowDefinitions="Auto,Auto">
+              <Grid x:Name="OverviewGrid" ColumnDefinitions="244,*" RowDefinitions="Auto,Auto">
+                <StackPanel x:Name="ConfigurationStack" Grid.Column="0" Spacing="10">
+                  <Border Classes="panel" CornerRadius="5" Padding="14,12">
+                    <StackPanel Spacing="9">
+                      <TextBlock Classes="section-title" FontSize="14" Text="{DynamicResource Ui234}" />
+                      <TextBlock Text="OMNI+" TextWrapping="Wrap" />
+                      <TextBlock x:Name="ConnectionStatus" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="panel" CornerRadius="5" Padding="14,12">
+                    <StackPanel Spacing="10">
+                      <TextBlock Classes="section-title" FontSize="14" Text="{DynamicResource VspAdvanced}" />
+                      <Button Classes="compact" Content="{DynamicResource OmniRouter}" Click="Router_Click" HorizontalAlignment="Left" />
+                      <Button x:Name="DisableButton" Classes="compact" Content="{DynamicResource OmniDisable}"
+                              Click="Disable_Click" HorizontalAlignment="Left" ToolTip.Tip="{DynamicResource OmniDisableHelp}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+                <Border x:Name="VesselPreviewCard" Grid.Column="1" Margin="12,0,0,0"
+                        Classes="panel" CornerRadius="5" Padding="14,12" ClipToBounds="False">
+                  <Grid RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="section-title" FontSize="14" VerticalAlignment="Center"
+                                 Text="{DynamicResource VspInstallationPreview}" />
+                      <Button x:Name="EditButton" Grid.Column="1" Classes="compact" Width="28" Height="26"
+                              HorizontalAlignment="Right" Padding="0" Content="⚙"
+                              ToolTip.Tip="{DynamicResource OmniEdit}" AutomationProperties.Name="{DynamicResource OmniEdit}"
+                              Click="Edit_Click" />
+                    </Grid>
+                    <views:OmniGeometryCanvas x:Name="LiveCanvas" Grid.Row="1" Margin="0,9,0,0" Height="208" MinHeight="208" MaxHeight="1000" ClipToBounds="True" />
+                  </Grid>
+                </Border>
+              </Grid>
+                <!-- Resize only the preview, not the auto-sized cards in the ScrollViewer. -->
+                <Border x:Name="PreviewResizeHandle" Grid.Row="1" Height="12"
+                        Background="Transparent" Cursor="SizeNorthSouth" Focusable="True"
+                        ToolTip.Tip="{DynamicResource OmniResizePreview}"
+                        AutomationProperties.Name="{DynamicResource OmniResizePreview}"
+                        PointerPressed="PreviewResize_PointerPressed"
+                        PointerMoved="PreviewResize_PointerMoved"
+                        PointerReleased="PreviewResize_PointerReleased"
+                        PointerCaptureLost="PreviewResize_PointerCaptureLost"
+                        KeyDown="PreviewResize_KeyDown">
+                  <Grid IsHitTestVisible="False" VerticalAlignment="Center">
+                    <Border Height="1" Background="{DynamicResource VektorBorderBrush}" />
+                    <Border Width="48" Height="3" CornerRadius="1.5" HorizontalAlignment="Center"
+                            Background="{DynamicResource VektorGraphAccentBrush}" />
+                  </Grid>
+                </Border>
+              </Grid>
+              <Grid x:Name="DriveCards" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" />
+              <Border Classes="panel" CornerRadius="5" Padding="14,12">
+                <StackPanel Spacing="7">
+                  <TextBlock Classes="section-title" FontSize="14" Text="{DynamicResource OmniSummary}" />
+                  <TextBlock x:Name="Capacity" TextWrapping="Wrap" />
+                  <TextBlock x:Name="NavState" Classes="muted" TextWrapping="Wrap" />
+                  <TextBlock x:Name="OverviewStatus" TextWrapping="Wrap" IsVisible="False" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Grid>
+
+    <!-- VSP-style in-workspace overlay: same visual styling, separate physical draft. -->
+    <Grid x:Name="EditorOverlay" KeyboardNavigation.TabNavigation="Cycle" ZIndex="100" Background="#88000000" IsVisible="False">
+      <Border Margin="10" Background="{DynamicResource VektorGraphPanelBrush}"
+              BorderBrush="{DynamicResource VektorGraphAccentBrush}" BorderThickness="1"
+              CornerRadius="10" Padding="14" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="3">
+              <TextBlock Classes="section-title" Text="{DynamicResource OmniEdit}" />
+              <TextBlock Classes="muted" Text="{DynamicResource OmniGeometryHelp}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="compact" Content="{DynamicResource VesselLayoutCancel}"
+                    Click="Cancel_Click" VerticalAlignment="Top" />
+          </Grid>
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="Workspace" ColumnDefinitions="*,340" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+              <Border Classes="panel" CornerRadius="5" Padding="10">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="section-title" Text="{DynamicResource OmniGeometryTitle}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <ComboBox x:Name="HullChoice" Width="140" Margin="0,0,6,6" SelectedIndex="0"><ComboBoxItem Content="{DynamicResource OmniBarge}"/><ComboBoxItem Content="{DynamicResource OmniTwinScrew}"/></ComboBox>
+                    <TextBlock Text="{DynamicResource OmniLength}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                    <NumericUpDown x:Name="HullLength" Width="105" Minimum="0.1" Maximum="10000" Increment="0.1" Value="1.6" FormatString="F2" Margin="0,0,6,6"/>
+                    <TextBlock Text="{DynamicResource OmniBeam}" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                    <NumericUpDown x:Name="HullBeam" Width="105" Minimum="0.1" Maximum="10000" Increment="0.1" Value="1" FormatString="F2" Margin="0,0,6,6"/>
+                  </WrapPanel>
+                  <views:OmniGeometryCanvas x:Name="GeometryCanvas" Height="420" ClipToBounds="True" />
+                  <Grid x:Name="GeometryTable" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4" />
+                  <WrapPanel Orientation="Horizontal">
+                    <CheckBox x:Name="Axes" Content="{DynamicResource OmniAxes}" IsChecked="True" Margin="0,0,12,0" />
+                    <CheckBox x:Name="Arms" Content="{DynamicResource OmniMomentArms}" IsChecked="True" />
+                  </WrapPanel>
+                  <TextBlock x:Name="DraftCapacity" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border x:Name="Inspector" Grid.Column="1" Classes="panel" CornerRadius="5" Padding="12">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="section-title" Text="{DynamicResource OmniInspector}" />
+                  <ComboBox x:Name="DriveChoice" IsVisible="False" SelectedIndex="0"><ComboBoxItem Content="OMNI1 · longitudinal"/><ComboBoxItem Content="OMNI2 · longitudinal"/><ComboBoxItem Content="OMNIB · transverse"/><ComboBoxItem Content="OMNIS · transverse"/></ComboBox>
+                  <TextBlock x:Name="DriveDetail" Classes="muted" TextWrapping="Wrap" />
+                  <TabControl>
+                  <TabItem Classes="hardware-tab" Header="{DynamicResource OmniActuators}">
+                  <StackPanel Spacing="6">
+                  <CheckBox x:Name="ReverseDirection" Content="{DynamicResource OmniReverseDirection}" />
+                  <CheckBox x:Name="DriveEnable" Content="{DynamicResource OmniDriveEnable}" />
+                  <StackPanel x:Name="Fields" Spacing="6" />
+                  <TextBlock x:Name="DriveState" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" Text="{DynamicResource OmniEnableHelp}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  </TabItem>
+                  <TabItem Classes="hardware-tab" Header="{DynamicResource OmniSharedSettings}">
+                  <StackPanel Spacing="6">
+                  <StackPanel x:Name="SharedFields" Spacing="6" />
+                  <Button x:Name="NominalButton" Content="{DynamicResource OmniNominalLimits}" Click="Nominal_Click" />
+                  <TextBlock Classes="muted" Text="{DynamicResource OmniCapacityHelp}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                  </TabItem>
+                  </TabControl>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+          <Grid Grid.Row="2" RowDefinitions="Auto,Auto" RowSpacing="8">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="DraftStatus" TextWrapping="Wrap" />
+              <TextBlock x:Name="Status" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Content="{DynamicResource OmniExport}" Classes="compact" Click="Export_Click" />
+              <Button Content="{DynamicResource OmniReset}" Classes="compact" Click="Reset_Click" />
+              <Button x:Name="CancelButton" Classes="compact" Content="{DynamicResource OmniCancel}" Click="Cancel_Click" />
+              <Button x:Name="ApplyButton" Classes="primary compact" Content="{DynamicResource OmniApply}" Click="Apply_Click" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

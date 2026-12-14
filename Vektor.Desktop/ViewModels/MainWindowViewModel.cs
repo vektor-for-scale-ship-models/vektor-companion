@@ -111,6 +111,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         };
         Routing = new RoutingViewModel(_signals);
         Sequencer = new SequencerViewModel(new ApplicationSettingsStore());
+        Sequencer.MayWrite = () => CanEditVehicleConfiguration;
         Sequencer.TimedAction.CanEditConfiguration = () => CanEditVehicleConfiguration;
         Sequencer.TimedAction.Router = () => Routing;
         Sequencer.RefreshParameterDiscovery = RefreshSequencerParameterDiscoveryAsync;
@@ -134,6 +135,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
             if (pulse.HasValue) _signals.Set(endpoint, pulse.Value, "us"); else _signals.Remove(endpoint);
         };
         Functions = new FunctionsViewModel(new ApplicationSettingsStore());
+        Sequencer.Functions = Functions;
+        Functions.SequenceTrackName = Sequencer.LaneName;
         Functions.SlotSyncRequested = SyncFunctionSlotAsync;
         Functions.TelemetrySyncRequested = SyncFunctionTelemetryRateAsync;
         Routing.SetFunctions(Functions);
@@ -175,6 +178,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         Vsp2Vector.SetEditingAllowed(CanEditVehicleConfiguration);
         PwmParameters = new PwmOutputParametersViewModel(CanWritePwmParameter, WritePwmParameterAsync);
         VesselPreview = new VesselPreviewViewModel(Settings, Vsp1, Vsp2);
+        VesselPreview.OmniGeometryProvider = () => IsOmniWorkspace && !CanConfigureConnection ? ReadOmniDraft() : null;
+        VesselPreview.OmniPulseProvider = i => ReadOmniTelemetry(OmniGeometry.TelemetryNames[i]);
+        VesselPreview.OmniOfflineProvider = () => CanConfigureConnection;
         CommissioningAftPreview = new VesselPreviewViewModel(Settings, Vsp1, Vsp2) { VesselConfiguration = 1 };
         CommissioningVwtPreview = new VesselPreviewViewModel(Settings, Vsp1, Vsp2) { VesselConfiguration = 2 };
         CommissioningFerryPreview = new VesselPreviewViewModel(Settings, Vsp1, Vsp2) { VesselConfiguration = 3 };
@@ -455,6 +461,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
                     return;
                 }
             }
+            if (value.Name is "OMNI1_PWM" or "OMNI2_PWM" or "OMNI_ARM")
+            {
+                lock (_telemetryGate)
+                {
+                    if (!_acceptTelemetry || generation != Volatile.Read(ref _vehicleSessionGeneration)) return;
+                    if (float.IsFinite(value.Value)) _signals.Set(value.Name,value.Value);
+                    else _signals.Remove(value.Name);
+                }
+            }
             if (!float.IsFinite(value.Value)) return;
             var endpoint = value.Name switch
             {
@@ -462,6 +477,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
                 "VSP1_YA" => "VSP1.OUT2",
                 "VSP2_XA" => "VSP2.OUT1",
                 "VSP2_YA" => "VSP2.OUT2",
+                "OMNI1_PWM" => "OMNI1.MOT_OUT",
+                "OMNI2_PWM" => "OMNI2.MOT_OUT",
                 "THRBOW_PWM" => "THRBOW.OUT",
                 "THRSTN_PWM" => "THRSTN.OUT",
                 _ => null
@@ -532,6 +549,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
             Hardware.Energy.RefreshFreshness(now);
             Hardware.Rpm.RefreshFreshness(now);
             VesselPreview.RefreshTelemetryFreshness(now);
+            RefreshOmniNavigationSummary();
             Vsp1.RefreshMappedThrustFreshness(now);
             Vsp1.RefreshAuthorityFreshness(now);
             Vsp1Governor.RefreshFreshness(now);
@@ -1645,7 +1663,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
 
     private async Task<ParameterWriteResult> WriteParameterAsync(string name, string text)
     {
-        if (AzipodTestBusy || AzipodDraftSaving || IsConfigurationLocked || !IsVehicleReady || Routing.IsBusy || Functions.HasPendingChanges || Parameters.IsWriting || VspParameters.HasPendingWrites || PwmParameters.HasPendingWrites || Hardware.SerialManager.HasPendingChanges || Hardware.Telemetry.IsBusy)
+        if (AzipodTestBusy || AzipodDraftSaving || _updatingVesselLayout || IsConfigurationLocked || !IsVehicleReady || Routing.IsBusy || Functions.HasPendingChanges || Parameters.IsWriting || VspParameters.HasPendingWrites || PwmParameters.HasPendingWrites || Hardware.SerialManager.HasPendingChanges || Hardware.Telemetry.IsBusy)
         {
             Parameters.EditStatus = "Vehicle is busy or not ready for a parameter write.";
             if (!Parameters.IsBulkImporting) Message = Parameters.EditStatus;
@@ -1667,6 +1685,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
             if (!_parameterService.TryGet(name, out var current))
                 throw new InvalidOperationException("Refresh parameters before writing this value.");
 
+            ValidateRawOmniWrite(name,value);
             // Validate type, range and transport precision before sending anything.
             MavlinkParameterCodec.Encode(value, current.Type, current.Encoding);
             var currentText = MavlinkParameterCodec.Format(current.Value, current.Type);
@@ -1731,6 +1750,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
     {
         if (!CanWriteVspParameter())
             throw new InvalidOperationException("Vehicle not ready for a propulsion parameter write.");
+        ValidateRawOmniWrite(name,value);
         return await WritePropulsionParameterAsync(name, value);
     }
 
@@ -2430,7 +2450,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
     {
         if (name.StartsWith("PWM", StringComparison.OrdinalIgnoreCase)) return "PWM";
         if (name.StartsWith("VSP", StringComparison.OrdinalIgnoreCase)) return "VSP";
-        if (name is MainPropulsionParameter or AziLayoutParameter || name.StartsWith("AZI", StringComparison.OrdinalIgnoreCase) ||
+        if (name is MainPropulsionParameter or AziLayoutParameter or OmniLayoutParameter || name.StartsWith("AZI", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith("OMNI", StringComparison.OrdinalIgnoreCase) ||
             name.StartsWith("THR_", StringComparison.OrdinalIgnoreCase) ||
             name.StartsWith("THRBOW", StringComparison.OrdinalIgnoreCase) ||
             name.StartsWith("THRSTN", StringComparison.OrdinalIgnoreCase)) return "Propulsion";

@@ -4,6 +4,330 @@
   "generatedFrom": "Vektor firmware source: application parameter registrations and control code",
   "parameters": [
     {
+      "name": "FAILSAFE",
+      "displayName": "RC loss output behavior",
+      "description": "After valid RC has been received, disable PWM on RC loss or hold the last outputs. In Hold mode an already-active VSP DP session may continue. OMNI always disables PWM on RC loss.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "0:Disable PWM,1:Hold outputs or continue active DP",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "Parameters.cpp"
+    },
+    {
+      "name": "OMNI_CONF",
+      "displayName": "OMNI layout",
+      "description": "Fixed PLUS layout only. Other values inhibit coordinated propulsion. Reboot after changing.",
+      "default": "1",
+      "units": "",
+      "range": "",
+      "values": "0:Unspecified,1:PLUS",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "Logic.cpp"
+    },
+    {
+      "name": "OMNI_DB",
+      "displayName": "OMNI pilot deadband",
+      "description": "Deadband around 1500 us on all three pilot axes.",
+      "default": "30",
+      "units": "us",
+      "range": "0 250",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "Logic.cpp"
+    },
+    {
+      "name": "OMNI1_X",
+      "displayName": "OMNI1 forward position",
+      "description": "Signed position relative to the vessel navigation reference. Positive forward.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_Y",
+      "displayName": "OMNI1 starboard position",
+      "description": "Signed position relative to the vessel navigation reference. Positive starboard.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_F",
+      "displayName": "OMNI1 reference force",
+      "description": "Estimated positive symmetric reversible force at configured maximum PWM travel. Use common force units for all four drives. Zero prevents coordinated operation.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_SIGN",
+      "displayName": "OMNI1 motor polarity",
+      "description": "PWM polarity for positive forward (+X) thrust. Confirm after final PWM output inversion.",
+      "default": "1",
+      "units": "",
+      "range": "",
+      "values": "-1:Reverse,1:Normal",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_MID",
+      "displayName": "OMNI1 neutral",
+      "description": "Reversible ESC neutral pulse. Must lie strictly between 1000 and 2000 us.",
+      "default": "1500",
+      "units": "us",
+      "range": "1001 1999",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_MAX",
+      "displayName": "OMNI1 maximum",
+      "description": "Fraction of symmetric PWM travel. Must be positive and at most one. Recalibrate F after changing.",
+      "default": "1",
+      "units": "",
+      "range": "0 1",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_SLEW",
+      "displayName": "OMNI1 slew rate",
+      "description": "Symmetric PWM travel fractions per second. Must be positive and at most 100.",
+      "default": "2",
+      "units": "",
+      "range": "0 100",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI1_ENABLE",
+      "displayName": "OMNI1 enable",
+      "description": "Enable longitudinal drive. OMNI+ requires all four drives; verify safe stop and polarity before enabling.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "0:Disabled,1:Enabled",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_X",
+      "displayName": "OMNI2 forward position",
+      "description": "Signed position relative to the vessel navigation reference. Positive forward.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_Y",
+      "displayName": "OMNI2 starboard position",
+      "description": "Signed position relative to the vessel navigation reference. Positive starboard.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_F",
+      "displayName": "OMNI2 reference force",
+      "description": "Estimated positive symmetric reversible force at configured maximum PWM travel. Use common force units for all four drives. Zero prevents coordinated operation.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_SIGN",
+      "displayName": "OMNI2 motor polarity",
+      "description": "PWM polarity for positive forward (+X) thrust. Confirm after final PWM output inversion.",
+      "default": "1",
+      "units": "",
+      "range": "",
+      "values": "-1:Reverse,1:Normal",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_MID",
+      "displayName": "OMNI2 neutral",
+      "description": "Reversible ESC neutral pulse. Must lie strictly between 1000 and 2000 us.",
+      "default": "1500",
+      "units": "us",
+      "range": "1001 1999",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_MAX",
+      "displayName": "OMNI2 maximum",
+      "description": "Fraction of symmetric PWM travel. Must be positive and at most one. Recalibrate F after changing.",
+      "default": "1",
+      "units": "",
+      "range": "0 1",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_SLEW",
+      "displayName": "OMNI2 slew rate",
+      "description": "Symmetric PWM travel fractions per second. Must be positive and at most 100.",
+      "default": "2",
+      "units": "",
+      "range": "0 100",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNI2_ENABLE",
+      "displayName": "OMNI2 enable",
+      "description": "Enable longitudinal drive. OMNI+ requires all four drives; verify safe stop and polarity before enabling.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "0:Disabled,1:Enabled",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIB_X",
+      "displayName": "OMNIB forward position",
+      "description": "Signed position relative to the vessel navigation reference. Positive forward.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIB_Y",
+      "displayName": "OMNIB starboard position",
+      "description": "Signed position relative to the vessel navigation reference. Positive starboard.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIB_F",
+      "displayName": "OMNIB reference force",
+      "description": "Estimated positive symmetric reversible force at configured maximum PWM travel. Use common force units for all four drives. Zero prevents coordinated operation.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIB_SIGN",
+      "displayName": "OMNIB motor polarity",
+      "description": "PWM polarity for positive starboard (+Y) thrust. Confirm after final PWM output inversion.",
+      "default": "1",
+      "units": "",
+      "range": "",
+      "values": "-1:Reverse,1:Normal",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIS_X",
+      "displayName": "OMNIS forward position",
+      "description": "Signed position relative to the vessel navigation reference. Positive forward.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIS_Y",
+      "displayName": "OMNIS starboard position",
+      "description": "Signed position relative to the vessel navigation reference. Positive starboard.",
+      "default": "0",
+      "units": "m",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIS_F",
+      "displayName": "OMNIS reference force",
+      "description": "Estimated positive symmetric reversible force at configured maximum PWM travel. Use common force units for all four drives. Zero prevents coordinated operation.",
+      "default": "0",
+      "units": "",
+      "range": "",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
+      "name": "OMNIS_SIGN",
+      "displayName": "OMNIS motor polarity",
+      "description": "PWM polarity for positive starboard (+Y) thrust. Confirm after final PWM output inversion.",
+      "default": "1",
+      "units": "",
+      "range": "",
+      "values": "-1:Reverse,1:Normal",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "ComponentParameters.cpp"
+    },
+    {
       "name": "SEQ_PWM",
       "displayName": "Sequence output",
       "description": "PWM output number for the timed action. Choose an output with no other route assigned.",
@@ -450,11 +774,11 @@
     {
       "name": "MAIN_PROP_TYPE",
       "displayName": "Main propulsion type",
-      "description": "Selects VSP or AZI at boot. Reboot the controller after changing this value. Tunnel thrusters are independent.",
+      "description": "Selects VSP, AZI or OMNI at boot. Reboot after changing. Tunnel thrusters are coordinated in OMNI and independent in VSP/AZI.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:VSP,1:Azipod",
+      "values": "0:VSP,1:Azipod,2:Omni",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "Logic.cpp"
@@ -1626,7 +1950,7 @@
     {
       "name": "RT1_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1638,7 +1962,7 @@
     {
       "name": "RT1_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1650,7 +1974,7 @@
     {
       "name": "RT10_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1662,7 +1986,7 @@
     {
       "name": "RT10_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1674,7 +1998,7 @@
     {
       "name": "RT11_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1686,7 +2010,7 @@
     {
       "name": "RT11_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1698,7 +2022,7 @@
     {
       "name": "RT12_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1710,7 +2034,7 @@
     {
       "name": "RT12_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1722,7 +2046,7 @@
     {
       "name": "RT13_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1734,7 +2058,7 @@
     {
       "name": "RT13_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1746,7 +2070,7 @@
     {
       "name": "RT14_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1758,7 +2082,7 @@
     {
       "name": "RT14_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1770,7 +2094,7 @@
     {
       "name": "RT15_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1782,7 +2106,7 @@
     {
       "name": "RT15_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1794,7 +2118,7 @@
     {
       "name": "RT16_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1806,7 +2130,7 @@
     {
       "name": "RT16_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1818,7 +2142,7 @@
     {
       "name": "RT17_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1830,7 +2154,7 @@
     {
       "name": "RT17_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1842,7 +2166,7 @@
     {
       "name": "RT18_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1854,7 +2178,7 @@
     {
       "name": "RT18_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1866,7 +2190,7 @@
     {
       "name": "RT19_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1878,7 +2202,7 @@
     {
       "name": "RT19_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1890,7 +2214,7 @@
     {
       "name": "RT2_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1902,7 +2226,7 @@
     {
       "name": "RT2_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1914,7 +2238,7 @@
     {
       "name": "RT20_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1926,7 +2250,7 @@
     {
       "name": "RT20_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1938,7 +2262,7 @@
     {
       "name": "RT21_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1950,7 +2274,7 @@
     {
       "name": "RT21_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1962,7 +2286,7 @@
     {
       "name": "RT22_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1974,7 +2298,7 @@
     {
       "name": "RT22_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1986,7 +2310,7 @@
     {
       "name": "RT23_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -1998,7 +2322,7 @@
     {
       "name": "RT23_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2010,7 +2334,7 @@
     {
       "name": "RT24_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2022,7 +2346,7 @@
     {
       "name": "RT24_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2034,7 +2358,7 @@
     {
       "name": "RT25_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2046,7 +2370,7 @@
     {
       "name": "RT25_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2058,7 +2382,7 @@
     {
       "name": "RT26_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2070,7 +2394,7 @@
     {
       "name": "RT26_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2082,7 +2406,7 @@
     {
       "name": "RT27_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2094,7 +2418,7 @@
     {
       "name": "RT27_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2106,7 +2430,7 @@
     {
       "name": "RT28_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2118,7 +2442,7 @@
     {
       "name": "RT28_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2130,7 +2454,7 @@
     {
       "name": "RT29_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2142,7 +2466,7 @@
     {
       "name": "RT29_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2154,7 +2478,7 @@
     {
       "name": "RT3_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2166,7 +2490,7 @@
     {
       "name": "RT3_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2178,7 +2502,7 @@
     {
       "name": "RT30_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2190,7 +2514,7 @@
     {
       "name": "RT30_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2202,7 +2526,7 @@
     {
       "name": "RT31_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2214,7 +2538,7 @@
     {
       "name": "RT31_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2226,7 +2550,7 @@
     {
       "name": "RT32_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2238,7 +2562,7 @@
     {
       "name": "RT32_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2250,7 +2574,7 @@
     {
       "name": "RT4_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2262,7 +2586,7 @@
     {
       "name": "RT4_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2274,7 +2598,7 @@
     {
       "name": "RT5_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2286,7 +2610,7 @@
     {
       "name": "RT5_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2298,7 +2622,7 @@
     {
       "name": "RT6_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2310,7 +2634,7 @@
     {
       "name": "RT6_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2322,7 +2646,7 @@
     {
       "name": "RT7_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2334,7 +2658,7 @@
     {
       "name": "RT7_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2346,7 +2670,7 @@
     {
       "name": "RT8_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2358,7 +2682,7 @@
     {
       "name": "RT8_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2370,7 +2694,7 @@
     {
       "name": "RT9_DST",
       "displayName": "Route destination",
-      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 201..210 function inputs; 401..416 lane triggers; 417 shared trigger. Available lanes depend on build. One producer per destination.",
+      "description": "Destination endpoint for this route slot. 0 disables; 1..32 PWM outputs; 101/102 VSP1 axes, 103 VSP1 RPM_IN; 111/112 VSP2 axes, 113 VSP2 RPM_IN; 121 bow and 131 stern thruster; 141/142 AZI1 X/Y; 151/152 AZI2 X/Y; 161/162/163 OMNI pilot surge/sway/yaw; 201..210 function inputs. One producer per destination.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2382,7 +2706,7 @@
     {
       "name": "RT9_SRC",
       "displayName": "Route source",
-      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot\u0027s DST.",
+      "description": "Source endpoint for this route slot. 0 disables; 1..18 RC inputs; 101/102 VSP1 rods, 103 VSP1 RPM_OUT; 111/112 VSP2 rods, 113 VSP2 RPM_OUT; 121 bow and 131 stern thruster; 141/142 AZI1 steering/motor; 151/152 AZI2 steering/motor; 161/171 OMNI1/2 motor outputs; 301..316 sequencer lanes (available lane count depends on build). Pair with this slot's DST.",
       "default": "0",
       "units": "",
       "range": "",
@@ -2404,57 +2728,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ_EDGE",
-      "displayName": "SEQ_EDGE",
-      "description": "Shared routed trigger edge: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. The input must first establish an inactive state.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ_EDGE_LAT",
-      "displayName": "SEQ_EDGE_LAT",
-      "description": "Trigger-to-playback latency in control cycles (1). Firmware capability; leave unchanged.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ_EDGES",
-      "displayName": "SEQ_EDGES",
-      "description": "Supported trigger-edge mask: bit 0 off, bit 1 rising, bit 2 falling. Firmware capability; leave unchanged.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ_ENABLE",
       "displayName": "SEQ_ENABLE",
-      "description": "Master sequencer enable: 0 disables playback, 1 enables the sequencer. Playback power and a start or trigger are also required.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ_HIGH",
-      "displayName": "SEQ_HIGH",
-      "description": "Upper bound of the shared trigger active interval in microseconds, 800 through 2200. Must be at least SEQ_LOW.",
+      "description": "Master multitrack enable. Disabling stops playback and hides advanced parameters. RC functions or boot start control the tracks.",
       "default": "",
       "units": "",
       "range": "",
@@ -2466,7 +2742,7 @@
     {
       "name": "SEQ_HZ_TEL",
       "displayName": "SEQ_HZ_TEL",
-      "description": "Sequencer diagnostic telemetry rate in Hz, 0 through 10. Zero disables periodic frames; explicit status requests remain available.",
+      "description": "Periodic sequencer status snapshots, 0 to 10 Hz. Zero disables periodic frames; configuration changes may still produce status.",
       "default": "",
       "units": "",
       "range": "",
@@ -2479,18 +2755,6 @@
       "name": "SEQ_LANES",
       "displayName": "SEQ_LANES",
       "description": "Number of supported lanes: 4 in the small build or 16 in the large build. Firmware capability; leave unchanged.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ_LOW",
-      "displayName": "SEQ_LOW",
-      "description": "Lower bound of the shared trigger active interval in microseconds, 800 through 2200. Must not exceed SEQ_HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -2548,30 +2812,6 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ_SCHEMA",
-      "displayName": "SEQ_SCHEMA",
-      "description": "Controller capability marker for the stored sequence document format.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ_STORE",
-      "displayName": "SEQ_STORE",
-      "description": "Sequence storage interface: 1 uses persistent MAVLink parameters. Firmware capability; leave unchanged.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ_TEL_MAX",
       "displayName": "SEQ_TEL_MAX",
       "description": "Maximum sequencer diagnostic telemetry rate in Hz (10). Firmware capability; leave unchanged.",
@@ -2598,8 +2838,8 @@
     {
       "name": "SEQ_VER",
       "displayName": "SEQ_VER",
-      "description": "Controller capability marker for the Sequencer client interface.",
-      "default": "",
+      "description": "Firmware v4 sequencer capability. Read-only.",
+      "default": "4",
       "units": "",
       "range": "",
       "values": "",
@@ -2610,11 +2850,11 @@
     {
       "name": "SEQ1_AUTOSTART",
       "displayName": "SEQ1_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -2622,23 +2862,11 @@
     {
       "name": "SEQ1_CLOCK",
       "displayName": "SEQ1_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ1_EDGE",
-      "displayName": "SEQ1_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -2656,33 +2884,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ1_HIGH",
-      "displayName": "SEQ1_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ1_IDLE",
       "displayName": "SEQ1_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ1_LOW",
-      "displayName": "SEQ1_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -2766,11 +2970,11 @@
     {
       "name": "SEQ10_AUTOSTART",
       "displayName": "SEQ10_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -2778,23 +2982,11 @@
     {
       "name": "SEQ10_CLOCK",
       "displayName": "SEQ10_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ10_EDGE",
-      "displayName": "SEQ10_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -2812,33 +3004,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ10_HIGH",
-      "displayName": "SEQ10_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ10_IDLE",
       "displayName": "SEQ10_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ10_LOW",
-      "displayName": "SEQ10_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -2922,11 +3090,11 @@
     {
       "name": "SEQ11_AUTOSTART",
       "displayName": "SEQ11_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -2934,23 +3102,11 @@
     {
       "name": "SEQ11_CLOCK",
       "displayName": "SEQ11_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ11_EDGE",
-      "displayName": "SEQ11_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -2968,33 +3124,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ11_HIGH",
-      "displayName": "SEQ11_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ11_IDLE",
       "displayName": "SEQ11_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ11_LOW",
-      "displayName": "SEQ11_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -3078,11 +3210,11 @@
     {
       "name": "SEQ12_AUTOSTART",
       "displayName": "SEQ12_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3090,23 +3222,11 @@
     {
       "name": "SEQ12_CLOCK",
       "displayName": "SEQ12_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ12_EDGE",
-      "displayName": "SEQ12_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3124,33 +3244,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ12_HIGH",
-      "displayName": "SEQ12_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ12_IDLE",
       "displayName": "SEQ12_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ12_LOW",
-      "displayName": "SEQ12_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -3234,11 +3330,11 @@
     {
       "name": "SEQ13_AUTOSTART",
       "displayName": "SEQ13_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3246,23 +3342,11 @@
     {
       "name": "SEQ13_CLOCK",
       "displayName": "SEQ13_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ13_EDGE",
-      "displayName": "SEQ13_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3280,33 +3364,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ13_HIGH",
-      "displayName": "SEQ13_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ13_IDLE",
       "displayName": "SEQ13_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ13_LOW",
-      "displayName": "SEQ13_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -3390,11 +3450,11 @@
     {
       "name": "SEQ14_AUTOSTART",
       "displayName": "SEQ14_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3402,23 +3462,11 @@
     {
       "name": "SEQ14_CLOCK",
       "displayName": "SEQ14_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ14_EDGE",
-      "displayName": "SEQ14_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3436,33 +3484,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ14_HIGH",
-      "displayName": "SEQ14_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ14_IDLE",
       "displayName": "SEQ14_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ14_LOW",
-      "displayName": "SEQ14_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -3546,11 +3570,11 @@
     {
       "name": "SEQ15_AUTOSTART",
       "displayName": "SEQ15_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3558,23 +3582,11 @@
     {
       "name": "SEQ15_CLOCK",
       "displayName": "SEQ15_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ15_EDGE",
-      "displayName": "SEQ15_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3592,33 +3604,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ15_HIGH",
-      "displayName": "SEQ15_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ15_IDLE",
       "displayName": "SEQ15_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ15_LOW",
-      "displayName": "SEQ15_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -3702,11 +3690,11 @@
     {
       "name": "SEQ16_AUTOSTART",
       "displayName": "SEQ16_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3714,23 +3702,11 @@
     {
       "name": "SEQ16_CLOCK",
       "displayName": "SEQ16_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ16_EDGE",
-      "displayName": "SEQ16_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3748,33 +3724,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ16_HIGH",
-      "displayName": "SEQ16_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ16_IDLE",
       "displayName": "SEQ16_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ16_LOW",
-      "displayName": "SEQ16_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -3858,11 +3810,11 @@
     {
       "name": "SEQ2_AUTOSTART",
       "displayName": "SEQ2_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3870,23 +3822,11 @@
     {
       "name": "SEQ2_CLOCK",
       "displayName": "SEQ2_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ2_EDGE",
-      "displayName": "SEQ2_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -3904,33 +3844,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ2_HIGH",
-      "displayName": "SEQ2_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ2_IDLE",
       "displayName": "SEQ2_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ2_LOW",
-      "displayName": "SEQ2_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4014,11 +3930,11 @@
     {
       "name": "SEQ3_AUTOSTART",
       "displayName": "SEQ3_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4026,23 +3942,11 @@
     {
       "name": "SEQ3_CLOCK",
       "displayName": "SEQ3_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ3_EDGE",
-      "displayName": "SEQ3_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4060,33 +3964,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ3_HIGH",
-      "displayName": "SEQ3_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ3_IDLE",
       "displayName": "SEQ3_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ3_LOW",
-      "displayName": "SEQ3_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4170,11 +4050,11 @@
     {
       "name": "SEQ4_AUTOSTART",
       "displayName": "SEQ4_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4182,23 +4062,11 @@
     {
       "name": "SEQ4_CLOCK",
       "displayName": "SEQ4_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ4_EDGE",
-      "displayName": "SEQ4_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4216,33 +4084,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ4_HIGH",
-      "displayName": "SEQ4_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ4_IDLE",
       "displayName": "SEQ4_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ4_LOW",
-      "displayName": "SEQ4_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4326,11 +4170,11 @@
     {
       "name": "SEQ5_AUTOSTART",
       "displayName": "SEQ5_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4338,23 +4182,11 @@
     {
       "name": "SEQ5_CLOCK",
       "displayName": "SEQ5_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ5_EDGE",
-      "displayName": "SEQ5_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4372,33 +4204,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ5_HIGH",
-      "displayName": "SEQ5_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ5_IDLE",
       "displayName": "SEQ5_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ5_LOW",
-      "displayName": "SEQ5_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4482,11 +4290,11 @@
     {
       "name": "SEQ6_AUTOSTART",
       "displayName": "SEQ6_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4494,23 +4302,11 @@
     {
       "name": "SEQ6_CLOCK",
       "displayName": "SEQ6_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ6_EDGE",
-      "displayName": "SEQ6_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4528,33 +4324,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ6_HIGH",
-      "displayName": "SEQ6_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ6_IDLE",
       "displayName": "SEQ6_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ6_LOW",
-      "displayName": "SEQ6_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4638,11 +4410,11 @@
     {
       "name": "SEQ7_AUTOSTART",
       "displayName": "SEQ7_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4650,23 +4422,11 @@
     {
       "name": "SEQ7_CLOCK",
       "displayName": "SEQ7_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ7_EDGE",
-      "displayName": "SEQ7_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4684,33 +4444,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ7_HIGH",
-      "displayName": "SEQ7_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ7_IDLE",
       "displayName": "SEQ7_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ7_LOW",
-      "displayName": "SEQ7_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4794,11 +4530,11 @@
     {
       "name": "SEQ8_AUTOSTART",
       "displayName": "SEQ8_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4806,23 +4542,11 @@
     {
       "name": "SEQ8_CLOCK",
       "displayName": "SEQ8_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ8_EDGE",
-      "displayName": "SEQ8_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4840,33 +4564,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ8_HIGH",
-      "displayName": "SEQ8_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ8_IDLE",
       "displayName": "SEQ8_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ8_LOW",
-      "displayName": "SEQ8_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -4950,11 +4650,11 @@
     {
       "name": "SEQ9_AUTOSTART",
       "displayName": "SEQ9_AUTOSTART",
-      "description": "Starts this enabled, nonempty lane on boot when 1, waiting up to five seconds for any required valid trigger input. Firmware enables playback power when starting. Zero disables boot start.",
+      "description": "0: RC switch through Functions, 1: start at boot. Enabled shared-clock tracks must use the same activation mode.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
+      "values": "0:RC switch,1:At boot",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4962,23 +4662,11 @@
     {
       "name": "SEQ9_CLOCK",
       "displayName": "SEQ9_CLOCK",
-      "description": "Playback clock: 0 shared group, 1 independent lane. Shared lanes use the shared trigger and must have their own EDGE set to 0.",
+      "description": "0 shared timebase, 1 independent track. Shared tracks use one shared Function or boot start.",
       "default": "",
       "units": "",
       "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ9_EDGE",
-      "displayName": "SEQ9_EDGE",
-      "description": "Independent lane trigger: 0 off, 1 entering the inclusive LOW/HIGH interval, 2 leaving it. Shared-clock lanes require 0.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
+      "values": "0:Shared,1:Independent",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
@@ -4996,33 +4684,9 @@
       "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
     },
     {
-      "name": "SEQ9_HIGH",
-      "displayName": "SEQ9_HIGH",
-      "description": "Upper bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must be at least LOW.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
       "name": "SEQ9_IDLE",
       "displayName": "SEQ9_IDLE",
       "description": "Output while this lane is idle: 1000 through 2000 microseconds for servo lanes, or 0/1 for binary lanes.",
-      "default": "",
-      "units": "",
-      "range": "",
-      "values": "",
-      "user": "Standard",
-      "status": "operational",
-      "sourceFile": "SequencerParameters.cpp / Sequencer.cpp"
-    },
-    {
-      "name": "SEQ9_LOW",
-      "displayName": "SEQ9_LOW",
-      "description": "Lower bound of this independent lane trigger active interval in microseconds, 800 through 2200. Must not exceed HIGH.",
       "default": "",
       "units": "",
       "range": "",
@@ -23826,11 +23490,11 @@
     {
       "name": "VFN1_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -23886,11 +23550,11 @@
     {
       "name": "VFN10_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -23946,11 +23610,11 @@
     {
       "name": "VFN2_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24006,11 +23670,11 @@
     {
       "name": "VFN3_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24066,11 +23730,11 @@
     {
       "name": "VFN4_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24126,11 +23790,11 @@
     {
       "name": "VFN5_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24186,11 +23850,11 @@
     {
       "name": "VFN6_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24246,11 +23910,11 @@
     {
       "name": "VFN7_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24306,11 +23970,11 @@
     {
       "name": "VFN8_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -24366,11 +24030,11 @@
     {
       "name": "VFN9_TYPE",
       "displayName": "Function action",
-      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210.",
+      "description": "Built-in action. 7=NavMode REQUIRES a three-position RC switch: low Free, middle Heading, high DP. One level-only slot and routed input; +/-50us around LOW/HIGH holds the previous mode (no new action). Old 5/6 actions are retired and fail off. Input via RTn_DST=201..210. Types 9–25 are fixed-hysteresis sequencer switches: 9 shared, 10–25 tracks 1–16. MODE/LOW/HIGH ignored.",
       "default": "0",
       "units": "",
       "range": "",
-      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence",
+      "values": "0:Unused,1:VRS,2:Auto heading enable,3:Bow thruster enable,4:Stern thruster enable,7:NavMode switch,8:Start Sequence,9:Start shared sequence,10:Start track 1,11:Start track 2,12:Start track 3,13:Start track 4,14:Start track 5,15:Start track 6,16:Start track 7,17:Start track 8,18:Start track 9,19:Start track 10,20:Start track 11,21:Start track 12,22:Start track 13,23:Start track 14,24:Start track 15,25:Start track 16",
       "user": "Standard",
       "status": "operational",
       "sourceFile": "FunctionParameters.cpp"
@@ -25278,7 +24942,7 @@
     {
       "name": "VSP1_RS_MAX",
       "displayName": "Maximum added roll correction",
-      "description": "Maximum correction displacement divided by this drive\u0027s existing ring radius. Maneuvering priority and available travel can reduce it further. This is rod displacement, not measured thrust. Integer PWM quantizes coordinates to microseconds.",
+      "description": "Maximum correction displacement divided by this drive's existing ring radius. Maneuvering priority and available travel can reduce it further. This is rod displacement, not measured thrust. Integer PWM quantizes coordinates to microseconds.",
       "default": "0.2",
       "units": "",
       "range": "0 1",
@@ -25422,7 +25086,7 @@
     {
       "name": "VSP2_RS_MAX",
       "displayName": "Maximum added roll correction",
-      "description": "Maximum correction displacement divided by this drive\u0027s existing ring radius. Maneuvering priority and available travel can reduce it further. This is rod displacement, not measured thrust. Integer PWM quantizes coordinates to microseconds.",
+      "description": "Maximum correction displacement divided by this drive's existing ring radius. Maneuvering priority and available travel can reduce it further. This is rod displacement, not measured thrust. Integer PWM quantizes coordinates to microseconds.",
       "default": "0.2",
       "units": "",
       "range": "0 1",
@@ -26294,6 +25958,30 @@
       "user": "Standard",
       "status": "operational",
       "sourceFile": "VTelemetryParameters.cpp"
+    },
+    {
+      "name": "SEQ_TRACKS",
+      "displayName": "Exposed tracks",
+      "description": "Number of exposed tracks. Hidden track settings are retained. Refresh parameter discovery after changes.",
+      "default": "1",
+      "units": "",
+      "range": "0 16",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
+    },
+    {
+      "name": "SEQ_SLOTS",
+      "displayName": "Exposed block slots",
+      "description": "Number of exposed block slots. Hidden block settings are retained. Refresh parameter discovery after changes.",
+      "default": "8",
+      "units": "",
+      "range": "0 256",
+      "values": "",
+      "user": "Standard",
+      "status": "operational",
+      "sourceFile": "SequencerParameters.cpp"
     }
   ]
 }

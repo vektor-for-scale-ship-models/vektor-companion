@@ -13,6 +13,7 @@ public sealed class VesselPreviewViewModel : ViewModelBase
 
     private int _vesselConfiguration = 2;
     private bool _isAzipod;
+    private bool _isOmni;
     private bool _hasAzipodAftLayout;
     private int _bowThrusterMidpoint = 1500;
     private int _bowThrusterDistanceCm;
@@ -47,7 +48,14 @@ public sealed class VesselPreviewViewModel : ViewModelBase
     }
 
     public bool IsAftLayout => VesselConfiguration == 1;
-    public bool IsAzipod { get => _isAzipod; internal set => SetField(ref _isAzipod, value); }
+    public bool IsAzipod { get => _isAzipod; internal set { if(SetField(ref _isAzipod,value)) OnPropertyChanged(nameof(IsVsp)); } }
+    public bool IsOmni { get => _isOmni; internal set { if(SetField(ref _isOmni,value)) OnPropertyChanged(nameof(IsVsp)); } }
+    internal Func<Dictionary<string,double>?>? OmniGeometryProvider {get;set;}
+    internal Func<int,double?>? OmniPulseProvider {get;set;}
+    internal Func<bool>? OmniOfflineProvider {get;set;}
+    private string _omniNavigationSummary="—";
+    public string OmniNavigationSummary {get=>_omniNavigationSummary;internal set=>SetField(ref _omniNavigationSummary,value);}
+    public bool IsVsp => !IsAzipod && !IsOmni;
     public bool HasAzipodAftLayout { get => _hasAzipodAftLayout; internal set => SetField(ref _hasAzipodAftLayout, value); }
 
     /// <summary>

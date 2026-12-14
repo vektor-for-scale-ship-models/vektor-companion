@@ -74,7 +74,7 @@ public static class CommissioningPresetCatalog
         if (duplicateConfiguration is not null)
             throw new InvalidOperationException($"Duplicate commissioning vessel configuration '{duplicateConfiguration.Key}'.");
 
-        var expectedIds = new[] { "aft", "vwt", "ferry", "azi-aft" };
+        var expectedIds = new[] { "aft", "vwt", "ferry", "azi-aft", "omni-plus" };
         var missing = expectedIds
             .Where(id => definitions.All(definition => !string.Equals(definition.Id, id, StringComparison.OrdinalIgnoreCase)))
             .ToArray();
@@ -98,7 +98,7 @@ public static class CommissioningPresetCatalog
         var valid = definition.PropulsionFamily switch
         {
             PropulsionFamily.Vsp => definition.Configuration is >= 1 and <= 3,
-            PropulsionFamily.Azi => definition.Configuration == 1,
+            PropulsionFamily.Azi or PropulsionFamily.Omni => definition.Configuration == 1,
             _ => false
         };
         if (!valid)

@@ -103,7 +103,7 @@ public sealed partial class FunctionRangeControl : UserControl
     }
     private void TrackPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (_slot is null || e.GetCurrentPoint(_canvas).Properties.IsRightButtonPressed) return;
+        if (_slot is null || !_slot.HasEditableRange || e.GetCurrentPoint(_canvas).Properties.IsRightButtonPressed) return;
         var pulse = ToPulse(e.GetPosition(_canvas).X);
         _editLow = Math.Abs((decimal)pulse - _slot.Low) <= Math.Abs((decimal)pulse - _slot.High);
         _dragging = true;

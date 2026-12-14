@@ -4,6 +4,9 @@ description: Assign lane outputs and routed triggers, and verify real receiver s
 permalink: /manual/sequence-routing/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 The Sequencer creates signals, but the Router determines where those signals go. A track named Hatch does not automatically control a hatch servo. It still needs a route to the appropriate physical output. A transmitter switch likewise does not start a programme merely because it was selected in the offline preview.
 
 ## Connect lane outputs

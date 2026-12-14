@@ -82,8 +82,26 @@ public sealed partial class MainView : UserControl
 
         var sequencerPage = this.FindControl<SequencerView>("SequencerPage")!;
         sequencerPage.RouterRequested += OpenSequencerRouter;
-        this.FindControl<FunctionsView>("FunctionsPage")!.SequenceRequested += () =>
-            Tabs.SelectedItem = this.FindControl<TabItem>("SequencerTab");
+        sequencerPage.FunctionRequested += type =>
+        {
+            if (DataContext is not MainWindowViewModel model) return;
+            var tab = this.FindControl<TabItem>("FunctionsTab")!;
+            tab.IsVisible = true;
+            Tabs.SelectedItem = tab;
+            var slot = model.Functions.Slots.FirstOrDefault(f => f.Configuration.Type == type) ??
+                model.Functions.Slots.FirstOrDefault(f => f.Configuration.Type == 0 && !f.Enabled && !f.HasPendingWrite && string.IsNullOrEmpty(f.Source));
+            // Select a free slot, but do not write to the vehicle just by navigating.
+            if (slot != null) model.Functions.Selected = slot;
+            model.Functions.SuggestSequence(type);
+        };
+        this.FindControl<FunctionsView>("FunctionsPage")!.SequenceRequested += type =>
+        {
+            var tab = this.FindControl<TabItem>("SequencerTab")!;
+            tab.IsVisible = true;
+            Tabs.SelectedItem = tab;
+            if (type is >= 10 and <= 25) sequencerPage.SelectLane(type - 10);
+            else if (type == 8) sequencerPage.OpenTimedAction();
+        };
         this.FindControl<RoutingView>("RoutingPage")!.SequencerLaneRequested += lane =>
         {
             Tabs.SelectedItem = this.FindControl<TabItem>("SequencerTab");
@@ -657,6 +675,8 @@ public sealed partial class MainView : UserControl
         }
     }
 
+    internal void OpenOmniRouter() => Tabs.SelectedItem = this.FindControl<TabItem>("RoutingTab");
+
     internal void OpenPropulsion(bool tunnelThrusters = false)
     {
         Tabs.SelectedItem = _propulsionTab;
@@ -669,12 +689,13 @@ public sealed partial class MainView : UserControl
         var model = DataContext as MainWindowViewModel;
         _mainDrivesSection.IsVisible = model switch
         {
+            { IsOmniWorkspace: true } => true,
             { IsAziWorkspace: true } => settings?.ShowAziPage != false,
             { IsVspWorkspace: true } => settings?.ShowVspPage != false,
             null => true,
             _ => false
         };
-        _tunnelThrustersSection.IsVisible = settings?.ShowThrustersPage != false;
+        _tunnelThrustersSection.IsVisible = model?.IsOmniWorkspace != true && settings?.ShowThrustersPage != false;
         _propulsionTab.IsVisible = _mainDrivesSection.IsVisible || _tunnelThrustersSection.IsVisible;
         if (_propulsionSections.SelectedItem is not TabItem { IsVisible: true })
             _propulsionSections.SelectedItem = _mainDrivesSection.IsVisible ? _mainDrivesSection : _tunnelThrustersSection;
@@ -778,6 +799,12 @@ public sealed partial class MainView : UserControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (this.FindControl<Grid>("OmniOverlayHost") is { IsVisible:true })
+        {
+            // Do not allow application shortcuts to navigate away from an active draft.
+            if((e.KeyModifiers.HasFlag(KeyModifiers.Control) && (int)e.Key >= (int)Key.D1 && (int)e.Key <= (int)Key.D9) || e.Key==Key.F5) e.Handled=true;
+            return;
+        }
         if (this.FindControl<Border>("PendingChangesOverlay") is { IsVisible: true })
         {
             if (e.Key == Key.Escape)

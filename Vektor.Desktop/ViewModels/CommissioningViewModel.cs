@@ -35,7 +35,7 @@ public readonly record struct CommissioningHealthSnapshot(
 public sealed record CommissioningVesselChoice(string Id, PropulsionFamily Family, int Configuration, string Name, string Description)
 {
     public bool IsAzipod => Family == PropulsionFamily.Azi;
-    public string DisplayName => $"{(IsAzipod ? "AZI" : "VSP")} · {Name}";
+    public string DisplayName => $"{(Family == PropulsionFamily.Omni ? "OMNI+" : IsAzipod ? "AZI" : "VSP")} · {Name}";
 }
 
 public sealed record CommissioningRoutePresetItem(string Source, string Destination, string Note)

@@ -4,6 +4,9 @@ description: Trace a sequence from its stored programme through its trigger, out
 permalink: /manual/sequence-troubleshooting/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 When a scale feature does not work, it helps to separate the programme, the trigger, the output route and the physical mechanism. Each can fail independently. Changing several settings at once may hide the original cause and make the next fault harder to diagnose.
 
 {% capture callout %}

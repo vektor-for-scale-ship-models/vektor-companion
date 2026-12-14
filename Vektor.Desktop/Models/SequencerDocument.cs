@@ -31,6 +31,9 @@ internal sealed class SequencerDocument
     public bool Expanded { get; set; }
     public int TelemetryHz { get; set; } = 5;
     public bool HasUnappliedChanges { get; set; }
+    // Local draft capacity; cleared when read from or saved to the controller.
+    public int RequestedTracks { get; set; }
+    public int RequestedBlocks { get; set; }
     public SequenceTrigger? SharedTrigger { get; set; }
     public int SharedTriggerLow { get; set; } = 1500;
     public int SharedTriggerHigh { get; set; } = 2000;
