@@ -48,7 +48,7 @@ public sealed class RoutingGraphConnectorViewModel : ViewModelBase
     }
     public string Endpoint { get; }
     public string Title => Endpoint;
-    public string Label => Endpoint.Contains('.') ? Endpoint[(Endpoint.LastIndexOf('.') + 1)..] : Endpoint;
+    public string Label => Endpoint.StartsWith("VSP", StringComparison.Ordinal) || Endpoint.StartsWith("AZI", StringComparison.Ordinal) || Endpoint.StartsWith("OMNI", StringComparison.Ordinal) || Endpoint.StartsWith("THR", StringComparison.Ordinal) ? Endpoint : Endpoint.Contains('.') ? Endpoint[(Endpoint.LastIndexOf('.') + 1)..] : Endpoint;
 
     public string Alias
     {
@@ -445,8 +445,6 @@ public sealed class RoutingGraphViewModel : ViewModelBase
         foreach (var endpoint in _connectors.Keys.Where(k => k.StartsWith("SEQ", StringComparison.Ordinal)).ToArray()) _connectors.Remove(endpoint);
         if (document != null)
         {
-            var shared = AddNode("Sequencer · Shared", _sequencerPositions.GetValueOrDefault("SEQ.TRIGGER", new Point(55, 1000)), 200);
-            AddInput(shared, "SEQ.TRIGGER");
             for (var i = 0; i < Math.Min(laneCount, document.Lanes.Count); i++)
             {
                 var lane = document.Lanes[i]; if (!lane.Enabled) continue;
@@ -454,7 +452,6 @@ public sealed class RoutingGraphViewModel : ViewModelBase
                 var label = string.IsNullOrWhiteSpace(lane.Name) ? $"Lane {i + 1}" : lane.Name;
                 var node = AddNode($"SEQ{i + 1} · {label}", _sequencerPositions.GetValueOrDefault(endpoint, new Point(385 + (i / 4) * 230, 1100 + (i % 4) * 110)), 205);
                 AddOutput(node, endpoint);
-                if (lane.Independent) AddInput(node, VektorSequencerProtocol.Trigger(i + 1));
             }
         }
         RefreshConnectedState();
@@ -596,11 +593,13 @@ public sealed class RoutingGraphViewModel : ViewModelBase
         const double componentX = 385d;
         const double firstY = 70d;
         const double minimumGap = 210d;
+        var nextY = firstY;
         for (var i = 0; i < orderedComponents.Length; i++)
         {
             // Connection score influences the order, while the fixed spacing keeps the
             // four firmware logic components readable even when several are chained.
-            orderedComponents[i].Node.Location = new Point(componentX, firstY + i * minimumGap);
+            orderedComponents[i].Node.Location = new Point(componentX, nextY);
+            nextY += Math.Max(minimumGap, 75 + 32 * Math.Max(orderedComponents[i].Node.Inputs.Count, orderedComponents[i].Node.Outputs.Count));
         }
 
         if (pwm1 is not null)
@@ -617,16 +616,18 @@ public sealed class RoutingGraphViewModel : ViewModelBase
         || node.Title.StartsWith("FNC ", StringComparison.OrdinalIgnoreCase)
         || node.Title.Equals("VSP1", StringComparison.OrdinalIgnoreCase)
         || node.Title.Equals("VSP2", StringComparison.OrdinalIgnoreCase)
-        || node.Title is "AZI1" or "AZI2"
+        || node.Title is "VSP" or "AZI" or "OMNI+"
         || node.Title.Equals("Bow Thruster", StringComparison.OrdinalIgnoreCase)
         || node.Title.Equals("Stern Thruster", StringComparison.OrdinalIgnoreCase);
 
     private static int ComponentDefaultOrder(string title) => title switch
     {
-        "VSP1" => 0,
+        "VSP" => 0,
         "VSP2" => 1,
-        "AZI1" => 2,
+        "AZI" => 2,
         "AZI2" => 3,
+        "OMNI+" => 2,
+        "OMNI2" => 3,
         "Bow Thruster" => 4,
         "Stern Thruster" => 5,
         _ => 99
@@ -670,29 +671,7 @@ public sealed class RoutingGraphViewModel : ViewModelBase
         for (var i = 1; i <= 18; i++)
             AddOutput(rc, $"RC{i}");
 
-        var vsp1Node = AddNode("VSP1", new Point(385, 115), 165, vsp1);
-        AddInput(vsp1Node, "VSP1.IN1");
-        AddInput(vsp1Node, "VSP1.IN2");
-        AddInput(vsp1Node, "VSP1.RPM_IN");
-        AddOutput(vsp1Node, "VSP1.OUT1");
-        AddOutput(vsp1Node, "VSP1.OUT2");
-        AddOutput(vsp1Node, "VSP1.RPM_OUT");
-
-        var vsp2Node = AddNode("VSP2", new Point(385, 240), 165, vsp2);
-        AddInput(vsp2Node, "VSP2.IN1");
-        AddInput(vsp2Node, "VSP2.IN2");
-        AddInput(vsp2Node, "VSP2.RPM_IN");
-        AddOutput(vsp2Node, "VSP2.OUT1");
-        AddOutput(vsp2Node, "VSP2.OUT2");
-        AddOutput(vsp2Node, "VSP2.RPM_OUT");
-
-        var bowThruster = AddNode("Bow Thruster", new Point(385, 600), 165);
-        AddInput(bowThruster, "THRBOW.IN");
-        AddOutput(bowThruster, "THRBOW.OUT");
-
-        var sternThruster = AddNode("Stern Thruster", new Point(385, 735), 165);
-        AddInput(sternThruster, "THRSTN.IN");
-        AddOutput(sternThruster, "THRSTN.OUT");
+        SetPropulsionNodes(PropulsionFamily.Vsp);
 
         var pwm1 = AddNode("PWM Outputs 1-16", new Point(735, 50), 210);
         for (var i = 1; i <= 16; i++)
@@ -707,36 +686,52 @@ public sealed class RoutingGraphViewModel : ViewModelBase
     {
         RebuildConnections([]);
         Nodes.Clear();
+        _visiblePropulsion = null;
         _connectors.Clear();
         _defaultLocations.Clear();
     }
 
-    internal bool SetAzipodNodesAvailable(bool available)
+    private PropulsionFamily? _visiblePropulsion;
+    internal bool SetPropulsionNodes(PropulsionFamily? family)
     {
-        var existing = Nodes.Where(node => node.Title is "AZI1" or "AZI2").ToArray();
-        if (available == (existing.Length > 0)) return false;
-        if (available)
+        if (_visiblePropulsion == family) return false;
+        _visiblePropulsion = family;
+        var existing = Nodes.Where(n => n.Title is "VSP" or "AZI" or "OMNI+" or "Bow Thruster" or "Stern Thruster").ToArray();
+        foreach (var node in existing)
         {
-            for (var pod = 1; pod <= 2; pod++)
+            foreach (var connector in node.Inputs.Concat(node.Outputs)) _connectors.Remove(connector.Endpoint);
+            Nodes.Remove(node); _defaultLocations.Remove(node.Title);
+        }
+        if (family is null) return true;
+        var main = AddNode(family == PropulsionFamily.Vsp ? "VSP" : family == PropulsionFamily.Azi ? "AZI" : "OMNI+", new Point(385,115), 285);
+        if (family == PropulsionFamily.Vsp)
+        {
+            for (var i=1;i<=2;i++)
             {
-                var node = AddNode($"AZI{pod}", new Point(385, 240 + 115 * pod), 165);
-                var firstCode = 131 + 10 * pod;
-                for (var code = firstCode; code <= firstCode + 1; code++)
-                {
-                    AddInput(node, AzipodRouteEndpoints.Decode(code, isSource: false)!);
-                    AddOutput(node, AzipodRouteEndpoints.Decode(code, isSource: true)!);
-                }
+                foreach (var port in new[]{"IN1","IN2","RPM_IN"}) AddInput(main,$"VSP{i}.{port}");
+                foreach (var port in new[]{"OUT1","OUT2","RPM_OUT"}) AddOutput(main,$"VSP{i}.{port}");
+            }
+        }
+        else if (family == PropulsionFamily.Azi)
+        {
+            foreach (var code in new[]{141,142,151,152})
+            {
+                AddInput(main,AzipodRouteEndpoints.Decode(code,false)!);
+                AddOutput(main,AzipodRouteEndpoints.Decode(code,true)!);
             }
         }
         else
         {
-            foreach (var node in existing)
-            {
-                foreach (var connector in node.Inputs.Concat(node.Outputs))
-                    _connectors.Remove(connector.Endpoint);
-                Nodes.Remove(node);
-                _defaultLocations.Remove(node.Title);
-            }
+            foreach (var code in new[]{161,162,163}) AddInput(main,OmniRouteEndpoints.Decode(code,false)!);
+            foreach (var code in new[]{161,171}) AddOutput(main,OmniRouteEndpoints.Decode(code,true)!);
+            AddOutput(main,"THRBOW.OUT"); AddOutput(main,"THRSTN.OUT");
+        }
+        if (family != PropulsionFamily.Omni)
+        {
+            var bow=AddNode("Bow Thruster",new Point(385,600),165);
+            AddInput(bow,"THRBOW.IN"); AddOutput(bow,"THRBOW.OUT");
+            var stern=AddNode("Stern Thruster",new Point(385,735),165);
+            AddInput(stern,"THRSTN.IN"); AddOutput(stern,"THRSTN.OUT");
         }
         return true;
     }

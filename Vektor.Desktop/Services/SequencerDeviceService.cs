@@ -6,7 +6,6 @@ internal sealed class SequencerDeviceService : IDisposable
 {
     private readonly MavlinkConnection _connection;
     private readonly MavlinkParameterService _parameters;
-    private readonly Func<ushort> _nextToken;
     private readonly SemaphoreSlim _operation = new(1, 1);
     private readonly object _gate = new();
     private readonly SequencerFrameDecoder _decoder = new();
@@ -16,7 +15,7 @@ internal sealed class SequencerDeviceService : IDisposable
     public event Action<SequencerFrame>? FrameReceived;
     public SequencerDeviceService(MavlinkConnection connection, MavlinkParameterService parameters, Func<ushort> nextToken)
     {
-        _connection = connection; _parameters = parameters; _nextToken = nextToken;
+        _connection = connection; _parameters = parameters;
         connection.NamedValueIntReceived += OnValue;
     }
     public void Reset(int lanes = 16)
@@ -46,28 +45,17 @@ internal sealed class SequencerDeviceService : IDisposable
         _operationSession.ThrowIfCancellationRequested();
         if (!_connection.IsVehicleSessionActive) throw new InvalidOperationException("Vehicle disconnected.");
     }
-    private async Task SendAsync(ushort command, int action, int target, uint revision, uint crc = 0, bool write = true)
-    {
-        Ensure(write);
-        var token = _nextToken();
-        var ack = await _connection.SendCommandLongAsync(command, action, target, revision & 65535, revision >> 16, token,
-            crc & 65535, crc >> 16, TimeSpan.FromSeconds(12), retries: 2, returnOnInProgress: false);
-        if (ack.Result != 0 || ack.ResultParam2 != 0)
-        {
-            string[] reasons = ["success", "locked", "busy", "stale revision or operation token", "invalid document", "unsupported", "storage error", "unavailable", "inhibited"];
-            throw new IOException($"Sequencer: {(ack.ResultParam2 > 0 && ack.ResultParam2 < reasons.Length ? reasons[ack.ResultParam2] : $"command rejected (ACK {ack.Result}/{ack.ResultParam2})")}.");
-        }
-    }
+    // Status arrives unsolicited; never send removed VSEQ commands.
     private async Task<SequencerFrame> StatusCoreAsync(Func<SequencerFrame, bool>? predicate = null)
     {
-        // Install before sending: a complete response may precede the command ACK.
+        lock (_gate) if (_latest is { } latest && (predicate == null || predicate(latest))) return latest;
         var completion = new TaskCompletionSource<SequencerFrame>(TaskCreationOptions.RunContinuationsAsynchronously);
         void Receive(SequencerFrame frame) { if (predicate == null || predicate(frame)) completion.TrySetResult(frame); }
         FrameReceived += Receive;
         try
         {
-            await SendAsync(VektorSequencerProtocol.ControlCommand, 8, 0, 0, write: false);
-            return await completion.Task.WaitAsync(TimeSpan.FromSeconds(12), _operationSession);
+            lock (_gate) if (_latest is { } latest && (predicate == null || predicate(latest))) return latest;
+            return await completion.Task.WaitAsync(TimeSpan.FromSeconds(8), _operationSession);
         }
         finally { FrameReceived -= Receive; }
     }
@@ -133,35 +121,21 @@ internal sealed class SequencerDeviceService : IDisposable
         }
         finally { _operation.Release(); }
     }
-    public async Task ControlAsync(int action, int lane, uint expectedRevision)
+    public async Task ResizeAsync(int tracks, int slots)
     {
         await EnterAsync();
         try
         {
-            await SendAsync(VektorSequencerProtocol.ControlCommand, action, lane,
-                action is 2 or 4 or 6 or 7 ? 0 : expectedRevision, write: action is not (2 or 4 or 6 or 7));
+            if ((await _parameters.ReadAsync("SEQ_ENABLE")).Value != 0)
+                throw new IOException("Disable multitrack playback in Settings before changing capacity.");
+            await WriteValueAsync("SEQ_TRACKS", tracks);
+            await WriteValueAsync("SEQ_SLOTS", slots);
         }
         finally { _operation.Release(); }
     }
-    private async Task<Dictionary<string, int>> ReadValuesAsync(SequencerCapabilities caps, uint revision)
+    private async Task<Dictionary<string, int>> ReadValuesAsync(SequencerCapabilities caps)
     {
-        // Connection discovery already downloaded these values. A matching content
-        // revision proves the effective cached document is current; do not start
-        // another global parameter download from inside a sequencer operation.
-        var keys = VektorSequencerProtocol.ParameterValues(VektorSequencerProtocol.Empty(), caps).Keys.ToArray();
-        var names = keys.ToHashSet(StringComparer.Ordinal);
-        var cached = _parameters.Snapshot.Where(p => names.Contains(p.Name))
-            .Where(p => double.IsFinite(p.Value) && p.Value == Math.Truncate(p.Value) && p.Value is >= 0 and <= 16777215)
-            .ToDictionary(p => p.Name, p => (int)p.Value, StringComparer.Ordinal);
-        if (keys.All(cached.ContainsKey))
-        {
-            try { if (VektorSequencerProtocol.FromParameters(cached, caps).Revision == revision) return cached; }
-            catch (InvalidDataException) { }
-            catch (OverflowException) { }
-        }
-
-        // A missing or stale cache needs only the sequencer fields, addressed by
-        // name so disabled groups and unrelated parameter-list changes cannot block it.
+        var keys = VektorSequencerProtocol.ParameterValues(VektorSequencerProtocol.Empty(), caps).Keys;
         var result = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var key in keys)
         {
@@ -173,53 +147,82 @@ internal sealed class SequencerDeviceService : IDisposable
         }
         return result;
     }
-    public async Task<(SequencerDocument Document, uint Revision)> ReadAsync(SequencerCapabilities caps)
+    private async Task CheckCapacityAsync(SequencerCapabilities caps)
+    {
+        if ((await _parameters.ReadAsync("SEQ_TRACKS")).Value != caps.LaneCount ||
+            (await _parameters.ReadAsync("SEQ_SLOTS")).Value != caps.TotalBlocks)
+            throw new IOException("Track or block capacity changed. Refresh parameters before editing.");
+    }
+    public async Task<(SequencerDocument Document, uint Revision)> ReadAsync(SequencerCapabilities caps, SequencerCapabilities? expectedCapacity = null)
     {
         await EnterAsync();
         try
         {
-            var before = await StatusCoreAsync();
-            var values = await ReadValuesAsync(caps, before.Revision);
-            var result = VektorSequencerProtocol.FromParameters(values, caps);
-            var after = await StatusCoreAsync(frame => frame.Revision == result.Revision);
-            if (before.Revision != after.Revision || result.Revision != after.Revision || (after.State & 4) == 0)
-                throw new IOException("Device configuration changed or is invalid. Read again; the local draft was preserved.");
-            return result;
+            await CheckCapacityAsync(expectedCapacity ?? caps);
+            uint before; lock (_gate) before = _latest?.Revision ?? 0;
+            var values = await ReadValuesAsync(caps);
+            await CheckCapacityAsync(expectedCapacity ?? caps);
+            uint after; lock (_gate) after = _latest?.Revision ?? 0;
+            if (before != 0 && after != before) throw new IOException("Configuration changed during reading. Read again.");
+            return (VektorSequencerProtocol.FromParameters(values, caps).Document, after);
         }
         finally { _operation.Release(); }
     }
-    public async Task<(SequencerDocument Document, uint Revision)> SaveAsync(SequencerDocument document, SequencerCapabilities caps)
+    public async Task<(SequencerDocument Document, uint Revision)> SaveAsync(SequencerDocument document, SequencerCapabilities caps,
+        IReadOnlyDictionary<string, string>? expected, SequencerCapabilities? expectedCapacity = null)
     {
-        var canonical = VektorSequencerProtocol.Decode(VektorSequencerProtocol.Encode(document, caps, 0), caps).Document;
-        var desired = VektorSequencerProtocol.ParameterValues(canonical, caps)
-            .ToDictionary(p => p.Key, p => int.Parse(p.Value, System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
-        var revision = VektorSequencerProtocol.FromParameters(desired, caps).Revision;
+        // Take an independent snapshot before any asynchronous operation; edits during a save remain local.
+        var draft = VektorSequencerProtocol.Canonical(document, caps);
+        var currentCapacity = expectedCapacity ?? caps;
+        if (caps.LaneCount < currentCapacity.LaneCount || caps.TotalBlocks < currentCapacity.TotalBlocks)
+            throw new InvalidOperationException("Save may expand capacity only; reduce capacity in Settings.");
         await EnterAsync();
+        var writing = false;
         try
         {
-            var newOwners = desired.Where(p => p.Key.StartsWith("SEQB_", StringComparison.Ordinal) && p.Key.EndsWith("_LANE", StringComparison.Ordinal) && p.Value != 0)
-                .Where(p => !_parameters.TryGet(p.Key, out var current) || current.Value == 0)
-                .Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
-            foreach (var pair in desired)
+            await CheckCapacityAsync(currentCapacity);
+            var current = await ReadValuesAsync(caps);
+            var baseline = VektorSequencerProtocol.ParameterValues(VektorSequencerProtocol.FromParameters(current, currentCapacity).Document, currentCapacity);
+            if (expected == null || expected.Count != baseline.Count || baseline.Any(p => !expected.TryGetValue(p.Key, out var value) || value != p.Value))
+                throw new IOException("Controller settings changed or have not been read. Read from device before saving.");
+            var reserved = Enumerable.Range(1, caps.TotalBlocks).Where(i => current[$"SEQB_{i}_LANE"] > caps.LaneCount).ToArray();
+            var canonical = VektorSequencerProtocol.Canonical(draft, caps, reserved);
+            var desired = VektorSequencerProtocol.ParameterValues(canonical, caps)
+                .ToDictionary(p => p.Key, p => int.Parse(p.Value, System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            bool Skip(string key)
             {
-                Ensure(true);
-                var block = pair.Key.StartsWith("SEQB_", StringComparison.Ordinal);
-                var owner = block ? pair.Key[..(pair.Key.LastIndexOf('_') + 1)] + "LANE" : "";
-                if (block && desired[owner] == 0 && !pair.Key.EndsWith("_LANE", StringComparison.Ordinal)) continue;
-                // Initialize every field of a newly owned slot: dormant fields do
-                // not participate in revisions and may have changed independently.
-                var newBlock = block && newOwners.Contains(owner);
-                if (newBlock || !_parameters.TryGet(pair.Key, out var current) || current.Value != pair.Value)
-                    await WriteValueAsync(pair.Key, pair.Value);
+                if (!key.StartsWith("SEQB_", StringComparison.Ordinal)) return false;
+                var owner = key[..(key.LastIndexOf('_') + 1)] + "LANE";
+                return current[owner] > caps.LaneCount || (desired[owner] == 0 && key != owner);
             }
-            // Parameter ACKs confirm individual writes; the engine must also accept
-            // the complete effective document before the editor reports it saved.
-            await StatusCoreAsync(frame => frame.Revision == revision && (frame.State & 4) != 0);
+            var changes = desired.Where(p => !Skip(p.Key) && current[p.Key] != p.Value).ToArray();
+            var capacityChanged = caps.LaneCount != currentCapacity.LaneCount || caps.TotalBlocks != currentCapacity.TotalBlocks;
+            if (changes.Length != 0 || capacityChanged)
+            {
+                // Stop physical runs before changing the parameter set. Restore only after verified readback.
+                var enabled = (await _parameters.ReadAsync("SEQ_ENABLE")).Value == 1;
+                writing = true;
+                if (enabled) await WriteValueAsync("SEQ_ENABLE", 0);
+                if (caps.LaneCount != currentCapacity.LaneCount) await WriteValueAsync("SEQ_TRACKS", caps.LaneCount);
+                if (caps.TotalBlocks != currentCapacity.TotalBlocks) await WriteValueAsync("SEQ_SLOTS", caps.TotalBlocks);
+                foreach (var pair in changes.OrderBy(p => p.Key.EndsWith("_LANE", StringComparison.Ordinal) ? 1 : 0))
+                    await WriteValueAsync(pair.Key, pair.Value);
+                var confirmed = await ReadValuesAsync(caps);
+                await CheckCapacityAsync(caps);
+                if (desired.Any(p => !Skip(p.Key) && confirmed[p.Key] != p.Value))
+                    throw new IOException("Sequencer parameter readback differs.");
+                if (enabled) await WriteValueAsync("SEQ_ENABLE", 1);
+                // SEQ_ENABLE changes discovery. Parameter readback above is authoritative; a subsequent
+                // telemetry frame may additionally confirm the new engine revision.
+
+            }
+            // Telemetry may be disabled; successful readback is independent of it.
+            uint revision; lock (_gate) revision = changes.Length == 0 && !capacityChanged ? _latest?.Revision ?? 0 : 0;
             return (canonical, revision);
         }
-        catch (Exception error) when (error is not OperationCanceledException)
+        catch (Exception error) when (writing && error is not OperationCanceledException)
         {
-            throw new IOException("Parameter save failed: " + error.Message, error);
+            throw new IOException("Save interrupted. The multitrack sequencer may be disabled and parameters partially saved. Read again before enabling. " + error.Message, error);
         }
         finally { _operation.Release(); }
     }

@@ -51,6 +51,35 @@ public sealed class ApplicationSettingsStore
         VesselLayoutsChanged?.Invoke();
     }
 
+    public sealed class OmniPresentationSettings
+    {
+        public int Kind {get;set;}
+        public double Length {get;set;}=1.6;
+        public double Beam {get;set;}=1;
+        public bool Axes {get;set;}=true;
+        public bool Arms {get;set;}=true;
+        public double PreviewHeight {get;set;}=208;
+    }
+    public OmniPresentationSettings LoadOmniPresentation()
+    {
+        var p=Load().OmniPresentation??new();
+        p.Kind=p.Kind==1?1:0;
+        p.Length=double.IsFinite(p.Length)?Math.Clamp(p.Length,.1,10000):1.6;
+        p.Beam=double.IsFinite(p.Beam)?Math.Clamp(p.Beam,.1,10000):1;
+        p.PreviewHeight=double.IsFinite(p.PreviewHeight)?Math.Clamp(p.PreviewHeight,208,1000):208;
+        return p;
+    }
+    public static event Action? OmniPresentationChanged;
+    public void SaveOmniPresentation(OmniPresentationSettings value)
+    { Update(s=>s.OmniPresentation=value);OmniPresentationChanged?.Invoke(); }
+    internal Dictionary<string,double> LoadOmniOfflineDraft()
+    {
+        var saved=Load().OmniOfflineDraft;
+        return saved is not null && Vektor.Desktop.ViewModels.OmniGeometry.Valid(saved) ? new(saved) : Vektor.Desktop.ViewModels.OmniGeometry.Barge();
+    }
+    internal void SaveOmniOfflineDraft(Dictionary<string,double> values)
+    { Update(s=>s.OmniOfflineDraft=new(values));OmniPresentationChanged?.Invoke(); }
+
     // Draft function definitions belong to the desktop until a firmware function engine exists.
     public string LoadFunctionGraphMode() => Load().FunctionGraphMode == "Separate" ? "Separate" : "Combined";
     public void SaveFunctionGraphMode(string mode) => Update(s => s.FunctionGraphMode = mode == "Separate" ? "Separate" : "Combined");
@@ -530,6 +559,7 @@ public sealed class ApplicationSettingsStore
         {
             (PropulsionFamily.Vsp, int layout and >= 1 and <= 3) => (PropulsionFamily.Vsp, layout),
             (PropulsionFamily.Azi, 1) => (PropulsionFamily.Azi, 1),
+            (PropulsionFamily.Omni, 1) => (PropulsionFamily.Omni, 1),
             _ => null
         };
     }
@@ -1516,6 +1546,8 @@ public sealed class ApplicationSettingsStore
         public bool ShowResultantForce { get; set; }
         public bool ShowMappedThrust { get; set; } = true;
         public string ThrustReadoutColor { get; set; } = "Violet";
+        public OmniPresentationSettings? OmniPresentation {get;set;}
+        public Dictionary<string,double>? OmniOfflineDraft {get;set;}
         public Dictionary<int, VesselLayoutProfile> VesselLayouts { get; set; } = new();
         public bool AftBowThrusterInstalled { get; set; }
         public bool DetailedStatusBar { get; set; }

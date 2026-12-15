@@ -496,7 +496,7 @@ public sealed class MavlinkConnection : IAsyncDisposable
                             await SendAsync(_codec.RequestParameterByIndex(target.SystemId, target.ComponentId, (short)index, target.Version), token);
                             // Batch requests: a tiny timer per index is often rounded
                             // up by Windows, making a thousand gaps take many seconds.
-                            if ((missingPosition + 1) % 16 == 0) await Task.Delay(50, token);
+                            if ((missingPosition + 1) % 4 == 0) await Task.Delay(50, token);
                         }
                         recoveryPass++;
                         lock (gate) lastProgress = Stopwatch.GetTimestamp();

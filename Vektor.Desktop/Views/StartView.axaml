@@ -63,7 +63,16 @@
                   <TextBlock Grid.Row="2" HorizontalAlignment="Right" Text="→" FontSize="22" />
                 </Grid>
               </Button>
+              <Button x:Name="OmniPlusTile" Classes="ship-tile" Width="240" Height="126" Padding="14" Margin="0,0,10,10"
+                      IsVisible="{Binding CanSelectOmni}" CommandParameter="smart-dp-barge" Click="UseShipPreset_Click" AutomationProperties.Name="OMNI+ Smart DP Barge">
+                <Grid ColumnDefinitions="*,80" RowDefinitions="Auto,*">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Text="OMNI+" />
+                  <TextBlock Grid.Row="1" Classes="muted" Text="Smart DP Barge · new vessel" TextWrapping="Wrap" />
+                  <views:OmniGeometryCanvas Grid.Column="1" Grid.RowSpan="2" IsHitTestVisible="False" />
+                </Grid>
+              </Button>
             </WrapPanel>
+            <TextBlock x:Name="OmniPresetStatus" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
           </StackPanel>
         </Border>
         <Border x:Name="LayoutPanel" Classes="panel" Padding="12" IsVisible="False">
@@ -89,6 +98,7 @@
                         Click="VspType_Click" />
                 <Button x:Name="AziTypeButton" Classes="compact" Content="AZI" IsVisible="{Binding Settings.ShowAziPage}"
                         IsEnabled="{Binding CanSelectAzi}" Click="AziType_Click" />
+                <Button x:Name="OmniTypeButton" Classes="compact" Content="OMNI+" IsEnabled="{Binding CanSelectOmni}" Click="OmniType_Click" />
               </StackPanel>
               <TextBlock Classes="muted" IsVisible="{Binding !CanSelectAzi}" TextWrapping="Wrap"
                          Text="{DynamicResource VesselAziUnavailable}" />
@@ -102,6 +112,7 @@
                 </ComboBox>
                 <views:VesselPreviewControl x:Name="LayoutPreview" Height="150" IsVisible="False" />
                 <views:AzipodLayoutPreview x:Name="AziLayoutPreview" Height="170" IsVisible="False" />
+                <views:OmniGeometryCanvas x:Name="OmniLayoutPreview" Height="180" IsVisible="False" IsHitTestVisible="False" />
                 <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding #LayoutChoice.SelectedItem.Description}" />
                 <CheckBox x:Name="AftBowThruster" IsVisible="False" Content="{DynamicResource VspBowThrusterInstalled}" />
                 <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource VesselLayoutApplyHelp}" />

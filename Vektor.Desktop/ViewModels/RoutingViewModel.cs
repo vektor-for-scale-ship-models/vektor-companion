@@ -125,7 +125,32 @@ public sealed partial class RoutingViewModel : ViewModelBase
         _runningPropulsion = running;
         _azipodActuatorsSupported = actuatorsSupported;
         _runningAzipodLayout = runningLayout;
-        if (Graph.SetAzipodNodesAvailable(available)) RefreshEndpointOptions();
+        if (changed) ValidateRows();
+    }
+
+    private bool _omniConfigured;
+    private PropulsionFamily? _visibleFamily = PropulsionFamily.Vsp;
+    private static PropulsionFamily? EndpointFamily(string endpoint) => endpoint.StartsWith("VSP",StringComparison.OrdinalIgnoreCase) ? PropulsionFamily.Vsp : endpoint.StartsWith("AZI",StringComparison.OrdinalIgnoreCase) ? PropulsionFamily.Azi : endpoint.StartsWith("OMNI",StringComparison.OrdinalIgnoreCase) ? PropulsionFamily.Omni : null;
+    private bool DormantFamily(RouteRow row) => new[]{EndpointFamily(row.Source),EndpointFamily(row.Destination)}.Any(f=>f.HasValue && f!=_visibleFamily);
+    internal string[] ConfirmedOmniOutputs(int index) => !HasVehicleSnapshot ? [] : Enumerable.Range(0,32).Where(i=>DecodeSource(_deviceSource[i])==OmniGeometry.OutputEndpoints[index] && _deviceDestination[i]!=0).Select(i=>DecodeDestination(_deviceDestination[i])).ToArray();
+    internal string OmniRouteReadiness(bool confirmed)
+    {
+        if (confirmed && !HasVehicleSnapshot) return "Routes not downloaded";
+        var routes=confirmed ? Enumerable.Range(0,32).Select(i=>(Source:DecodeSource(_deviceSource[i]),Destination:DecodeDestination(_deviceDestination[i]))).ToArray() : Routes.Select(r=>(r.Source,r.Destination)).ToArray();
+        var inputs=routes.Where(r=>OmniRouteEndpoints.TryEncode(r.Destination,false,out _) && r.Source!="--").ToArray();
+        var outputs=routes.Where(r=>OmniGeometry.OutputEndpoints.Contains(r.Source) && r.Destination!="--").ToArray();
+        if(inputs.Length!=3 || inputs.Select(r=>r.Destination).Distinct().Count()!=3 || inputs.Select(r=>r.Source).Distinct().Count()!=3 || inputs.Any(r=>!TryEncodeSource(r.Source,out var code)||code<1||code>18)) return "OMNI+: three distinct RC axes required";
+        if(outputs.Length!=4 || outputs.Select(r=>r.Source).Distinct().Count()!=4 || outputs.Select(r=>r.Destination).Distinct().Count()!=4 || outputs.Any(r=>!TryEncodeDestination(r.Destination,out var code)||code<1||code>(PhysicalPwmCount??32))) return "OMNI+: four unique local PWM outputs required";
+        if(routes.Any(r=>r.Source!="--" && r.Destination is "THRBOW.IN" or "THRSTN.IN")) return "OMNI+: remove independent tunnel inputs";
+        if(routes.Any(r=>r.Source!="--" && !OmniGeometry.OutputEndpoints.Contains(r.Source) && outputs.Any(o=>o.Destination==r.Destination))) return "OMNI+: PWM output conflict";
+        return PhysicalPwmCount.HasValue ? "OMNI+: 3 RC / 4 PWM routes configured" : "OMNI+: 3 RC / 4 PWM routes mapped; physical port count unknown";
+    }
+    internal void SetOmniRoutingState(bool available, bool configured = false, PropulsionFamily? visibleFamily = null)
+    {
+        var changed = _omniConfigured != configured;
+        _omniConfigured = configured;
+        _visibleFamily = visibleFamily;
+        if (Graph.SetPropulsionNodes(visibleFamily)) RefreshEndpointOptions();
         else if (changed) ValidateRows();
     }
 
@@ -136,18 +161,6 @@ public sealed partial class RoutingViewModel : ViewModelBase
         foreach (var row in Routes) row.SetEndpointOptions(sources, destinations);
         RebuildGraphFromRows();
         ValidateRows();
-    }
-    internal string SequencerTriggerSource(int lane) => Routes.FirstOrDefault(r =>
-        r.Destination == VektorSequencerProtocol.Trigger(lane) && r.Source != "--")?.Source ?? "--";
-    internal void StageSequencerTrigger(int lane, string source)
-    {
-        if (!CanEdit || _sequencer?.IsSupported != true) return;
-        var target = VektorSequencerProtocol.Trigger(lane);
-        var row = Routes.FirstOrDefault(r => r.Destination == target);
-        if (source == "--") { if (row != null) { row.Source = "--"; row.Destination = "--"; } return; }
-        row ??= Routes.FirstOrDefault(r => r.Source == "--" && r.Destination == "--");
-        if (row == null) throw new InvalidOperationException("All 32 firmware route slots are occupied.");
-        row.Source = source; row.Destination = target;
     }
     private int? _physicalPwmCount;
     public int? PhysicalPwmCount => _physicalPwmCount;
@@ -164,6 +177,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhysicalPwmCount));
         OnPropertyChanged(nameof(HasPhysicalPwmCount));
         OnPropertyChanged(nameof(PhysicalPwmSummary));
+        if (_omniConfigured || _runningPropulsion == PropulsionFamily.Omni) ValidateRows();
     }
     private FunctionsViewModel? _functions;
     public RouteRow? FunctionDraftRow => null;
@@ -995,6 +1009,11 @@ public sealed partial class RoutingViewModel : ViewModelBase
                 continue;
             }
 
+            if (DormantFamily(row) && IsSourceEndpoint(row.Source) && IsDestinationEndpoint(row.Destination))
+            {
+                row.Status="Dormant"; row.StatusGlyph=string.Empty; row.StatusDetail=UiLanguage.ResourceText("PropulsionRouteDormant");
+                continue;
+            }
             if (!Graph.ContainsEndpoint(row.Source) || !IsSourceEndpoint(row.Source))
             {
                 row.Status = "Invalid";
@@ -1023,6 +1042,20 @@ public sealed partial class RoutingViewModel : ViewModelBase
                 continue;
             }
 
+            var omniOutput = OmniRouteEndpoints.TryEncode(row.Source,true,out _);
+            var omniInput = OmniRouteEndpoints.TryEncode(row.Destination,false,out _);
+            var tunnelOutput = row.Source is "THRBOW.OUT" or "THRSTN.OUT";
+            var omniSelected = _visibleFamily == PropulsionFamily.Omni;
+            var localPwm = TryEncodeDestination(row.Destination, out var outputCode) && outputCode >= 1 && outputCode <= (PhysicalPwmCount ?? 32);
+            if ((omniInput && (!row.Source.StartsWith("RC",StringComparison.OrdinalIgnoreCase) || active.Count(r=>r.Source==row.Source && OmniRouteEndpoints.TryEncode(r.Destination,false,out _))!=1)) ||
+                ((omniOutput || (omniSelected && tunnelOutput)) &&
+                 (!localPwm || active.Count(r => string.Equals(r.Source,row.Source,StringComparison.OrdinalIgnoreCase)) != 1)) ||
+                (omniSelected && (row.Destination is "THRBOW.IN" or "THRSTN.IN")))
+            {
+                row.Status = "Invalid"; row.StatusGlyph = "!";
+                row.StatusDetail = "OMNI+ requires direct RC inputs and unique local PWM outputs; no independent tunnel input.";
+                invalid++; continue;
+            }
             var aziOutput = AzipodRouteEndpoints.TryEncode(row.Source, isSource: true, out var aziCode);
             var aziInput = AzipodRouteEndpoints.TryEncode(row.Destination, isSource: false, out _);
             if (_azipodActuatorsSupported && aziOutput &&
@@ -1065,7 +1098,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
                 row.StatusDetail = UiLanguage.ResourceText("AzipodRouteReserved");
             }
             else if (_propulsionBootReported &&
-                ((row.Source.StartsWith("VSP", StringComparison.OrdinalIgnoreCase) ||
+                ((omniInput || omniOutput) && _runningPropulsion != PropulsionFamily.Omni || (row.Source.StartsWith("VSP", StringComparison.OrdinalIgnoreCase) ||
                   row.Destination.StartsWith("VSP", StringComparison.OrdinalIgnoreCase)) && _runningPropulsion != PropulsionFamily.Vsp ||
                  (aziInput || aziOutput) && (_runningPropulsion != PropulsionFamily.Azi || _runningAzipodLayout != 1)))
             {
@@ -1145,6 +1178,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
                 ? $"Configuration valid · {inactive} inactive slot(s)"
                 : "Configuration valid";
 
+        if (_visibleFamily == PropulsionFamily.Omni) ValidationSummary += " · " + OmniRouteReadiness(false);
         UpdateGraphRouteStates();
         RefreshActionState();
     }
@@ -1210,7 +1244,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
             : port.StartsWith("IN", StringComparison.OrdinalIgnoreCase)
               || port.Equals("RPM_IN", StringComparison.OrdinalIgnoreCase);
         return (validPort && !endpoint.StartsWith("FUNC", StringComparison.OrdinalIgnoreCase) ||
-                AzipodRouteEndpoints.TryEncode(endpoint, isSource, out _))
+                AzipodRouteEndpoints.TryEncode(endpoint, isSource, out _) || OmniRouteEndpoints.TryEncode(endpoint,isSource,out _))
             ? endpoint[..separator] : null;
     }
 
@@ -1411,6 +1445,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
         if (value == 113) return "VSP2.RPM_OUT";
         if (value == 121) return "THRBOW.OUT";
         if (value == 131) return "THRSTN.OUT";
+        if (OmniRouteEndpoints.Decode(value, true) is { } omni) return omni;
         if (AzipodRouteEndpoints.Decode(value, isSource: true) is { } azipod) return azipod;
         if (value is >= 301 and <= 316) return VektorSequencerProtocol.Output(value - 300);
         return $"UNKNOWN_SRC_{value}";
@@ -1426,9 +1461,8 @@ public sealed partial class RoutingViewModel : ViewModelBase
         if (value == 113) return "VSP2.RPM_IN";
         if (value == 121) return "THRBOW.IN";
         if (value == 131) return "THRSTN.IN";
+        if (OmniRouteEndpoints.Decode(value, false) is { } omni) return omni;
         if (AzipodRouteEndpoints.Decode(value, isSource: false) is { } azipod) return azipod;
-        if (value is >= 401 and <= 416) return VektorSequencerProtocol.Trigger(value - 400);
-        if (value == 417) return VektorSequencerProtocol.Trigger(0);
         if (value is >= 201 and <= 210) return VektorFunctionProtocol.Endpoint(value - 200);
         return $"UNKNOWN_DST_{value}";
     }
@@ -1447,6 +1481,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
         }
         if (TryEncodeRpmEndpoint(value, "RPM_OUT", out code)) return true;
         if (TryEncodeThrusterEndpoint(value, isSource: true, out code)) return true;
+        if (OmniRouteEndpoints.TryEncode(value, true, out code)) return true;
         if (AzipodRouteEndpoints.TryEncode(value, isSource: true, out code)) return true;
         return TryEncodeComponent(value, ".OUT", out code);
     }
@@ -1455,8 +1490,6 @@ public sealed partial class RoutingViewModel : ViewModelBase
     {
         code = 0;
         if (value == "--") return true;
-        if (value == "SEQ.TRIGGER") { code = 417; return true; }
-        if (TryEncodeSequencer(value, ".TRIGGER", 400, out code)) return true;
         if (value.StartsWith("PWM", StringComparison.OrdinalIgnoreCase)
             && int.TryParse(value.AsSpan(3), out var pwm)
             && pwm is >= 1 and <= 32)
@@ -1471,6 +1504,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
         }
         if (TryEncodeRpmEndpoint(value, "RPM_IN", out code)) return true;
         if (TryEncodeThrusterEndpoint(value, isSource: false, out code)) return true;
+        if (OmniRouteEndpoints.TryEncode(value, false, out code)) return true;
         if (AzipodRouteEndpoints.TryEncode(value, isSource: false, out code)) return true;
         return TryEncodeComponent(value, ".IN", out code);
     }
@@ -1547,6 +1581,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
     private static bool IsSourceEndpoint(string value) =>
         value.StartsWith("RC", StringComparison.OrdinalIgnoreCase)
         || value.Contains(".OUT", StringComparison.OrdinalIgnoreCase)
+        || OmniRouteEndpoints.TryEncode(value,true,out _)
         || AzipodRouteEndpoints.TryEncode(value, isSource: true, out _)
         || value.EndsWith(".RPM_OUT", StringComparison.OrdinalIgnoreCase);
 
@@ -1554,6 +1589,7 @@ public sealed partial class RoutingViewModel : ViewModelBase
         value.StartsWith("PWM", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("SEQ", StringComparison.Ordinal) && value.EndsWith(".TRIGGER", StringComparison.Ordinal)
         || value.Contains(".IN", StringComparison.OrdinalIgnoreCase)
+        || OmniRouteEndpoints.TryEncode(value,false,out _)
         || AzipodRouteEndpoints.TryEncode(value, isSource: false, out _)
         || value.EndsWith(".RPM_IN", StringComparison.OrdinalIgnoreCase);
 }

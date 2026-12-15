@@ -10,8 +10,8 @@ namespace Vektor.Desktop.Views;
 
 public sealed partial class FunctionsView : UserControl
 {
-    internal event Action? SequenceRequested;
-    private void Sequence_Click(object? sender, RoutedEventArgs e) => SequenceRequested?.Invoke();
+    internal event Action<int>? SequenceRequested;
+    private void Sequence_Click(object? sender, RoutedEventArgs e) => SequenceRequested?.Invoke((DataContext as FunctionsViewModel)?.Selected.Configuration.Type ?? 8);
     private const double DividerWidth = 7;
     private readonly ApplicationSettingsStore _store = new();
     private double _listRatio;
@@ -36,6 +36,8 @@ public sealed partial class FunctionsView : UserControl
                 RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
         }
     }
+
+    private void UseSuggestedSequence_Click(object? sender, RoutedEventArgs e) => (DataContext as FunctionsViewModel)?.UseSuggestedSequence();
 
     private void Assign_Click(object? sender, RoutedEventArgs e)
     {

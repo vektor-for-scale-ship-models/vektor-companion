@@ -40,6 +40,7 @@ public sealed class StorageBrowserViewModel : ViewModelBase, IDisposable
     private StorageEntryViewModel? _selectedEntry;
     private bool _isBusy;
     private bool _isSupported;
+    private bool _isActive;
     private string _availabilityText = "Connect to a vehicle to inspect storage.";
     private string _status = "MAVLink FTP explorer is ready.";
     private string _progressText = string.Empty;
@@ -120,12 +121,13 @@ public sealed class StorageBrowserViewModel : ViewModelBase, IDisposable
     public void UpdateVehicleSupport(bool sessionActive, ulong capabilities)
     {
         var supported = sessionActive && (capabilities & MavlinkFtpClient.CapabilityFlag) != 0;
+        var becameSupported = supported && !IsSupported;
         IsSupported = supported;
         AvailabilityText = !sessionActive
             ? "Connect to a vehicle to inspect storage."
             : supported
                 ? "MAVLink FTP v1 advertised by the vehicle. Root and standard virtual directories can be browsed."
-                : "This firmware does not currently advertise MAV_PROTOCOL_CAPABILITY_FTP. The explorer is prepared for future microSD/MAVFTP support.";
+                : "Waiting for the vehicle to advertise MAVLink FTP support.";
         if (!supported)
         {
             CancelOperation();
@@ -133,9 +135,22 @@ public sealed class StorageBrowserViewModel : ViewModelBase, IDisposable
             SelectedEntry = null;
             CurrentPath = "/";
             ProgressText = string.Empty;
-            Status = sessionActive ? "MAVLink FTP is not available from this firmware." : "Storage disconnected.";
+            Status = sessionActive ? "MAVLink FTP support has not been advertised yet." : "Storage disconnected.";
+        }
+        else if (becameSupported)
+        {
+            Status = "MAVLink FTP explorer is ready.";
+            if (_isActive) _ = RefreshAsync();
         }
     }
+
+    public Task ActivateAsync()
+    {
+        _isActive = true;
+        return RefreshAsync();
+    }
+
+    public void Deactivate() => _isActive = false;
 
     public Task RefreshAsync() => NavigateToAsync(CurrentPath);
     public Task GoToDraftPathAsync() => NavigateToAsync(PathDraft);
@@ -159,6 +174,7 @@ public sealed class StorageBrowserViewModel : ViewModelBase, IDisposable
             Status = $"Reading {path}…";
             var textProgress = new Progress<string>(text => ProgressText = text);
             var entries = await _ftp.ListDirectoryAsync(path, textProgress, token);
+            token.ThrowIfCancellationRequested();
             Entries.Clear();
             foreach (var entry in entries) Entries.Add(new StorageEntryViewModel(entry));
             SelectedEntry = null;

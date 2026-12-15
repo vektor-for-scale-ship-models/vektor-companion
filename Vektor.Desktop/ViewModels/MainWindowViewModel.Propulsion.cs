@@ -7,12 +7,14 @@ namespace Vektor.Desktop.ViewModels;
 public sealed partial class MainWindowViewModel
 {
     private const string MainPropulsionParameter = "MAIN_PROP_TYPE";
+    private const string OmniLayoutParameter = "OMNI_CONF";
     private const string AziLayoutParameter = "AZI_CONF";
     private const string VspLayoutParameter = "VSP_CONF";
 
     private (PropulsionFamily Family, int Layout)? _offlineVesselLayout;
     private double? _initialMainPropulsion;
     private double? _initialAziLayout;
+    private double? _initialOmniLayout;
     private bool _bootPropulsionReported;
     private PropulsionFamily? _bootPropulsion;
     private int? _bootAziLayout;
@@ -49,6 +51,9 @@ public sealed partial class MainWindowViewModel
         ? _offlineVesselLayout?.Family ?? (Settings.ShowVspPage ? PropulsionFamily.Vsp : PropulsionFamily.Azi)
         : _bootPropulsionReported ? _bootPropulsion
         : ReadFamily(_initialMainPropulsion ?? VspParameters.ConfirmedValue(MainPropulsionParameter));
+    public bool IsOmniWorkspace => PropulsionWorkspaceFamily == PropulsionFamily.Omni;
+    public bool SupportsOmni => VspParameters.HasParameter(MainPropulsionParameter) && VspParameters.HasParameter(OmniLayoutParameter);
+    public bool CanSelectOmni => CanConfigureConnection || SupportsOmni;
     public bool IsAziWorkspace => PropulsionWorkspaceFamily == PropulsionFamily.Azi;
     public bool IsVspWorkspace => PropulsionWorkspaceFamily == PropulsionFamily.Vsp;
     public string VspLayoutName
@@ -76,6 +81,8 @@ public sealed partial class MainWindowViewModel
                 ? ReadFamily(savedFamily) != _bootPropulsion
                 : _initialMainPropulsion is double initial && initial != savedFamily;
             if (familyChanged) return true;
+            if (ReadFamily(savedFamily) == PropulsionFamily.Omni)
+                return _initialOmniLayout is double initialOmni && VspParameters.ConfirmedValue(OmniLayoutParameter) is double savedOmni && initialOmni != savedOmni;
             if (ReadFamily(savedFamily) != PropulsionFamily.Azi ||
                 VspParameters.ConfirmedValue(AziLayoutParameter) is not double savedLayout) return false;
             return _bootPropulsionReported
@@ -96,11 +103,12 @@ public sealed partial class MainWindowViewModel
                 return _bootPropulsion switch
                 {
                     PropulsionFamily.Vsp => UiLanguage.ResourceText("PropulsionRunningVsp"),
+                    PropulsionFamily.Omni => UiLanguage.ResourceText("PropulsionRunningOmni"),
                     PropulsionFamily.Azi when _bootAziLayout == 1 => UiLanguage.ResourceText("PropulsionRunningAziAft"),
                     PropulsionFamily.Azi => UiLanguage.ResourceText("PropulsionRunningAziUnspecified"),
                     _ => UiLanguage.ResourceText("PropulsionInhibited")
                 };
-            if (!SupportsAzi && VspParameters.HasParameter(VspLayoutParameter))
+            if (!SupportsAzi && !SupportsOmni && VspParameters.HasParameter(VspLayoutParameter))
                 return UiLanguage.ResourceText("PropulsionLegacyVsp");
             return UiLanguage.ResourceText("PropulsionBootUnconfirmed");
         }
@@ -127,6 +135,7 @@ public sealed partial class MainWindowViewModel
     {
         null or 0 => PropulsionFamily.Vsp,
         1 => PropulsionFamily.Azi,
+        2 => PropulsionFamily.Omni,
         _ => null
     };
 
@@ -134,6 +143,7 @@ public sealed partial class MainWindowViewModel
     {
         _initialMainPropulsion = null;
         _initialAziLayout = null;
+        _initialOmniLayout = null;
         _bootPropulsionReported = false;
         _bootPropulsion = null;
         _bootAziLayout = null;
@@ -156,6 +166,11 @@ public sealed partial class MainWindowViewModel
             _bootPropulsion = PropulsionFamily.Azi;
             _bootAziLayout = layout;
             _az2BootReported = message.StartsWith(manualAzi, StringComparison.Ordinal);
+        }
+        else if (message == "Main propulsion: OMNI PLUS")
+        {
+            _bootPropulsion = PropulsionFamily.Omni;
+            _bootAziLayout = null;
         }
         else if (message == "Invalid MAIN_PROP_TYPE; main propulsion inhibited")
         {
@@ -183,12 +198,14 @@ public sealed partial class MainWindowViewModel
         {
             _initialMainPropulsion ??= VspParameters.ConfirmedValue(MainPropulsionParameter);
             _initialAziLayout ??= VspParameters.ConfirmedValue(AziLayoutParameter);
+            _initialOmniLayout ??= VspParameters.ConfirmedValue(OmniLayoutParameter);
             foreach (var name in AzipodCalibrationViewModel.ParameterNames)
                 if (VspParameters.ConfirmedValue(name) is double value)
                     _initialAziCalibration.TryAdd(name, value);
         }
         var family = ConfiguredPropulsion;
         var layout = CanConfigureConnection ? _offlineVesselLayout?.Layout
+            : family == PropulsionFamily.Omni ? VspParameters.ConfirmedValue(OmniLayoutParameter)
             : family == PropulsionFamily.Azi ? VspParameters.ConfirmedValue(AziLayoutParameter)
             : VspParameters.ConfirmedValue(VspLayoutParameter);
         commissioning.SelectedVessel = commissioning.VesselChoices.FirstOrDefault(choice =>
@@ -196,11 +213,13 @@ public sealed partial class MainWindowViewModel
         VesselPreview.VesselConfiguration = (CanConfigureConnection && family == PropulsionFamily.Vsp
             ? _offlineVesselLayout?.Layout : VspParameters.TryReadShipConfiguration(out var vspLayout) ? vspLayout : null) ?? 2;
         VesselPreview.IsAzipod = IsAziWorkspace;
+        VesselPreview.IsOmni = IsOmniWorkspace;
         VesselPreview.HasAzipodAftLayout = IsAziWorkspace &&
             (CanConfigureConnection ? _offlineVesselLayout?.Layout == 1
                 : _bootPropulsionReported ? _bootAziLayout == 1 : _initialAziLayout == 1);
         Routing.SetAzipodRoutingState(SupportsAzi, SupportsAziCalibration, _bootPropulsionReported,
             _bootPropulsion, _bootAziLayout);
+        Routing.SetOmniRoutingState(CanSelectOmni, family == PropulsionFamily.Omni, PropulsionWorkspaceFamily);
         RefreshPropulsionPresentation();
         RefreshAzipodTests();
     }
@@ -208,6 +227,9 @@ public sealed partial class MainWindowViewModel
     private void RefreshPropulsionPresentation()
     {
         OnPropertyChanged(nameof(CanSelectAzi));
+        OnPropertyChanged(nameof(CanSelectOmni));
+        OnPropertyChanged(nameof(SupportsOmni));
+        OnPropertyChanged(nameof(IsOmniWorkspace));
         OnPropertyChanged(nameof(SupportsAzi));
         OnPropertyChanged(nameof(SupportsAziCalibration));
         OnPropertyChanged(nameof(AzipodFirmwareDetail));
@@ -244,9 +266,10 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        var layoutParameter = choice.Family == PropulsionFamily.Azi ? AziLayoutParameter : VspLayoutParameter;
+        var layoutParameter = choice.Family == PropulsionFamily.Omni ? OmniLayoutParameter : choice.Family == PropulsionFamily.Azi ? AziLayoutParameter : VspLayoutParameter;
         if (AzipodTestBusy || AzipodDraftSaving || _updatingVesselLayout || !VspParameters.HasParameter(layoutParameter) ||
             (choice.Family == PropulsionFamily.Azi && !SupportsAzi) ||
+            (choice.Family == PropulsionFamily.Omni && !SupportsOmni) ||
             !CanWriteVspParameter() || VspParameters.HasPendingWrites)
             throw new InvalidOperationException(UiLanguage.ResourceText("VesselLayoutVehicleUnavailable"));
 
@@ -265,6 +288,7 @@ public sealed partial class MainWindowViewModel
     private async Task ApplyPropulsionParameterAsync(string name, int value)
     {
         if (VspParameters.ConfirmedValue(name) == value) return;
+        ValidateRawOmniWrite(name,value);
         VspParameters.Receive(await WritePropulsionParameterAsync(name, value));
     }
 }

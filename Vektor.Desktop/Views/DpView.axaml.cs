@@ -359,13 +359,13 @@ public sealed partial class DpView : UserControl
 
     private void VesselPreview_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(VesselPreviewViewModel.IsAzipod) or nameof(VesselPreviewViewModel.HasAzipodAftLayout))
+        if (e.PropertyName is nameof(VesselPreviewViewModel.IsAzipod) or nameof(VesselPreviewViewModel.IsOmni) or nameof(VesselPreviewViewModel.HasAzipodAftLayout))
             UpdateVesselMiniaturePresentation();
     }
 
     private void UpdateVesselMiniaturePresentation()
     {
-        var hasVspLayout = _vesselPreview is { IsAzipod: false };
+        var hasVspLayout = _vesselPreview is { IsVsp: true };
         var showLiveVsp = hasVspLayout && _mapOptions.ShowVesselMiniature && _mapOptions.ShowLiveVspPropellers;
         this.FindControl<Viewbox>("VesselHullMiniature")!.IsVisible = hasVspLayout && !showLiveVsp;
         var host = this.FindControl<ContentControl>("LiveVspMiniature")!;
@@ -382,7 +382,7 @@ public sealed partial class DpView : UserControl
             host.Content = null;
         }
 
-        _navigationOverlay!.HasVesselMiniature = hasVspLayout || _vesselPreview?.HasAzipodAftLayout == true;
+        _navigationOverlay!.HasVesselMiniature = hasVspLayout || _vesselPreview?.HasAzipodAftLayout == true || _vesselPreview?.IsOmni == true;
         _navigationOverlay.RefreshViewport();
     }
 

@@ -91,7 +91,9 @@
                         StrokeLineCap="Round" StrokeJoin="Round"
                         Data="M 12,21 L 12,3 M 5,10 L 12,3 L 19,10" />
                 </Grid>
-                <Viewbox Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                <TextBlock Grid.Row="1" IsVisible="{Binding !VesselPreview.IsVsp}" Classes="muted" Text="{DynamicResource OmniInactiveVspWidget}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Grid Grid.Row="1" IsVisible="{Binding VesselPreview.IsVsp}">
+                <Viewbox HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                          Stretch="Uniform" StretchDirection="Both" IsVisible="{Binding ShowVspGraphic}">
                   <Border Width="260" Height="260" Background="Black" CornerRadius="5" ClipToBounds="True">
                     <Grid>
@@ -163,13 +165,15 @@
                     </Grid>
                   </Border>
                 </Viewbox>
+                </Grid>
               </Grid>
 
               <Grid IsVisible="{Binding IsVessel}">
-                <views:VesselPreviewControl IsVisible="{Binding !VesselPreview.IsAzipod}"
+                <views:VesselPreviewControl IsVisible="{Binding VesselPreview.IsVsp}"
                                             VesselModel="{Binding VesselPreview}"
                                             IsVertical="{Binding VesselVertical}"
                                             Rotate180="{Binding VesselRotate180}" Margin="2" />
+                <views:OmniLivePreview IsVisible="{Binding VesselPreview.IsOmni}" VesselModel="{Binding VesselPreview}" IsVertical="{Binding VesselVertical}" Rotate180="{Binding VesselRotate180}" Margin="2" />
                 <Grid IsVisible="{Binding VesselPreview.IsAzipod}">
                   <views:AzipodLayoutPreview IsVisible="{Binding VesselPreview.HasAzipodAftLayout}"
                                              IsVertical="{Binding VesselVertical}" Rotate180="{Binding VesselRotate180}" Margin="2" />

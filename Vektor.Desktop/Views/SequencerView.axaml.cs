@@ -71,6 +71,9 @@ public sealed partial class SequencerView : UserControl
     private Button? _stopShared;
     private Button? _stopAll;
     private Button? _addTrack;
+    private Button? _setupAddTrack, _resizeCapacity;
+    private TextBlock? _resizeUnavailable;
+    private NumericUpDown? _capacityTracks, _capacitySlots;
     private ComboBox? _profile;
     private CheckBox? _activation, _power;
     private Button? _readDevice, _applyDevice, _requestStatus, _manageTracks;
@@ -87,6 +90,8 @@ public sealed partial class SequencerView : UserControl
     public SequencerView()
     {
         InitializeComponent();
+        TimedActionEditor.FunctionsRequested += () => FunctionRequested?.Invoke(8);
+        TimedActionEditor.RouterRequested += () => RouterRequested?.Invoke();
         TimeRuler.RenderTransform = _rulerPan;
         Focusable = true;
         KeyDown += (_, e) =>
@@ -108,7 +113,6 @@ public sealed partial class SequencerView : UserControl
             var width = e.NewSize.Width < 570 ? 132 : LaneHeaderWidth;
             TimelineGrid.ColumnDefinitions[0].Width = new GridLength(width);
             RulerGrid.ColumnDefinitions[0].Width = new GridLength(width);
-            ToolbarGrid.ColumnDefinitions[0].Width = new GridLength(width);
             TimeScrollbar.Margin = new Thickness(width, 0, 0, 0);
             Workspace.ColumnDefinitions[2].MaxWidth = Math.Max(240, e.NewSize.Width - 408);
             var narrow = e.NewSize.Width < 920;
@@ -135,6 +139,8 @@ public sealed partial class SequencerView : UserControl
     }
 
     internal event Action? RouterRequested;
+    internal event Action<int>? FunctionRequested;
+    internal void OpenTimedAction() => TimedActionEditor.Open();
     private void OpenRouterClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (SetupOverlay.IsVisible) CloseSetup();
@@ -154,6 +160,7 @@ public sealed partial class SequencerView : UserControl
         _setupFromTrack = sharedTrigger;
         SetupOverlay.IsVisible = true;
         Workspace.IsEnabled = false;
+        LaneTools.IsEnabled = TimelineTools.IsEnabled = DetailsButton.IsEnabled = false;
         InputPanel.IsEnabled = false;
         SetupScroll.Offset = default;
         CloseSetupButton.Focus();
@@ -170,6 +177,7 @@ public sealed partial class SequencerView : UserControl
     {
         SetupOverlay.IsVisible = false;
         Workspace.IsEnabled = true;
+        LaneTools.IsEnabled = TimelineTools.IsEnabled = DetailsButton.IsEnabled = true;
         InputPanel.IsEnabled = true;
         if (!_setupFromTrack || _sharedTriggerLink?.Focus() != true) SetupButton.Focus();
     }
@@ -335,7 +343,9 @@ public sealed partial class SequencerView : UserControl
         BuildTimeline(model);
         BuildInspectors(model);
         UpdateInspectorLayout();
-        InputPanel.IsVisible = !model.IsConnected;
+        InputPanel.IsVisible = false;
+        TimedActionEditor.DataContext = model.TimedAction;
+        TimedActionEditor.IsVisible = model.IsConnected;
         if (!model.IsConnected && (Inputs.Children.Count != model.Capabilities.InputCount || _inputLanguage != UiLanguage.Current))
         {
             Inputs.Children.Clear();
@@ -352,42 +362,43 @@ public sealed partial class SequencerView : UserControl
     {
         Transport.Children.Clear();
         DeviceTools.Children.Clear();
-        _power = Check(Get(model.IsConnected ? "Power" : "PreviewPower"), model.Powered, powered =>
-        {
-            if (!_reflectingControls) model.SetPower(powered);
-        });
-        Transport.Children.Add(_power);
+        Transport.IsVisible = !model.IsConnected;
+        DeviceTools.IsVisible = model.IsConnected;
+        _power = null;
         _readDevice = _applyDevice = _requestStatus = null;
         if (model.IsConnected)
         {
-            _applyDevice = ActionButton(DeviceTools, Get("ApplyDevice"), model.ApplyDevice);
+            _applyDevice = ToolbarButton(DeviceTools, "save", Get("ApplyDevice"), model.ApplyDevice, showLabel: true);
             _applyDevice.Classes.Add("primary");
-            _readDevice = ActionButton(DeviceTools, Get("ReadDevice"), model.ReadDevice);
-            _requestStatus = ActionButton(DeviceTools, Get("RequestStatus"), model.RequestStatus);
+            ToolTip.SetTip(_applyDevice, Get("SaveSafety"));
+            _readDevice = ToolbarButton(DeviceTools, "refresh", Get("ReadSafety"), model.ReadDevice);
+            _startShared = _stopShared = _stopAll = null;
         }
-        _startShared = ActionButton(Transport, Get("StartShared"), model.StartShared);
-        _startShared.Classes.Add("primary");
-        _stopShared = ActionButton(Transport, Get("StopShared"), model.StopShared);
-        _stopAll = ActionButton(Transport, Get("StopAll"), model.StopAll);
+        else
+        {
+            _startShared = ToolbarButton(Transport, "play", Get("PreviewAll"), () => { model.SetPower(true); model.StartShared();
+                for (var n = 0; n < model.Capabilities.LaneCount; n++) if (model.Document.Lanes[n].Independent) model.StartLane(n); });
+            _stopShared = null;
+            _stopAll = ToolbarButton(Transport, "stop", Get("StopPreview"), () => { model.StopAll(); model.SetPower(false); });
+        }
         LaneTools.Children.Clear();
-        _addTrack = ActionButton(LaneTools, Get("AddTrack"), () => AddTrack(model));
+        _addTrack = ToolbarButton(LaneTools, "plus", Get("AddTrack"), () => AddTrack(model), showLabel: true);
         _manageTracks = MenuButton(Get("ManageTracks"), Enumerable.Range(0, model.Capabilities.LaneCount)
             .Select(slot => (ManageTrackLabel(model, slot), (Action)(() => SelectLane(slot)))));
+        StyleToolbarButton(_manageTracks, "tracks", Get("ManageTracks"), showLabel: true);
         LaneTools.Children.Add(_manageTracks);
 
         TimelineTools.Children.Clear();
         int[] grids = [100, 250, 500, 1000];
-        Picker(TimelineTools, Get("Snap"), grids.Select(ms => $"{ms} ms").ToArray(), Array.IndexOf(grids, _snap),
+        var snap = Picker(TimelineTools, Get("Snap"), grids.Select(ms => $"{ms} ms").ToArray(), Array.IndexOf(grids, _snap),
             index => _snap = grids[index], inline: true);
-        var zoom = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        snap.MinHeight = 32;
+        snap.Margin = new Thickness(0);
+        var zoom = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         TimelineTools.Children.Add(zoom);
-        var zoomOut = ActionButton(zoom, "−", () => SetScale(_scale / 1.35));
-        var zoomIn = ActionButton(zoom, "+", () => SetScale(_scale * 1.35));
-        Avalonia.Automation.AutomationProperties.SetName(zoomOut, Get("ZoomOut"));
-        Avalonia.Automation.AutomationProperties.SetName(zoomIn, Get("ZoomIn"));
-        ToolTip.SetTip(zoomOut, Get("ZoomOut"));
-        ToolTip.SetTip(zoomIn, Get("ZoomIn"));
-        ActionButton(zoom, Get("Fit"), () =>
+        ToolbarButton(zoom, "minus", Get("ZoomOut"), () => SetScale(_scale / 1.35));
+        ToolbarButton(zoom, "plus", Get("ZoomIn"), () => SetScale(_scale * 1.35));
+        ToolbarButton(zoom, "fit", Get("Fit"), () =>
             SetScale(Math.Max(1, TimeScroll.Viewport.Width - TimelineEndSpace - 1) /
                 Math.Max(1000, Longest(model, _rows.Keys.Where(slot => !IsCollapsed(model, slot)))),
                 0, resetOffset: true));
@@ -398,6 +409,9 @@ public sealed partial class SequencerView : UserControl
         ActivationTools.Children.Clear();
         SetupTools.Children.Clear();
         SharedTriggerTools.Children.Clear();
+        _setupAddTrack = _resizeCapacity = null;
+        _resizeUnavailable = null;
+        _capacityTracks = _capacitySlots = null;
         ActivationTools.Children.Add(SectionTitle(Get("Module")));
         _activation = Check(Get("Activate"), model.Activated, enabled =>
         {
@@ -405,9 +419,29 @@ public sealed partial class SequencerView : UserControl
         });
         ActivationTools.Children.Add(_activation);
 
-        TriggerPicker(SharedTriggerTools, Get("Trigger"), model.Document.SharedTrigger, model.Capabilities.InputCount,
-            trigger => { model.Document.SharedTrigger = trigger; model.SaveEdit(); }, 0);
-        RoutingHelp.IsVisible = SetupRouterButton.IsVisible = model.IsConnected;
+        SharedTriggerTools.Children.Add(HelperText(Get("SharedStartHelp")));
+        if (model.IsConnected) ActionButton(SharedTriggerTools, "↗ " + Get("SharedStartFunction"), () => { CloseSetup(); FunctionRequested?.Invoke(9); });
+        RoutingHelp.IsVisible = SetupRouterButton.IsVisible = false;
+        if (model.IsConnected)
+        {
+            var tracks = _capacityTracks = Number(SetupTools, Get("ExposedTracks"), model.Capabilities.LaneCount, 0, model.BoardCapacity.LaneCount, 1);
+            var slots = _capacitySlots = Number(SetupTools, Get("ExposedSlots"), model.Capabilities.TotalBlocks, 0, model.BoardCapacity.TotalBlocks, 1);
+            _resizeCapacity = ActionButton(SetupTools, Get("UpdateCapacity"), () => model.ResizeCapacity(ReadEnteredNumber(tracks, model.Capabilities.LaneCount), ReadEnteredNumber(slots, model.Capabilities.TotalBlocks)));
+            _resizeUnavailable = HelperText("");
+            SetupTools.Children.Add(_resizeUnavailable);
+            SetupTools.Children.Add(HelperText(Get("CapacityHelp")));
+            tracks.ValueChanged += (_, _) => RefreshCapacityControls(model);
+            slots.ValueChanged += (_, _) => RefreshCapacityControls(model);
+            tracks.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == NumericUpDown.TextProperty) RefreshCapacityControls(model);
+            };
+            slots.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == NumericUpDown.TextProperty) RefreshCapacityControls(model);
+            };
+        }
+        _setupAddTrack = ActionButton(SetupTools, Get("AddTrack"), () => { CloseSetup(); AddTrack(model); });
 
         SetupTools.Children.Add(SectionTitle(Get("WorkspaceSettings")));
         Picker(SetupTools, Get("Curves"), [Get("SelectedCurve"), Get("AllCurves"), Get("HideCurves")],
@@ -514,12 +548,21 @@ public sealed partial class SequencerView : UserControl
         Enumerable.Range(0, model.Capabilities.LaneCount)
             .FirstOrDefault(slot => !IsConfigured(model.Document.Lanes[slot]) && !_liveSlots.Contains(slot), -1);
 
-    private void AddTrack(SequencerViewModel model)
+    private async void AddTrack(SequencerViewModel model)
     {
         if (!model.CanEdit) return;
         var slot = UnusedSlot(model);
+        if (slot < 0 && model.CanExposeTrack)
+        {
+            var exposed = await model.ExposeNextTrackAsync();
+            if (exposed is null) return;
+            slot = exposed.Value;
+        }
         if (slot < 0) return;
-        model.Document.Lanes[slot].Enabled = true;
+        var lane = model.Document.Lanes[slot];
+        lane.Enabled = true;
+        if (model.Document.Lanes.Take(model.Capabilities.LaneCount).FirstOrDefault(l => l != lane && l.Enabled && !l.Independent) is { } shared)
+            lane.Autostart = shared.Autostart;
         _lane = slot;
         _block = -1;
         _detailsOpen = true;
@@ -601,6 +644,7 @@ public sealed partial class SequencerView : UserControl
             select.Classes.Add("seq-track-label");
             select.Classes.Set("seq-current-track", selected);
             Avalonia.Automation.AutomationProperties.SetName(select, TrackName(model, slot));
+            ToolTip.SetTip(select, TrackName(model, slot));
             select.Click += (_, _) =>
             {
                 SelectLane(slot);
@@ -608,12 +652,12 @@ public sealed partial class SequencerView : UserControl
             };
             header.Children.Add(select);
             Button? play = null, stop = null;
-            if (lane.Independent && (lane.Enabled || _liveSlots.Contains(slot)))
+            if (!model.IsConnected && lane.Independent && lane.Enabled)
             {
                 var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
                 Grid.SetColumn(controls, 1);
-                play = LaneCommand(controls, "▶", Get("StartLane"), () => model.StartLane(slot));
-                stop = LaneCommand(controls, "■", Get("StopLane"), () => model.StopLane(slot));
+                play = LaneCommand(controls, "play", Get("PreviewTrack"), () => { model.SetPower(true); model.StartLane(slot); });
+                stop = LaneCommand(controls, "stop", Get("StopPreview"), () => model.StopLane(slot));
                 header.Children.Add(controls);
             }
             var status = Label("");
@@ -664,15 +708,23 @@ public sealed partial class SequencerView : UserControl
                     ? new Border { BorderBrush = selectionBorder, BorderThickness = new Thickness(2, 0, 0, 0), Child = header }
                     : header
             };
+            laneHeader.Cursor = new Cursor(StandardCursorType.Hand);
+            laneHeader.PointerPressed += (_, e) =>
+            {
+                // Buttons keep their own click actions (preview, stop, expand, name).
+                if (e.Source is Visual source && (source is Button || source.GetVisualAncestors().OfType<Button>().Any())) return;
+                SelectTrackSurface(laneHeader, slot, e);
+            };
             LaneHeaders.Children.Add(laneHeader);
 
             var track = new Canvas { Width = width, Height = rowHeight, ClipToBounds = true,
                 Background = selected ? selectionSurface : Brushes.Transparent };
+            track.Cursor = new Cursor(StandardCursorType.Hand);
             track.PointerPressed += (_, e) =>
             {
-                if (_detailsOpen || e.Source != track || !e.GetCurrentPoint(track).Properties.IsLeftButtonPressed) return;
-                e.Handled = true;
-                SelectLane(slot);
+                // Grid, curve and playhead are deliberately not hit-testable.
+                // A background click selects the track, not a block; tile gestures own their events.
+                if (e.Source == track) SelectTrackSurface(track, slot, e);
             };
             track.Children.Add(new TrackGrid
             {
@@ -718,6 +770,14 @@ public sealed partial class SequencerView : UserControl
             Place(track, playhead, TimelineInset, 0);
             _rows.Add(slot, new TrackRow(laneHeader, select, trackName, track, playhead, status, curve, add, collapsed, play, stop));
         }
+    }
+
+    private void SelectTrackSurface(Control surface, int slot, PointerPressedEventArgs e)
+    {
+        if (_cancelGesture is not null || !e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed) return;
+        e.Handled = true;
+        if (_lane == slot && _block < 0 && _detailsOpen) return;
+        SelectLane(slot);
     }
 
     private void AddBlock(Canvas track, int slot, int index, int start, SequenceBlock block, IBrush accent, bool enabled)
@@ -975,6 +1035,8 @@ public sealed partial class SequencerView : UserControl
         track.Children.Add(Check(Get("LaneEnabled"), lane.Enabled, enabled =>
         {
             lane.Enabled = enabled;
+            if (enabled && !lane.Independent && model.Document.Lanes.Take(model.Capabilities.LaneCount).FirstOrDefault(l => l != lane && l.Enabled && !l.Independent) is { } shared)
+                lane.Autostart = shared.Autostart;
             model.SaveEdit();
         }));
 
@@ -982,47 +1044,41 @@ public sealed partial class SequencerView : UserControl
         BuildLaneOutput(model, lane, output, CanCommit);
 
         var playback = AddSection(LaneEditor, Get("Playback"));
+        if (model.IsConnected) playback.Children.Add(HelperText(Get("DevicePlaybackHelp")));
         var repeat = Check(Get("Repeat"), lane.Repeat, enabled => { lane.Repeat = enabled; model.SaveEdit(); });
         ToolTip.SetTip(repeat, $"SEQ{slot + 1}_REPEAT");
         playback.Children.Add(repeat);
-        playback.Children.Add(HelperText(Get("RepeatHelp")));
         Picker(playback, Get("Clock"), [Get("Shared"), Get("Independent")], lane.Independent ? 1 : 0,
             index =>
             {
                 lane.Independent = index == 1;
-                if (!lane.Independent)
-                {
-                    if (lane.Trigger is { } previous) { lane.TriggerLow = previous.Low; lane.TriggerHigh = previous.High; }
-                    lane.Trigger = null;
-                }
+                if (!lane.Independent && model.Document.Lanes.Take(model.Capabilities.LaneCount).FirstOrDefault(l => l != lane && l.Enabled && !l.Independent) is { } shared)
+                    lane.Autostart = shared.Autostart;
                 model.SaveEdit();
             });
-        if (lane.Independent)
+        Picker(playback, Get("StartMode"), [Get("RcSwitch"), Get("AtBoot")], lane.Autostart ? 1 : 0, index =>
         {
-            TriggerPicker(playback, Get("Trigger"), lane.Trigger, model.Capabilities.InputCount,
-                trigger => { lane.Trigger = trigger; model.SaveEdit(); }, slot + 1);
-            if (model.IsConnected && lane.Trigger is not null)
-                ActionButton(playback, Get("OpenRouter"), () => RouterRequested?.Invoke()).HorizontalAlignment = HorizontalAlignment.Left;
-        }
-        else
-        {
-            _sharedTriggerLink = ActionButton(playback, Get("OpenSharedTrigger"), () => OpenSetup(sharedTrigger: true));
-            _sharedTriggerLink.HorizontalAlignment = HorizontalAlignment.Left;
-        }
-
-        var boot = AddSection(LaneEditor, Get("AtBoot"));
-        var autostart = Check(Get("Autostart"), lane.Autostart, enabled =>
-        {
-            lane.Autostart = enabled; model.SaveEdit();
+            lane.Autostart = index == 1;
+            if (!lane.Independent)
+                foreach (var other in model.Document.Lanes.Take(model.Capabilities.LaneCount).Where(l => !l.Independent && l.Enabled)) other.Autostart = lane.Autostart;
+            model.SaveEdit();
         });
-        ToolTip.SetTip(autostart, $"SEQ{slot + 1}_AUTOSTART");
-        boot.Children.Add(autostart);
-        boot.Children.Add(HelperText(Get("AutostartApplyHint")));
-        boot.Children.Add(new Expander
+        if (!lane.Autostart)
         {
-            Header = Get("AutostartDetails"), Content = HelperText(Get("AutostartHelp")),
-            HorizontalAlignment = HorizontalAlignment.Stretch
-        });
+            var type = lane.Independent ? slot + 10 : 9;
+            var assigned = model.Functions?.Slots.Where(f => f.Configuration.Type == type).ToArray() ?? [];
+            var label = assigned.Length == 0 ? Get("AssignRcFunction") : string.Join(", ", assigned.Select(f => $"F{f.Number} · {f.SourceDisplay}{(f.Enabled ? "" : " (" + Get("Disabled") + ")")}"));
+            if (model.IsConnected)
+                ActionButton(playback, $"↗ {label}", () => FunctionRequested?.Invoke(type));
+            playback.Children.Add(HelperText(lane.Independent ? Get("SwitchHelp") : Get("SharedSwitchHelp")));
+        }
+        else playback.Children.Add(HelperText(Get("BootHelp")));
+        if (model.IsConnected && model.Router is { } router)
+        {
+            var endpoint = $"SEQ{slot + 1}.OUT";
+            var destinations = router.Routes.Where(r => r.Source == endpoint && r.Destination != "--").Select(r => r.Destination).ToArray();
+            ActionButton(output, "↗ " + (destinations.Length == 0 ? Get("AssignPwm") : string.Join(", ", destinations)), () => RouterRequested?.Invoke());
+        }
     }
 
     private void BuildLaneOutput(SequencerViewModel model, SequenceLane lane, Panel output, Func<bool> canCommit)
@@ -1221,8 +1277,7 @@ public sealed partial class SequencerView : UserControl
 
     private void RefreshPlayback()
     {
-        if (_model is not { } model || _startShared is null || _stopShared is null ||
-            _stopAll is null || _addTrack is null) return;
+        if (_model is not { } model || _addTrack is null) return;
         UpdateLiveSlots(model);
         var slots = TrackSlots(model);
         if (slots.Length != _rows.Count || slots.Any(slot => !_rows.ContainsKey(slot)) ||
@@ -1232,10 +1287,15 @@ public sealed partial class SequencerView : UserControl
         SessionStatus.Text = model.ConnectionStatus;
         ModuleStatus.IsVisible = !model.Activated && (!model.IsConnected || model.IsSupported);
         DraftStatus.IsVisible = model.IsDirty;
+        DraftStatus.Text = model.IsConnected && model.IsDirty && model.HasRcStartTracks ? Get("DraftSafety") : Get("Draft");
+        SaveUnavailable.Text = model.ApplyBlockedReason;
+        SaveUnavailable.IsVisible = model.IsConnected && model.IsDirty && !model.CanApply;
         PlaybackReadout.Text = _lane < 0 ? "" : model.PlaybackReadout(_lane);
         PlaybackReadout.IsVisible = !string.IsNullOrWhiteSpace(PlaybackReadout.Text);
         SessionMessage.Text = model.Message;
         SessionMessage.IsVisible = !string.IsNullOrWhiteSpace(model.Message);
+        FirmwareDiagnostic.Text = model.FirmwareDiagnostic;
+        FirmwareDiagnostic.IsVisible = !string.IsNullOrWhiteSpace(model.FirmwareDiagnostic);
         _reflectingControls = true;
         try
         {
@@ -1243,15 +1303,28 @@ public sealed partial class SequencerView : UserControl
             if (_power != null) _power.IsChecked = model.Powered;
         }
         finally { _reflectingControls = false; }
-        if (_activation != null) _activation.IsEnabled = !model.IsConnected || model.IsSupported;
+        if (_activation != null) _activation.IsEnabled = !model.IsConnected || model.IsSupported && !model.IsBusy && model.MayWrite?.Invoke() == true;
         if (_power != null) _power.IsEnabled = model.CanControl;
-        if (_readDevice != null) _readDevice.IsEnabled = model.IsSupported;
-        if (_applyDevice != null) _applyDevice.IsEnabled = model.CanApply;
+        if (_readDevice != null) _readDevice.IsEnabled = model.IsSupported && !model.IsBusy;
+        if (_applyDevice != null)
+        {
+            _applyDevice.IsEnabled = model.CanApply;
+            ToolTip.SetTip(_applyDevice, model.CanApply ? Get(model.HasRcStartTracks ? "SaveSafety" : "SaveBootSafety") : model.ApplyBlockedReason);
+        }
         if (_requestStatus != null) _requestStatus.IsEnabled = model.IsSupported;
-        _startShared.IsEnabled = model.CanStartShared;
-        _stopShared.IsEnabled = _stopAll.IsEnabled = model.CanControl;
-        _addTrack.IsEnabled = UnusedSlot(model) >= 0;
-        EmptyTimelineHelp.IsVisible = _addTrack.IsEnabled;
+        if (_startShared != null) _startShared.IsEnabled = !model.IsConnected && !model.AnyRunning && Enumerable.Range(0, model.Capabilities.LaneCount).Any(model.CanRun);
+        if (_stopAll != null) _stopAll.IsEnabled = !model.IsConnected && model.AnyRunning;
+        var freeTrack = UnusedSlot(model) >= 0;
+        _addTrack.IsEnabled = !model.IsBusy && (freeTrack || model.CanExposeTrack);
+        ToolTip.SetTip(_addTrack, freeTrack ? Get("AddTrack") : model.CanExposeTrack ? Get("ExpandTrackDraft") : Get("CapacityFull"));
+        EmptyTimelineHelp.Text = freeTrack ? Get("NoTracksHelp") : Get("CapacityFull");
+        if (_setupAddTrack != null)
+        {
+            _setupAddTrack.IsEnabled = _addTrack.IsEnabled;
+            ToolTip.SetTip(_setupAddTrack, freeTrack ? Get("AddTrack") : model.CanExposeTrack ? Get("ExpandTrackDraft") : Get("CapacityFull"));
+        }
+        RefreshCapacityControls(model);
+        EmptyTimelineHelp.IsVisible = true;
         if (_profile != null) _profile.IsEnabled = true;
         SharedTriggerTools.IsEnabled = SetupTools.IsEnabled = LaneEditor.IsEnabled = BlockEditor.IsEnabled = true;
         foreach (var (slot, row) in _rows)
@@ -1259,9 +1332,9 @@ public sealed partial class SequencerView : UserControl
             var (header, _, _, track, playhead, label, curve, add, collapsed, play, stop) = row;
             var running = model.IsRunning(slot);
             if (play is not null)
-                play.IsEnabled = model.CanControl && (model.IsConnected || model.Powered && model.CanRun(slot) && !running);
+                play.IsEnabled = model.CanControl && model.CanRun(slot) && !running;
             if (stop is not null)
-                stop.IsEnabled = model.CanControl && (model.IsConnected || running);
+                stop.IsEnabled = model.CanControl && running;
             if (add is not null) add.IsEnabled = model.CanAdd(slot);
             var time = model.Elapsed(slot);
             playhead.IsVisible = time.HasValue;
@@ -1285,47 +1358,17 @@ public sealed partial class SequencerView : UserControl
         }
     }
 
-    private void TriggerPicker(Panel panel, string label, SequenceTrigger? trigger, int count, Action<SequenceTrigger?> changed, int target)
+
+    private void RefreshCapacityControls(SequencerViewModel model)
     {
-        var savedLow = target == 0 ? _model?.Document.SharedTriggerLow : _model?.Document.Lanes[target - 1].TriggerLow;
-        var savedHigh = target == 0 ? _model?.Document.SharedTriggerHigh : _model?.Document.Lanes[target - 1].TriggerHigh;
-        var commit = changed;
-        changed = next =>
-        {
-            if (_model is { } workspace && trigger is { } previous)
-            {
-                if (target == 0) { workspace.Document.SharedTriggerLow = previous.Low; workspace.Document.SharedTriggerHigh = previous.High; }
-                else { workspace.Document.Lanes[target - 1].TriggerLow = previous.Low; workspace.Document.Lanes[target - 1].TriggerHigh = previous.High; }
-            }
-            commit(next);
-        };
-        if (_model is { IsConnected: true } model)
-        {
-            Picker(panel, label, [Get("Manual"), Get("Rising"), Get("Falling")], trigger == null ? 0 : trigger.Rising ? 1 : 2,
-                index => changed(index == 0 ? null : new SequenceTrigger(SequenceEventKind.Input, 0, index == 1, null, trigger?.Low ?? savedLow ?? 1500, trigger?.High ?? savedHigh ?? 2000)));
-            if (trigger == null) return;
-            var sources = new[] { "--" }.Concat(model.Router?.Graph.Nodes.SelectMany(n => n.Outputs).Select(c => c.Endpoint) ?? []).ToArray();
-            var source = model.Router?.SequencerTriggerSource(target) ?? "--";
-            Picker(panel, Get("Source"), sources, Math.Max(0, Array.IndexOf(sources, source)), index =>
-            {
-                try { model.Router?.StageSequencerTrigger(target, sources[index]); }
-                catch (Exception error) { model.ReportError(error.Message); }
-            });
-            var low = Number(panel, Get("Low"), trigger.Low, 800, 2200, 10);
-            var high = Number(panel, Get("High"), trigger.High, 800, 2200, 10);
-            ActionButton(panel, Get("SetWindow"), () =>
-            {
-                var lower = ReadNumber(low, trigger.Low); var upper = ReadNumber(high, trigger.High);
-                if (lower > upper) { model.ReportError(Get("WindowError")); return; }
-                changed(trigger with { Low = lower, High = upper });
-            });
-            return;
-        }
-        var options = new[] { Get("Manual") }.Concat(Enumerable.Range(1, count).Select(i => $"{Get("Input")} {i}")).ToArray();
-        Picker(panel, label, options, trigger?.Input ?? 0, input =>
-            changed(input == 0 ? null : new SequenceTrigger(SequenceEventKind.Input, input, trigger?.Rising ?? true)));
-        if (trigger is not null) Picker(panel, Get("Edge"), [Get("Rising"), Get("Falling")], trigger.Rising ? 0 : 1,
-            index => changed(trigger with { Rising = index == 0 }));
+        if (_resizeCapacity == null || _capacityTracks == null || _capacitySlots == null || _resizeUnavailable == null) return;
+        var tracks = ReadEnteredNumber(_capacityTracks, model.Capabilities.LaneCount);
+        var slots = ReadEnteredNumber(_capacitySlots, model.Capabilities.TotalBlocks);
+        var valid = ValidNumberText(_capacityTracks) && ValidNumberText(_capacitySlots);
+        var reason = valid ? model.CapacityChangeBlockedReason(tracks, slots) : Get("CapacityInputError");
+        _resizeCapacity.IsEnabled = reason.Length == 0 && (tracks != model.Capabilities.LaneCount || slots != model.Capabilities.TotalBlocks);
+        _resizeUnavailable.Text = reason;
+        _resizeUnavailable.IsVisible = reason.Length != 0;
     }
 
     private static Func<int> OutputEditor(Panel panel, string label, SequenceOutputKind kind, int value)
@@ -1422,6 +1465,24 @@ public sealed partial class SequencerView : UserControl
         return group;
     }
 
+    private static bool ValidNumberText(NumericUpDown number)
+    {
+        // Text is null until the template initializes the editor. Empty or
+        // malformed user input must still prevent applying a capacity change.
+        var value = number.Text is null ? number.Value :
+            decimal.TryParse(number.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var typed) ? typed : (decimal?)null;
+        return value is { } entered && entered >= number.Minimum && entered <= number.Maximum;
+    }
+
+    private static int ReadEnteredNumber(NumericUpDown number, int fallback)
+    {
+        // NumericUpDown commits Text to Value on focus/Enter. A button can still
+        // be disabled while the user is typing, so read valid text directly.
+        var value = decimal.TryParse(number.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var typed)
+            ? typed : number.Value ?? fallback;
+        return (int)Math.Clamp(value, number.Minimum, number.Maximum);
+    }
+
     private static int ReadNumber(NumericUpDown number, int fallback) =>
         (int)Math.Clamp(number.Value ?? fallback, number.Minimum, number.Maximum);
 
@@ -1440,11 +1501,56 @@ public sealed partial class SequencerView : UserControl
         return button;
     }
 
+    private static PathIcon ToolbarIcon(string icon, double size = 15) => new()
+    {
+        Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center,
+        Data = StreamGeometry.Parse(icon switch
+        {
+            "play" => "M3,1 L14,8 L3,15 Z",
+            "stop" => "M2,2 H14 V14 H2 Z",
+            "plus" => "M7,1 H9 V7 H15 V9 H9 V15 H7 V9 H1 V7 H7 Z",
+            "minus" => "M1,7 H15 V9 H1 Z",
+            "tracks" => "M1,2 H15 V4 H1 Z M1,7 H11 V9 H1 Z M1,12 H15 V14 H1 Z",
+            "fit" => "M1,1 H6 V3 H3 V6 H1 Z M10,1 H15 V6 H13 V3 H10 Z M1,10 H3 V13 H6 V15 H1 Z M13,10 H15 V15 H10 V13 H13 Z",
+            "save" => "M1,1 H12 L15,4 V15 H1 Z M4,3 V7 H11 V3 Z M4,10 V13 H12 V10 Z",
+            "refresh" => "M13,3 V0 L16,5 L11,8 V5 A5,5 0 1 0 13,11 L15,12 A7,7 0 1 1 13,3 Z",
+            _ => throw new ArgumentOutOfRangeException(nameof(icon))
+        })
+    };
+
+    private static void StyleToolbarButton(Button button, string icon, string label, bool showLabel = false)
+    {
+        button.Classes.Remove("compact");
+        button.Classes.Add("seq-toolbar");
+        button.Classes.Set("seq-icon", !showLabel);
+        button.Margin = new Thickness(0);
+        button.VerticalAlignment = VerticalAlignment.Center;
+        if (showLabel)
+        {
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
+            content.Children.Add(ToolbarIcon(icon));
+            content.Children.Add(new TextBlock { Text = label.TrimStart('+', ' '), VerticalAlignment = VerticalAlignment.Center });
+            button.Content = content;
+        }
+        else button.Content = ToolbarIcon(icon);
+        ToolTip.SetTip(button, label);
+        Avalonia.Automation.AutomationProperties.SetName(button, label);
+    }
+
+    private static Button ToolbarButton(Panel panel, string icon, string label, Action action, bool showLabel = false)
+    {
+        var button = ActionButton(panel, label, action);
+        StyleToolbarButton(button, icon, label, showLabel);
+        return button;
+    }
+
     private static Button LaneCommand(Panel panel, string icon, string label, Action action)
     {
-        var button = ActionButton(panel, icon, action);
+        var button = ActionButton(panel, label, action);
+        button.Classes.Remove("compact");
+        button.Classes.Add("seq-mini");
+        button.Content = ToolbarIcon(icon, 11);
         button.Margin = new Thickness(0);
-        button.Padding = new Thickness(5, 1);
         ToolTip.SetTip(button, label);
         Avalonia.Automation.AutomationProperties.SetName(button, label);
         return button;

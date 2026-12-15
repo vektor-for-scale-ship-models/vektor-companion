@@ -4,6 +4,9 @@ description: Build and preview a first servo sequence using tracks, blocks and o
 permalink: /manual/sequences/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 The Sequencer lets you describe a movement by specifying where an output should start, where it should go and how long each part should take. You can experiment with the timing without a controller connected. This is particularly useful when building scale mechanisms, because you can plan a movement before the servo or its linkage is installed.
 
 This tutorial uses a single hatch servo. The pulse values are illustrative logical commands, not recommended servo endpoints. The actual values must be established for your mechanism and its physical PWM calibration. For an introduction to choosing the right control method, see [Bring scale functions to life]({{ '/manual/scale-functions/' | relative_url }}).

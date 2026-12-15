@@ -103,12 +103,15 @@ public sealed class FunctionsViewModel : ViewModelBase
     }
 
     public ObservableCollection<FunctionSlotViewModel> Slots { get; }
-    public FunctionSlotViewModel Selected { get => _selected; set { if (value is not null) SetField(ref _selected, value); } }
+    public FunctionSlotViewModel Selected { get => _selected; set { if (value is not null && SetField(ref _selected, value)) OnPropertyChanged(nameof(CanUseSequenceSuggestion)); } }
     public string ProfileDisplay => UiLanguage.ResourceText("FunctionsProfileDefault");
     public int ConfiguredCount => Slots.Count(slot => slot.IsConfigured);
     public string Message { get => _message; private set => SetField(ref _message, value); }
     public bool IsSupported { get => _supported; private set { if (SetField(ref _supported, value)) UpdateEditorState(); } }
     public bool SupportsStartSequence { get; private set; }
+    public int SequenceTrackCount { get; private set; }
+    internal Func<int, string>? SequenceTrackName { get; set; }
+    internal string TrackLabel(int track) => SequenceTrackName?.Invoke(track - 1) ?? $"Track {track}";
     public bool IsBusy { get => _busy; private set { if (SetField(ref _busy, value)) UpdateEditorState(); } }
 
     public bool CanEdit => _editingAllowed && IsSupported && !IsBusy;
@@ -214,6 +217,7 @@ public sealed class FunctionsViewModel : ViewModelBase
         _telemetryPending = _telemetryInFlight = false;
         var byName = parameters.ToDictionary(p => p.Name, StringComparer.Ordinal);
         SupportsStartSequence = TimedActionSettings.ParameterNames.All(byName.ContainsKey);
+        SequenceTrackCount = byName.TryGetValue("SEQ_VER", out var version) && version.Value == 4 && byName.TryGetValue("SEQ_TRACKS", out var tracks) ? Math.Clamp((int)tracks.Value, 0, 16) : 0;
         var complete = byName.ContainsKey("VFN_TEL_HZ") &&
             Enumerable.Range(1, 10).All(n => new[] { "ENABLE", "TYPE", "MODE", "LOW", "HIGH" }
                 .All(field => byName.ContainsKey(VektorFunctionProtocol.Parameter(n, field))));
@@ -265,6 +269,8 @@ public sealed class FunctionsViewModel : ViewModelBase
         _vehicle.Clear();
         IsSupported = false;
         SupportsStartSequence = false;
+        SequenceTrackCount = 0;
+        SuggestSequence(0);
         IsBusy = false;
         _vrsAt = _headingAt = default;
         _telemetryPending = _telemetryInFlight = false;
@@ -565,6 +571,14 @@ public sealed class FunctionsViewModel : ViewModelBase
             if (!SupportsStartSequence) return "FunctionsActionUnsupported";
             if (next.Mode != 0) return "VfnInvalidConfiguration";
         }
+        else if (VektorFunctionProtocol.IsSequenceSwitch(next.Type))
+        {
+            if (SequenceTrackCount == 0 || next.Type > 9 + SequenceTrackCount) return "FunctionsActionUnsupported";
+            if (next.Enable == 1 && _vehicle.Values.Any(other => other.Number != next.Number && other.Enable == 1 && other.Type == next.Type))
+                return "VfnInvalidConfiguration";
+            // v4 intentionally ignores mode and thresholds for switch actions.
+            return next.Enable is 0 or 1 ? null : "VfnInvalidConfiguration";
+        }
         else if (next.Type is < 0 or > 2) return "FunctionsActionUnsupported";
 
         return next.Mode is < 0 or > 1 || next.Enable is < 0 or > 1 ||
@@ -573,6 +587,23 @@ public sealed class FunctionsViewModel : ViewModelBase
             ? "VfnInvalidConfiguration" : null;
     }
 
+    private int _suggestedSequence;
+    public string SequenceSuggestion => _suggestedSequence == 0 ? "" : _suggestedSequence == 8 ? UiLanguage.ResourceText("SeqTimedTitle") : _suggestedSequence == 9 ? UiLanguage.ResourceText("SeqSharedStartFunction") : string.Format(UiLanguage.ResourceText("SeqStartTrackFunction"), _suggestedSequence - 9, TrackLabel(_suggestedSequence - 9));
+    public bool HasSequenceSuggestion => _suggestedSequence != 0;
+    public bool CanUseSequenceSuggestion => CanEdit && HasSequenceSuggestion && Selected.Configuration.Type == 0 && !Selected.Enabled && !Selected.HasPendingWrite;
+    public void SuggestSequence(int type)
+    {
+        _suggestedSequence = type == 0 || Slots.Any(f => f.Configuration.Type == type) ? 0 : type;
+        foreach (var slot in Slots) slot.RefreshSequenceLabels();
+        OnPropertyChanged(nameof(SequenceSuggestion)); OnPropertyChanged(nameof(HasSequenceSuggestion)); OnPropertyChanged(nameof(CanUseSequenceSuggestion));
+    }
+    public void UseSuggestedSequence()
+    {
+        if (!CanUseSequenceSuggestion) return;
+        Selected.Action = _suggestedSequence == 8 ? "StartSequence" : _suggestedSequence == 9 ? "SequenceShared" : $"SequenceTrack{_suggestedSequence - 9}";
+        _suggestedSequence = 0;
+        OnPropertyChanged(nameof(SequenceSuggestion)); OnPropertyChanged(nameof(HasSequenceSuggestion)); OnPropertyChanged(nameof(CanUseSequenceSuggestion));
+    }
     public void Revert()
     {
         // Manual page-level revert was retired with click-to-commit. Keep this method as a
@@ -718,7 +749,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     public string Endpoint => VektorFunctionProtocol.Endpoint(Number);
     public string Source => _source;
     public string DisplayName => !string.IsNullOrWhiteSpace(CustomName) ? CustomName.Trim() :
-        UiLanguage.ResourceText(Action switch
+        IsSequenceSwitch ? SequenceActionLabel : UiLanguage.ResourceText(Action switch
         {
             "RollStabilization" => "FunctionsActionRoll",
             "HeadingHold" => "FunctionsActionHeading",
@@ -780,7 +811,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
                 _high = 1700;
                 _enableEdited = _modeEdited = _lowEdited = _highEdited = true;
             }
-            if (Action == "StartSequence")
+            if (Action == "StartSequence" || IsSequenceSwitch)
             {
                 _mode = "Level";
                 _modeEdited = true;
@@ -801,19 +832,23 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         get
         {
             if (_actionChoices is not null && _choicesIncludeRetired == IsRetiredNavMode &&
-                _choicesIncludeSequence == _owner.SupportsStartSequence) return _actionChoices;
+                _choicesIncludeSequence == _owner.SupportsStartSequence && _choicesTrackCount == _owner.SequenceTrackCount) return _actionChoices;
             _choicesIncludeRetired = IsRetiredNavMode;
             _choicesIncludeSequence = _owner.SupportsStartSequence;
+            _choicesTrackCount = _owner.SequenceTrackCount;
             return _actionChoices = CreateActionChoices();
         }
     }
     private bool _choicesIncludeSequence;
+    private int _choicesTrackCount;
     private IReadOnlyList<FunctionChoice> CreateActionChoices() =>
     [
         new("None", UiLanguage.ResourceText("FunctionsActionNone")),
         new("RollStabilization", UiLanguage.ResourceText("FunctionsActionRoll")),
         new("HeadingHold", UiLanguage.ResourceText("FunctionsActionHeading")),
         .. (_owner.SupportsStartSequence ? new[] { new FunctionChoice("StartSequence", UiLanguage.ResourceText("FunctionsActionSequence")) } : []),
+        .. (_owner.SequenceTrackCount > 0 ? new[] { new FunctionChoice("SequenceShared", UiLanguage.ResourceText("SeqSharedStartFunction")) } : []),
+        .. Enumerable.Range(1, Math.Max(_owner.SequenceTrackCount, SequenceTrack)).Select(n => new FunctionChoice($"SequenceTrack{n}", string.Format(UiLanguage.ResourceText("SeqStartTrackFunction"), n, _owner.TrackLabel(n)))),
         .. NavModeChoices
     ];
     private IEnumerable<FunctionChoice> NavModeChoices
@@ -835,7 +870,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     private IReadOnlyList<FunctionChoice>? _levelChoices;
     private IReadOnlyList<FunctionChoice>? _triggerChoices;
     private IReadOnlyList<FunctionChoice>? _sequenceChoices;
-    public IReadOnlyList<FunctionChoice> TriggerChoices => IsStartSequence
+    public IReadOnlyList<FunctionChoice> TriggerChoices => IsSequenceSwitch ? [new("Level", UiLanguage.ResourceText("SeqRcSwitch"))] : IsStartSequence
         ? _sequenceChoices ??= [new("Level", UiLanguage.ResourceText("FunctionsSequenceEntry"))]
         : IsNavMode && Mode == "Level"
         ? _levelChoices ??= [new("Level", UiLanguage.ResourceText("FunctionsLevel"))]
@@ -847,8 +882,15 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     }
     public bool IsNavMode => Action == "NavMode";
     public bool IsStartSequence => Action == "StartSequence";
+    public int SequenceTrack => Action.StartsWith("SequenceTrack", StringComparison.Ordinal) && int.TryParse(Action.AsSpan(13), out var track) && track is >= 1 and <= 16 ? track : 0;
+    public bool IsSequenceSwitch => Action == "SequenceShared" || SequenceTrack > 0;
+    public bool IsAnySequence => IsStartSequence || IsSequenceSwitch;
+    public bool HasEditableRange => !IsSequenceSwitch;
+    public string SequenceActionLabel => SequenceTrack == 0 ? UiLanguage.ResourceText("SeqSharedStartFunction") : string.Format(UiLanguage.ResourceText("SeqStartTrackFunction"), SequenceTrack, _owner.TrackLabel(SequenceTrack));
+    public string SequenceSwitchState => !Fresh || (_statusFlags & 4) == 0 ? UiLanguage.ResourceText("VfnMissingInput") : (_statusFlags & 16) != 0 ? UiLanguage.ResourceText("SeqOn") : UiLanguage.ResourceText("SeqOff");
+
     public bool IsRetiredNavMode => Action == "RetiredNavMode";
-    public string RangeTitle => UiLanguage.ResourceText(IsNavMode ? "VfnNavThresholds" : "FunctionsRange");
+    public string RangeTitle => UiLanguage.ResourceText(IsSequenceSwitch ? "SeqRcSwitch" : IsNavMode ? "VfnNavThresholds" : "FunctionsRange");
     public string LowLabel => UiLanguage.ResourceText(IsNavMode ? "VfnNavLow" : "FunctionsFrom");
     public string HighLabel => UiLanguage.ResourceText(IsNavMode ? "VfnNavHigh" : "FunctionsTo");
     public string NavRegions => VektorFunctionProtocol.ValidNavThresholds((int)Low, (int)High)
@@ -913,7 +955,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     public string RangeLabel => $"{Low:F0}–{High:F0} µs";
     public double RangeLeftPercent => (double)(Low - 800) / 14;
     public double RangeWidthPercent => (double)(High - Low) / 14;
-    public bool IsConfigured => Enabled && (Action is "RollStabilization" or "HeadingHold" or "NavMode" or "StartSequence");
+    public bool IsConfigured => Enabled && (IsSequenceSwitch || Action is "RollStabilization" or "HeadingHold" or "NavMode" or "StartSequence");
     public FunctionConfiguration Configuration => new(Number,
         _enableEdited ? (Enabled ? 1 : 0) : _loaded.Enable,
         _actionEdited ? ActionCode : _loaded.Type,
@@ -924,14 +966,15 @@ public sealed class FunctionSlotViewModel : ViewModelBase
     private int ActionCode => Action switch
     {
         "None" => 0, "RollStabilization" => 1, "HeadingHold" => 2,
-        "NavMode" => VektorFunctionProtocol.NavMode, "StartSequence" => VektorFunctionProtocol.StartSequence, _ => _loaded.Type
+        "NavMode" => VektorFunctionProtocol.NavMode, "StartSequence" => VektorFunctionProtocol.StartSequence,
+        "SequenceShared" => 9, _ when SequenceTrack > 0 => 9 + SequenceTrack, _ => _loaded.Type
     };
 
     private static string ActionName(int type) => type switch
     {
         0 => "None", 1 => "RollStabilization", 2 => "HeadingHold",
         VektorFunctionProtocol.NavMode => "NavMode", VektorFunctionProtocol.StartSequence => "StartSequence",
-        5 or 6 => "RetiredNavMode", _ => "Unsupported"
+        5 or 6 => "RetiredNavMode", 9 => "SequenceShared", >= 10 and <= 25 => $"SequenceTrack{type - 9}", _ => "Unsupported"
     };
 
     internal void Load(FunctionConfiguration config)
@@ -1266,6 +1309,12 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         OnPropertyChanged(nameof(RangeLabel));
         OnPropertyChanged(nameof(IsNavMode));
         OnPropertyChanged(nameof(IsStartSequence));
+        OnPropertyChanged(nameof(IsSequenceSwitch));
+        OnPropertyChanged(nameof(IsAnySequence));
+        OnPropertyChanged(nameof(HasEditableRange));
+        OnPropertyChanged(nameof(SequenceTrack));
+        OnPropertyChanged(nameof(SequenceActionLabel));
+        OnPropertyChanged(nameof(SequenceSwitchState));
         OnPropertyChanged(nameof(IsRetiredNavMode));
         OnPropertyChanged(nameof(ActionChoices));
         NotifyRangeLabels();
@@ -1285,6 +1334,7 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsPulseWithinRange));
         OnPropertyChanged(nameof(RangeMatched));
         OnPropertyChanged(nameof(RangePreview));
+        OnPropertyChanged(nameof(SequenceSwitchState));
         OnPropertyChanged(nameof(ErrorDetails));
         OnPropertyChanged(nameof(FirmwareFlags));
     }
@@ -1297,6 +1347,11 @@ public sealed class FunctionSlotViewModel : ViewModelBase
         OnPropertyChanged(nameof(NavRegions));
     }
 
+    internal void RefreshSequenceLabels()
+    {
+        _actionChoices = null;
+        RefreshLocalized();
+    }
     internal void RefreshLocalized()
     {
         // Keep item identities stable during readback and editor refreshes. Replacing

@@ -7,6 +7,7 @@ namespace Vektor.Desktop.Views;
 public partial class TimedActionView : UserControl
 {
     public TimedActionView() => InitializeComponent();
+    internal void Open() => TimedActionExpander.IsExpanded = true;
     internal event Action? FunctionsRequested;
     internal event Action? RouterRequested;
     private async void ReadClicked(object? sender, RoutedEventArgs e)
