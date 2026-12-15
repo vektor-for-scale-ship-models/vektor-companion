@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Threading.Channels;
 using Vektor.Desktop.Services;
+using Vektor.Desktop.Models;
 
 internal static class TimedActionDeviceChecks
 {
@@ -39,7 +40,99 @@ internal static class TimedActionDeviceChecks
             catch (IOException) { }
             if (provider.Values["SEQ_START"] != 0 || provider.Writes.Any(write => write == ("SEQ_START", 2)))
                 throw new Exception("Failed timed-action save reenabled incomplete settings");
-            return 3;
+            // Staging another track reads hidden settings without writing capacity
+            // or stopping the existing boot loop. Save grows capacity transactionally.
+            provider.Reject = null;
+            var actualCapacity = new SequencerCapabilities(1, 16, 8, 16);
+            var expandedCapacity = actualCapacity with { LaneCount = 2 };
+            var sequence = VektorSequencerProtocol.Empty();
+            sequence.Lanes[0].Enabled = sequence.Lanes[0].Independent = sequence.Lanes[0].Autostart = true;
+            sequence.Lanes[0].Blocks.Add(new(SequenceBlockKind.Ramp, 3500, 1800, 1000));
+            sequence.Lanes[1].Independent = true;
+            sequence.Lanes[1].IdleValue = 1650;
+            sequence.Lanes[1].Blocks.Add(new(SequenceBlockKind.Wait, 1000));
+            foreach (var pair in VektorSequencerProtocol.ParameterValues(sequence, expandedCapacity))
+                provider.Values[pair.Key] = int.Parse(pair.Value);
+            provider.Values["SEQ_ENABLE"] = 1;
+            provider.Values["SEQ_TRACKS"] = 1;
+            provider.Values["SEQ_SLOTS"] = 8;
+            provider.Writes.Clear();
+            var original = await service.ReadAsync(actualCapacity);
+            var restored = await service.ReadAsync(expandedCapacity, actualCapacity);
+            if (provider.Writes.Count != 0 || provider.Values["SEQ_TRACKS"] != 1 ||
+                restored.Document.Lanes[1].IdleValue != 1650 || restored.Document.Lanes[1].Blocks.Count != 1)
+                throw new Exception("Reading a new draft track wrote device settings or lost hidden configuration.");
+            restored.Document.Lanes[1].Enabled = true;
+            var saved = await service.SaveAsync(restored.Document, expandedCapacity,
+                VektorSequencerProtocol.ParameterValues(original.Document, actualCapacity), actualCapacity);
+            if (provider.Values["SEQ_TRACKS"] != 2 || provider.Values["SEQ_ENABLE"] != 1 ||
+                provider.Writes[0] != ("SEQ_ENABLE", 0) || provider.Writes[1] != ("SEQ_TRACKS", 2) ||
+                provider.Writes[^1] != ("SEQ_ENABLE", 1) || saved.Document.Lanes[1].IdleValue != 1650 ||
+                saved.Document.Lanes[1].Blocks.Single().Slot != restored.Document.Lanes[1].Blocks.Single().Slot)
+                throw new Exception("Track expansion failed to preserve hidden settings or verify before restoring enable.");
+            provider.Writes.Clear();
+            provider.Values["SEQ_TRACKS"] = 1;
+            try
+            {
+                await service.SaveAsync(saved.Document, expandedCapacity,
+                    VektorSequencerProtocol.ParameterValues(saved.Document, expandedCapacity), expandedCapacity);
+                throw new Exception("Saved over externally changed track capacity");
+            }
+            catch (IOException) { }
+            if (provider.Writes.Count != 0) throw new Exception("Stale capacity performed writes");
+            var baseline = await service.ReadAsync(actualCapacity);
+            provider.Reject = "SEQ_TRACKS";
+            try
+            {
+                await service.SaveAsync(saved.Document, expandedCapacity,
+                    VektorSequencerProtocol.ParameterValues(baseline.Document, actualCapacity), actualCapacity);
+                throw new Exception("Accepted rejected capacity write");
+            }
+            catch (IOException) { }
+            if (provider.Values["SEQ_ENABLE"] != 0 || provider.Writes.Any(write => write == ("SEQ_ENABLE", 1)))
+                throw new Exception("Failed expansion enabled incomplete configuration");
+            // Block-pool growth is independent of track growth. A saved block
+            // beyond the old eight-slot boundary must be restored and retained.
+            provider.Reject = null;
+            var largerPool = actualCapacity with { TotalBlocks = 16 };
+            var blockDocument = VektorSequencerProtocol.Empty();
+            blockDocument.Lanes[0].Enabled = blockDocument.Lanes[0].Independent = blockDocument.Lanes[0].Autostart = true;
+            blockDocument.Lanes[0].Blocks.Add(new(SequenceBlockKind.Ramp, 3500, 1800, 1000) { Slot = 1 });
+            blockDocument.Lanes[0].Blocks.Add(new(SequenceBlockKind.Wait, 1000) { Slot = 9 });
+            var blockValues = VektorSequencerProtocol.ParameterValues(blockDocument, largerPool);
+            void ResetBlockPool()
+            {
+                foreach (var pair in blockValues) provider.Values[pair.Key] = int.Parse(pair.Value);
+                provider.Values["SEQ_ENABLE"] = provider.Values["SEQ_TRACKS"] = 1;
+                provider.Values["SEQ_SLOTS"] = 8;
+                provider.Writes.Clear();
+            }
+            ResetBlockPool();
+            var smallPool = await service.ReadAsync(actualCapacity);
+            var largePool = await service.ReadAsync(largerPool, actualCapacity);
+            if (smallPool.Document.Lanes[0].Blocks.Count != 1 || largePool.Document.Lanes[0].Blocks.Count != 2 ||
+                largePool.Document.Lanes[0].Blocks[1].Slot != 9 || provider.Writes.Count != 0 || provider.Values["SEQ_SLOTS"] != 8)
+                throw new Exception("Draft block-pool expansion failed to restore hidden blocks without writes.");
+            largePool.Document.Lanes[0].Blocks.Add(new(SequenceBlockKind.Set, 1000, 0, 1600));
+            var poolSaved = await service.SaveAsync(largePool.Document, largerPool,
+                VektorSequencerProtocol.ParameterValues(smallPool.Document, actualCapacity), actualCapacity);
+            if (provider.Values["SEQ_SLOTS"] != 16 || provider.Values["SEQ_ENABLE"] != 1 ||
+                provider.Writes[0] != ("SEQ_ENABLE", 0) || provider.Writes[1] != ("SEQ_SLOTS", 16) ||
+                provider.Writes[^1] != ("SEQ_ENABLE", 1) || poolSaved.Document.Lanes[0].Blocks[1].Slot != 9 ||
+                poolSaved.Document.Lanes[0].Blocks.Count != 3)
+                throw new Exception("Block pool was not expanded and verified with hidden slot IDs retained.");
+            ResetBlockPool();
+            provider.Reject = "SEQ_SLOTS";
+            try
+            {
+                await service.SaveAsync(largePool.Document, largerPool,
+                    VektorSequencerProtocol.ParameterValues(smallPool.Document, actualCapacity), actualCapacity);
+                throw new Exception("Accepted rejected block capacity write");
+            }
+            catch (IOException) { }
+            if (provider.Values["SEQ_ENABLE"] != 0 || provider.Writes.Any(write => write == ("SEQ_ENABLE", 1)))
+                throw new Exception("Failed block-pool expansion enabled incomplete configuration");
+            return 10;
         }
         finally { PlatformSerialPorts.Unregister(provider); }
     }
@@ -89,7 +182,8 @@ internal static class TimedActionDeviceChecks
                 BinaryPrimitives.WriteSingleLittleEndian(response, Values[name]);
                 BinaryPrimitives.WriteUInt16LittleEndian(response.AsSpan(4), 5);
                 Encoding.ASCII.GetBytes(name).CopyTo(response, 8);
-                response[24] = name == "SEQ_MS" ? MavlinkParamType.Int32 : MavlinkParamType.Int16;
+                response[24] = name == "SEQ_MS" || name.Contains("NAME", StringComparison.Ordinal) || name.EndsWith("_DUR", StringComparison.Ordinal)
+                    ? MavlinkParamType.Int32 : MavlinkParamType.Int16;
                 Send(22, response, 220);
             }
             return ValueTask.CompletedTask;

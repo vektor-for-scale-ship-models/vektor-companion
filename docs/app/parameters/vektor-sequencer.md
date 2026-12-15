@@ -4,6 +4,9 @@ description: Grouped parameter descriptions from the bundled metadata catalog.
 permalink: /app/parameters/vektor-sequencer/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 <!-- Derived from the bundled parameter metadata in Vektor.Desktop/Metadata. -->
 
 Return to the [Parameter reference index]({{ '/app/parameter-reference/' | relative_url }}).

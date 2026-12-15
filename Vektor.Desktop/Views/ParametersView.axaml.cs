@@ -497,7 +497,7 @@ public sealed partial class ParametersView : UserControl
             using var reader = new StreamReader(stream, Encoding.UTF8);
             var entries = ParseTextParameters(await reader.ReadToEndAsync());
             var preview = model.PrepareImport(entries);
-            var shipName = presetId switch { "velox-apex" => "VELOX / APEX", "edda-flora" => "Edda Flora", _ => presetId };
+            var shipName = presetId switch { "velox-apex" => "VELOX / APEX", "edda-flora" => "Edda Flora", "smart-dp-barge" => "OMNI+ · Smart DP Barge", _ => presetId };
             var selected = await ConfirmJsonImportAsync($"{presetId}.param", preview, model, shipName, entries);
             if (selected is null || selected.Count == 0) return false;
             // Only validated changes are writable, even if an unavailable or
@@ -510,7 +510,7 @@ public sealed partial class ParametersView : UserControl
             var result = await model.ApplyImportAsync(selected, allowMetadataOverride: allowOverride);
             PublishStatus($"{presetId} · {result.AppliedCount} applied · {preview.UnchangedCount} unchanged · {preview.SkippedCount} skipped · {result.FailedCount} failed"
                 + (result.FailedCount > 0 ? $" · {string.Join("; ", result.Failures)}" : string.Empty));
-            return result.FailedCount == 0;
+            return result.FailedCount == 0 && (presetId != "smart-dp-barge" || preview.SkippedCount == 0 && selected.Count == preview.ChangeCount);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
         {
@@ -775,6 +775,8 @@ public sealed partial class ParametersView : UserControl
                 : preview.ChangeCount == 0
                     ? UiLanguage.ResourceText(preview.SkippedCount == 0 ? "ShipPresetAllMatch" : "ShipPresetNoChanges")
                     : UiLanguage.ResourceText("ShipPresetApplyHelp");
+            if (fileName=="smart-dp-barge.param")
+                this.FindControl<TextBlock>("ParameterImportOverlayHelp")!.Text += "\n"+UiLanguage.ResourceText("OmniPresetReplaceWarning");
             var applyButton = this.FindControl<Button>("ParameterImportApplyButton")!;
             applyButton.Content = UiLanguage.ResourceText("ShipPresetApply");
             if (preview.ChangeCount > 0)

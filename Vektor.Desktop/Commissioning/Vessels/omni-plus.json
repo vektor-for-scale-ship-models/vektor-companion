@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "omni-plus",
+  "propulsionFamily": 2,
+  "configuration": 1,
+  "strings": {
+    "name": {
+      "en": "PLUS · four fixed-axis thrusters",
+      "de": "PLUS · vier fest ausgerichtete Antriebe"
+    },
+    "description": {
+      "en": "Two longitudinal and two transverse reversible drives. Configure signed positions in Main Drives.",
+      "de": "Zwei Längs- und zwei Querantriebe. Vorzeichenbehaftete Positionen unter Hauptantriebe einstellen."
+    }
+  },
+  "connections": [
+    {
+      "title": {
+        "en": "Four reversible ESCs",
+        "de": "Vier reversible Regler"
+      },
+      "detail": {
+        "en": "Use separate local PWM channels. Verify neutral and polarity with drives disconnected.",
+        "de": "Separate lokale PWM-Kanäle verwenden. Neutralstellung und Richtung bei getrennten Antrieben prüfen."
+      }
+    }
+  ],
+  "routes": [
+    {
+      "source": "RC1",
+      "destination": "OMNI1.SURGE_IN",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "RC2",
+      "destination": "OMNI1.SWAY_IN",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "RC3",
+      "destination": "OMNI1.YAW_IN",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "OMNI1.MOT_OUT",
+      "destination": "PWM1",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "OMNI2.MOT_OUT",
+      "destination": "PWM2",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "THRBOW.OUT",
+      "destination": "PWM3",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "THRSTN.OUT",
+      "destination": "PWM4",
+      "note": {
+        "en": "Example direct route",
+        "de": "Direkte Beispielroute"
+      }
+    },
+    {
+      "source": "RC4",
+      "destination": "FUNC1.IN",
+      "note": {
+        "en": "NavMode (configure VFN1 type 7 first)",
+        "de": "NavMode (zuerst VFN1 Typ 7 konfigurieren)"
+      }
+    }
+  ],
+  "optionalSections": []
+}

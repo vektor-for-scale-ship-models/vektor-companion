@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Vektor.Desktop.Views.TimedActionView">
-  <Expander Header="{DynamicResource SeqTimedTitle}" HorizontalAlignment="Stretch">
+  <Expander x:Name="TimedActionExpander" Header="{DynamicResource SeqTimedTitle}" HorizontalAlignment="Stretch">
     <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Spacing="8" Margin="6">
         <TextBlock Text="{DynamicResource SeqTimedHelp}" TextWrapping="Wrap" Classes="muted" />

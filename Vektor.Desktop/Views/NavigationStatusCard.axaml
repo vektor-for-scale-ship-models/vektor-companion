@@ -39,6 +39,7 @@
         <TextBlock Classes="muted" Text="{Binding Navigation.SupervisorStatus}" TextWrapping="Wrap" />
       </StackPanel>
       <TextBlock Classes="muted" Text="{Binding Navigation.DiagnosticStatus}" TextWrapping="Wrap" />
+      <StackPanel IsVisible="{Binding !IsOmniWorkspace}">
       <StackPanel Spacing="5" IsVisible="{Binding Navigation.HasAllocator}">
         <TextBlock Classes="section-title" Text="{DynamicResource VspAllocatorTitle}" />
         <TextBlock Text="{Binding Navigation.AllocatorStatus}" TextWrapping="Wrap" />
@@ -53,6 +54,11 @@
           </DataTemplate></ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Classes="muted" Text="{DynamicResource VspAllocatorStatusHelp}" TextWrapping="Wrap" />
+      </StackPanel>
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding IsOmniWorkspace}">
+        <TextBlock Classes="section-title" Text="{DynamicResource OmniSummary}" />
+        <TextBlock Text="{Binding VesselPreview.OmniNavigationSummary}" TextWrapping="Wrap" />
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding Navigation.HasRateParameter}">
         <TextBlock Classes="muted" Text="{DynamicResource NavRate}" />

@@ -4,6 +4,9 @@ description: Reference for tracks, timeline editing, output curves, setup and pl
 permalink: /app/sequencer/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 For a single fixed pulse, expand **Timed PWM action** above the timeline. It selects a free output, idle and active values, duration, and Function or next-boot Autostart. See [timed-action setup]({{ '/app/sequencer-device/' | relative_url }}) for routing and save behavior. This action is independent of the advanced lane programme below.
 
 The **Sequencer** workspace edits timed output programmes for scale features. It combines a timeline editor, track and block settings, local preview and device playback controls. A sequence describes output values over time; the Router separately connects its triggers and outputs to other components. For a first practical example, follow [Time a sequence of movements]({{ '/manual/sequences/' | relative_url }}).

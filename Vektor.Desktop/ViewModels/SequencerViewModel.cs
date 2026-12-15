@@ -31,7 +31,13 @@ internal sealed partial class SequencerViewModel
     }
 
     public SequencerDocument Document { get; private set; }
-    public SequencerCapabilities Capabilities => IsConnected ? _deviceCapabilities : Document.Expanded ? SequencerCapabilities.Expanded : SequencerCapabilities.Light;
+    public SequencerCapabilities Capabilities => IsConnected
+        ? _deviceCapabilities with
+        {
+            LaneCount = Math.Clamp(Math.Max(_deviceCapabilities.LaneCount, Document.RequestedTracks), 0, BoardCapacity.LaneCount),
+            TotalBlocks = Math.Clamp(Math.Max(_deviceCapabilities.TotalBlocks, Document.RequestedBlocks), 0, BoardCapacity.TotalBlocks)
+        }
+        : Document.Expanded ? SequencerCapabilities.Expanded : SequencerCapabilities.Light;
     public bool[] Inputs { get; } = new bool[SequencerCapabilities.Expanded.InputCount];
     private bool _previewPowered;
     public bool Powered => IsConnected ? _frame is { } f && (f.State & 2) != 0 : _previewPowered;
@@ -49,7 +55,7 @@ internal sealed partial class SequencerViewModel
         && Document.Lanes[slot].Blocks.Count <= Capabilities.BlocksPerLane;
     public bool CanAdd(int slot) => BlockCount < Capabilities.TotalBlocks
         && Document.Lanes[slot].Blocks.Count < Capabilities.BlocksPerLane;
-    public bool CanStartShared => IsConnected ? IsSupported : !SharedRunning && SharedLanes().Any();
+    public bool CanStartShared => !IsConnected && !SharedRunning && SharedLanes().Any();
     public string LaneName(int slot) => string.IsNullOrWhiteSpace(Document.Lanes[slot].Name)
         ? $"{SequencerText.Get("Lane")} {slot + 1}"
         : Document.Lanes[slot].Name;
@@ -94,6 +100,7 @@ internal sealed partial class SequencerViewModel
     public void SaveEdit()
     {
         ++_editVersion;
+        if (!IsConnected && AnyRunning) StopAll();
         _completed.Clear();
         IsDirty = true;
         Document.HasUnappliedChanges = true;
@@ -122,10 +129,7 @@ internal sealed partial class SequencerViewModel
 
     public void SetPower(bool powered)
     {
-        if (IsConnected)
-        {
-            _ = DeviceActionAsync(powered ? () => StartDeviceAsync(null, start: false) : () => _device!.ControlAsync(2, 0, 0)); return;
-        }
+        if (IsConnected) return;
         if (!Activated || Powered == powered) return;
         _previewPowered = powered;
         if (!powered)
@@ -156,7 +160,7 @@ internal sealed partial class SequencerViewModel
     public void StartShared()
     {
         if (!CanStartShared) return;
-        if (IsConnected) { _ = DeviceActionAsync(() => StartDeviceAsync(null)); return; }
+        if (IsConnected) return;
         SetPower(true);
         _shared = CreateRun(SharedLanes().ToArray());
         RunStarted(_shared);
@@ -164,11 +168,7 @@ internal sealed partial class SequencerViewModel
 
     public void StartLane(int slot)
     {
-        if (IsConnected)
-        {
-            if (!Document.Lanes[slot].Enabled) { Document.Lanes[slot].Enabled = true; SaveEdit(); }
-            _ = DeviceActionAsync(() => StartDeviceAsync(slot)); return;
-        }
+        if (IsConnected) return;
         if (!Powered || !CanRun(slot) || !Document.Lanes[slot].Independent || IsRunning(slot)) return;
         var run = CreateRun([slot]);
         _independent.Add(slot, run);
@@ -177,7 +177,7 @@ internal sealed partial class SequencerViewModel
 
     public void StopShared()
     {
-        if (IsConnected) { _ = DeviceActionAsync(() => _device!.ControlAsync(4, 0, Revision)); return; }
+        if (IsConnected) return;
         if (_shared is not { } run) return;
         _shared = null;
         Finish(run, completed: false);
@@ -186,7 +186,7 @@ internal sealed partial class SequencerViewModel
 
     public void StopLane(int slot)
     {
-        if (IsConnected) { _ = DeviceActionAsync(() => _device!.ControlAsync(6, slot + 1, Revision)); return; }
+        if (IsConnected) return;
         if (!_independent.Remove(slot, out var run)) return;
         Finish(run, completed: false);
         RunStopped();

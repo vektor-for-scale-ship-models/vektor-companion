@@ -149,8 +149,9 @@ public sealed class VspLiveParametersViewModel : ViewModelBase
                                   "VSP1_VMODE", "VSP1_VDB", "VSP1_VSLEW", "VSP1_MAP_ANG",
                                   "VSP2_VMODE", "VSP2_VDB", "VSP2_VSLEW", "VSP2_MAP_ANG" }
                      .Concat(AzipodCalibrationViewModel.ParameterNames)
+                     .Concat(OmniGeometry.ParameterNames)
                      .Concat(VspAllocatorSettingsViewModel.ParameterNames)
-                     .Concat(VspGovernorViewModel.ParameterNames))
+                     .Concat(VspGovernorViewModel.ParameterNames).Distinct(StringComparer.Ordinal))
         {
             if (!advertised.TryGetValue(name, out var parameter) ||
                 !SupportedNumericType(parameter.Type) || !double.IsFinite(parameter.Value)) continue;
@@ -305,6 +306,7 @@ public sealed class VspLiveParametersViewModel : ViewModelBase
     internal static bool ValidGlobalSetting(string name, double value)
     {
         if (!double.IsFinite(value)) return false;
+        if (name.StartsWith("OMNI", StringComparison.Ordinal)) return OmniGeometry.ValidParameter(name,value);
         if (VspGovernorViewModel.ParameterNames.Contains(name, StringComparer.Ordinal))
             return VspGovernorViewModel.ValidValue(name, value);
         if (VspAllocatorSettingsViewModel.ParameterNames.Contains(name, StringComparer.Ordinal))

@@ -29,11 +29,14 @@ public sealed partial class StartView : UserControl
         ApplyLayoutButton.IsEnabled = false;
         VspTypeButton.Classes.Remove("primary");
         AziTypeButton.Classes.Remove("primary");
+        OmniTypeButton.Classes.Remove("primary");
         if (family is PropulsionFamily.Vsp && viewModel.Settings.ShowVspPage ||
-            family is PropulsionFamily.Azi && viewModel.CanSelectAzi)
+            family is PropulsionFamily.Azi && viewModel.CanSelectAzi ||
+            family is PropulsionFamily.Omni && viewModel.CanSelectOmni)
             ShowFamilyLayouts(family.Value, selected);
         else if (viewModel.Settings.ShowVspPage) VspTypeButton.Focus();
         else if (viewModel.CanSelectAzi) AziTypeButton.Focus();
+        else if (viewModel.CanSelectOmni) OmniTypeButton.Focus();
     }
 
     private void ChangeLayout_Click(object? sender, RoutedEventArgs e) => OpenLayoutSelection();
@@ -47,17 +50,44 @@ public sealed partial class StartView : UserControl
         ApplyLayoutButton.IsEnabled = false;
         VspTypeButton.Classes.Remove("primary");
         AziTypeButton.Classes.Remove("primary");
-        (VspTypeButton.IsVisible ? VspTypeButton : AziTypeButton).Focus();
+        OmniTypeButton.Classes.Remove("primary");
+        (VspTypeButton.IsVisible ? VspTypeButton : AziTypeButton.IsVisible ? AziTypeButton : OmniTypeButton).Focus();
     }
 
     private async void UseShipPreset_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { CommandParameter: string presetId } &&
-            this.FindAncestorOfType<MainView>() is { } shell)
-            await shell.ReviewShipPresetAsync(presetId);
+        if (sender is not Button { CommandParameter: string presetId } || this.FindAncestorOfType<MainView>() is not { } shell) return;
+        OmniPresetStatus.IsVisible = false;
+        if (presetId == "smart-dp-barge" && DataContext is MainWindowViewModel model)
+        {
+            if (model.CanConfigureConnection)
+            {
+                try
+                {
+                    var choice = model.Routing.Commissioning.VesselChoices.Single(c => c.Id == "omni-plus");
+                    await model.ApplyVesselSelectionAsync(choice, model.VesselLayoutSession);
+                    var store=new Vektor.Desktop.Services.ApplicationSettingsStore();
+                    store.SaveOmniOfflineDraft(OmniGeometry.Barge());
+                    store.SaveOmniPresentation(new Vektor.Desktop.Services.ApplicationSettingsStore.OmniPresentationSettings());
+                    ContinueCommissioning(); shell.OpenPropulsion();
+                }
+                catch (Exception ex) { OmniPresetStatus.Text = ex.Message; OmniPresetStatus.IsVisible = true; }
+                return;
+            }
+            var live = model.ReadOmniDraft();
+            if (!model.SupportsOmni || live is null || !model.CanEditVehicleConfiguration || OmniGeometry.Enables.Any(n => live[n] != 0))
+            {
+                OmniPresetStatus.Text = "Download the complete OMNI firmware parameter set, unlock configuration, and disable all four drive ENABLE parameters before importing. Disconnect all drives physically.";
+                OmniPresetStatus.IsVisible = true; return;
+            }
+            OmniPresetStatus.Text = "Physically disconnect all drives before importing. This new-vessel preset replaces all 32 route slots (including auxiliary routes). Review the selected changes; reboot after changing the propulsion family.";
+            OmniPresetStatus.IsVisible = true;
+        }
+        await shell.ReviewShipPresetAsync(presetId);
     }
 
     private void VspType_Click(object? sender, RoutedEventArgs e) => ShowFamilyLayouts(PropulsionFamily.Vsp);
+    private void OmniType_Click(object? sender, RoutedEventArgs e) => ShowFamilyLayouts(PropulsionFamily.Omni);
     private void AziType_Click(object? sender, RoutedEventArgs e) => ShowFamilyLayouts(PropulsionFamily.Azi);
 
     private void ShowFamilyLayouts(PropulsionFamily family, CommissioningVesselChoice? selected = null)
@@ -71,6 +101,7 @@ public sealed partial class StartView : UserControl
             ?? (choices.Length == 1 ? choices[0] : null);
         VspTypeButton.Classes.Set("primary", family == PropulsionFamily.Vsp);
         AziTypeButton.Classes.Set("primary", family == PropulsionFamily.Azi);
+        OmniTypeButton.Classes.Set("primary", family == PropulsionFamily.Omni);
         FamilyLayouts.IsVisible = true;
         ApplyLayoutButton.IsEnabled = LayoutChoice.SelectedItem is not null;
         LayoutChoice.Focus();
@@ -89,6 +120,7 @@ public sealed partial class StartView : UserControl
         };
         LayoutPreview.IsVisible = LayoutPreview.VesselModel is not null;
         AziLayoutPreview.IsVisible = choice?.Family == PropulsionFamily.Azi;
+        OmniLayoutPreview.IsVisible = choice?.Family == PropulsionFamily.Omni;
         AftBowThruster.IsVisible = choice?.Id == "aft";
         ApplyLayoutButton.IsEnabled = choice is not null;
         LayoutError.IsVisible = false;
@@ -98,7 +130,7 @@ public sealed partial class StartView : UserControl
     {
         if (DataContext is not MainWindowViewModel viewModel ||
             LayoutChoice.SelectedItem is not CommissioningVesselChoice choice ||
-            (choice.Family == PropulsionFamily.Vsp ? !viewModel.Settings.ShowVspPage : !viewModel.CanSelectAzi)) return;
+            (choice.Family == PropulsionFamily.Vsp ? !viewModel.Settings.ShowVspPage : choice.Family == PropulsionFamily.Omni ? !viewModel.CanSelectOmni : !viewModel.CanSelectAzi)) return;
 
         LayoutChooser.IsEnabled = false;
         LayoutError.IsVisible = false;

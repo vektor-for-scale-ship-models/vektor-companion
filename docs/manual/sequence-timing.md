@@ -4,6 +4,9 @@ description: Understand shared clocks, independent tracks, repeat timing and saf
 permalink: /manual/sequence-timing/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 A sequence becomes more useful when several mechanisms must move in a particular order. A common time reference lets a door open before a platform moves, while independent playback allows a separate feature to operate without disturbing the rest of the display. The distinction between shared and independent clocks determines what starts together and how repeat timing is calculated.
 
 ## Shared clock and independent clock

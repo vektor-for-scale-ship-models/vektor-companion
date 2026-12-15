@@ -4,6 +4,9 @@ description: Firmware compatibility, persistent parameters, revisions, playback 
 permalink: /app/sequencer-device/
 ---
 
+> **Firmware v4 update:** This page describes the earlier sequencer. For the SimpleSequencer firmware, follow the `SEQUENCER_V4.md` guide in the Companion source root. Legacy power/start/stop commands and direct trigger routes are no longer supported.
+
+
 This reference describes the device side of the [Sequencer workspace]({{ '/app/sequencer/' | relative_url }}). The timeline is the local editor's representation of a programme. A connected controller stores its own configuration and executes playback independently of the preview. The app uses parameters to store sequences and receives diagnostic frames to show the controller's actual progress.
 
 ## Firmware compatibility and capacity

@@ -23,6 +23,7 @@
                 <views:VesselHullPreview Configuration="{Binding VesselPreview.VesselConfiguration}" />
               </Viewbox>
               <ContentControl x:Name="LiveVspMiniature" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              <views:OmniLivePreview IsVisible="{Binding VesselPreview.IsOmni}" VesselModel="{Binding VesselPreview}" />
               <views:AzipodLayoutPreview IsVisible="{Binding VesselPreview.HasAzipodAftLayout}">
                 <views:AzipodLayoutPreview.Styles>
                   <Style Selector="TextBlock"><Setter Property="IsVisible" Value="False" /></Style>

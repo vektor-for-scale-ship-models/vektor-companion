@@ -20,20 +20,12 @@ internal sealed partial class McpTools
     {
         var integer = new { type = "integer" };
         var boolean = new { type = "boolean" };
-        var trigger = new
-        {
-            type = new[] { "object", "null" }, additionalProperties = false,
-            properties = new { kind = new { type = "string", @enum = new[] { "Input" } }, input = integer, rising = boolean,
-                source = new { type = new[] { "string", "null" } }, low = integer, high = integer },
-            required = new[] { "kind", "input", "rising", "source", "low", "high" }
-        };
         return new
         {
             type = "object", additionalProperties = false,
             properties = new
             {
                 expanded = boolean, telemetryHz = new { type = "integer", minimum = 0, maximum = 10 },
-                sharedTrigger = trigger, sharedTriggerLow = integer, sharedTriggerHigh = integer,
                 lanes = new
                 {
                     type = "array", minItems = 16, maxItems = 16, description = "Exactly 16 lane records; array index 0 is lane 1. Unused lanes remain present.",
@@ -43,7 +35,7 @@ internal sealed partial class McpTools
                         properties = new
                         {
                             name = new { type = "string", maxLength = 12 }, enabled = boolean, independent = boolean,
-                            autostart = boolean, repeat = boolean, trigger, triggerLow = integer, triggerHigh = integer,
+                            autostart = boolean, repeat = boolean,
                             output = new { type = "string", @enum = new[] { "Servo", "Binary" } }, idleValue = integer,
                             blocks = new
                             {
@@ -57,17 +49,17 @@ internal sealed partial class McpTools
                                 }
                             }
                         },
-                        required = new[] { "name", "enabled", "independent", "autostart", "repeat", "trigger", "triggerLow", "triggerHigh", "output", "idleValue", "blocks" }
+                        required = new[] { "name", "enabled", "independent", "autostart", "repeat", "output", "idleValue", "blocks" }
                     }
                 }
             },
-            required = new[] { "expanded", "telemetryHz", "sharedTrigger", "sharedTriggerLow", "sharedTriggerHigh", "lanes" }
+            required = new[] { "expanded", "telemetryHz", "lanes" }
         };
     }
 
     private static JsonElement SequenceDocumentJson(SequencerDocument document) => JsonSerializer.SerializeToElement(new
     {
-        document.Expanded, document.TelemetryHz, document.SharedTrigger, document.SharedTriggerLow, document.SharedTriggerHigh, document.Lanes
+        document.Expanded, document.TelemetryHz, Lanes = document.Lanes.Select(l => new { l.Name, l.Enabled, l.Independent, l.Autostart, l.Repeat, l.Output, l.IdleValue, l.Blocks })
     }, SequenceJson);
 
     private string SequenceToken() => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
@@ -75,19 +67,13 @@ internal sealed partial class McpTools
 
     private static SequencerDocument ParseSequence(JsonElement json)
     {
-        CheckFields(json, "expanded", "telemetryHz", "sharedTrigger", "sharedTriggerLow", "sharedTriggerHigh", "lanes");
-        void Trigger(JsonElement trigger)
-        {
-            if (trigger.ValueKind != JsonValueKind.Null) CheckFields(trigger, "kind", "input", "rising", "source", "low", "high");
-        }
-        Trigger(json.GetProperty("sharedTrigger"));
+        CheckFields(json, "expanded", "telemetryHz", "lanes");
         var lanes = json.GetProperty("lanes");
         if (lanes.ValueKind != JsonValueKind.Array || lanes.GetArrayLength() != 16) throw new ArgumentException("The document must contain exactly 16 lane records.");
         var totalBlocks = 0;
         foreach (var lane in lanes.EnumerateArray())
         {
-            CheckFields(lane, "name", "enabled", "independent", "autostart", "repeat", "trigger", "triggerLow", "triggerHigh", "output", "idleValue", "blocks");
-            Trigger(lane.GetProperty("trigger"));
+            CheckFields(lane, "name", "enabled", "independent", "autostart", "repeat", "output", "idleValue", "blocks");
             var blocks = lane.GetProperty("blocks");
             if (blocks.ValueKind != JsonValueKind.Array || blocks.GetArrayLength() > 32) throw new ArgumentException("Each lane may contain at most 32 blocks.");
             totalBlocks += blocks.GetArrayLength();
@@ -116,13 +102,6 @@ internal sealed partial class McpTools
                 foreach (var block in lane.Blocks)
                     if (block.Slot < 0 || block.Slot > caps.TotalBlocks || block.Slot > 0 && !used.Add(block.Slot))
                         throw new InvalidDataException("Block slots must be unique positive IDs within capacity, or 0 for automatic allocation.");
-                ValidateInput(lane.Trigger);
-            }
-            ValidateInput(document.SharedTrigger);
-            void ValidateInput(SequenceTrigger? trigger)
-            {
-                if (trigger is not null && (trigger.Input < 0 || trigger.Input > caps.InputCount || trigger.Source?.Length > 64))
-                    throw new InvalidDataException("Trigger input exceeds capacity or source text exceeds 64 characters.");
             }
         }
         catch (InvalidDataException error) { errors.Add(error.Message); }
@@ -149,7 +128,7 @@ internal sealed partial class McpTools
             timedAction = new { sequence.TimedAction.IsSupported, sequence.TimedAction.IsBusy,
                 sequence.TimedAction.IsDirty, draft = sequence.TimedAction.Draft,
                 note = "Separate timed PWM action. Runtime execution is not reported by lane snapshots. Stage SEQ_PWM/IDLE/VALUE/MS/START through parameter tools for UI review." },
-            note = "This is the local editor draft, not a fresh device read. Input 0 uses firmware trigger routing; nonzero inputs are offline preview inputs. Trigger wiring is edited separately in Router. Stale device playback is unknown."
+            note = "This is the local editor draft, not a fresh device read. Track activation uses Functions types 9–25 or boot; RC routing is edited through Functions and Router. Stale device playback is unknown."
         };
     }
 

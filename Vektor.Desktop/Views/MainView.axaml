@@ -90,6 +90,7 @@
               <Grid>
                 <views:VspView x:Name="VspPage" IsVisible="{Binding IsVspWorkspace}" />
                 <views:AzipodView x:Name="AzipodPage" IsVisible="{Binding IsAziWorkspace}" />
+                <views:OmniView IsVisible="{Binding IsOmniWorkspace}" />
               </Grid>
             </TabItem>
             <TabItem x:Name="TunnelThrustersSection" Classes="hardware-tab" Header="{DynamicResource ThrustersTitle}">
@@ -203,6 +204,7 @@
     </Border>
     <views:VesselLayoutEditorView x:Name="VesselLayoutOverlay" Grid.RowSpan="4"
                                   ZIndex="110" IsVisible="False" />
+    <Grid x:Name="OmniOverlayHost" Grid.RowSpan="4" ZIndex="115" IsVisible="False" />
     <Grid x:Name="ShipPresetOverlayHost" Grid.RowSpan="4" ZIndex="200"
           Background="Transparent" IsVisible="False" />
   </Grid>
